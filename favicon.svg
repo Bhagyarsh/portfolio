@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- Dark background -->
+  <rect width="32" height="32" fill="#0A0A0A"/>
+  <!-- Accent border -->
+  <rect x="1" y="1" width="30" height="30" fill="none" stroke="#00C896" stroke-width="1.5"/>
+  <!-- "br" monogram in Space Mono style -->
+  <text
+    x="16"
+    y="22"
+    text-anchor="middle"
+    font-family="'Space Mono', 'Courier New', monospace"
+    font-size="14"
+    font-weight="700"
+    fill="#00C896"
+    letter-spacing="-0.5"
+  >br</text>
+</svg>

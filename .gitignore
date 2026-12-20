@@ -1,0 +1,5 @@
+.claude/
+*.pen
+.aistories/
+.fastembed_cache/
+dist/

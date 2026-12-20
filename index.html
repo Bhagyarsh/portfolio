@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhagyarsh Dhumal — Senior Software Engineer</title>
+
+  <meta name="description" content="Bhagyarsh Dhumal is a senior software engineer in India who builds LLM, RAG and backend systems in Python and Go. Open to senior and lead roles and to freelance projects." />
+  <meta name="author" content="Bhagyarsh Dhumal" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://bhagyarsh.com" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#0E0E0D" />
+
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Bhagyarsh Dhumal — Senior Software Engineer" />
+  <meta property="og:description" content="Senior software engineer in India. LLM, RAG and backend systems in Python and Go. Open to roles and freelance projects." />
+  <meta property="og:url"         content="https://bhagyarsh.com" />
+  <meta property="og:image"       content="https://bhagyarsh.com/og-image.png" />
+  <meta property="og:locale"      content="en_US" />
+  <meta property="og:site_name"   content="Bhagyarsh Dhumal" />
+
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="Bhagyarsh Dhumal — Senior Software Engineer" />
+  <meta name="twitter:description" content="Senior software engineer in India. LLM, RAG and backend systems in Python and Go. Open to roles and freelance projects." />
+  <meta name="twitter:image"       content="https://bhagyarsh.com/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Bhagyarsh Dhumal",
+    "jobTitle": "Senior Software Developer",
+    "description": "Senior software engineer building LLM, RAG and backend systems.",
+    "email": "bhagyarshdhumal@gmail.com",
+    "url": "https://bhagyarsh.com",
+    "sameAs": [
+      "https://github.com/bhagyarsh",
+      "https://in.linkedin.com/in/bhagyarsh"
+    ],
+    "knowsAbout": ["RAG", "AI agents", "NL-to-SQL", "Python", "Go", "Rust", "Kotlin", "TypeScript", "PostgreSQL", "Kubernetes"]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:     #0E0E0D;
+      --panel:  #141413;
+      --line:   #262624;
+      --text:   #D6D5CF;
+      --strong: #F4F3EE;
+      --muted:  #908F88;
+      --accent: #00C896;
+      --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'Space Mono', ui-monospace, 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--strong); text-decoration: underline; text-decoration-color: #55554f; text-underline-offset: 3px; }
+    a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .skip-link { position: absolute; left: 16px; top: -100px; padding: 8px 14px; background: var(--accent); color: #000; }
+    .skip-link:focus { top: 16px; }
+
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+    /* header */
+    header .wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      padding-top: 28px;
+      padding-bottom: 28px;
+    }
+    .site-name { font-weight: 600; color: var(--strong); text-decoration: none; }
+    nav { display: flex; gap: 28px; font-size: 15px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--strong); }
+
+    /* intro */
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 520px;
+      gap: 64px;
+      align-items: start;
+      padding-top: 56px;
+      padding-bottom: 88px;
+    }
+    h1 {
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      color: var(--strong);
+      margin-bottom: 24px;
+    }
+    .intro p { margin-bottom: 18px; }
+    .intro .lead { font-size: 20px; line-height: 1.55; color: var(--strong); }
+    .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; font-size: 16px; }
+    .links .primary { padding: 8px 18px; border-radius: 4px; background: var(--strong); color: var(--bg); font-weight: 500; text-decoration: none; }
+    .links .primary:hover { background: var(--accent); color: #000; }
+
+    /* terminal */
+    .term {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow: hidden;
+    }
+    .term-bar {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .term-out {
+      height: 330px;
+      overflow-y: auto;
+      padding: 14px 16px 6px;
+      cursor: text;
+    }
+    .term-out::-webkit-scrollbar { width: 4px; }
+    .term-out::-webkit-scrollbar-thumb { background: var(--line); }
+    .tl { white-space: pre-wrap; color: var(--text); }
+    .tl.dim { color: var(--muted); }
+    .tl.acc { color: var(--accent); }
+    .tl.err { color: #E5786D; }
+    .tl.art {
+      white-space: pre;
+      /* Space Mono has no block glyphs, so the art uses one system font for blocks and spaces alike */
+      font-family: 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+      font-size: 12px;
+      line-height: 1.2;
+      font-weight: 700;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .tl.art.name { color: var(--accent); }
+    .tgap { height: 8px; }
+    .ps { color: var(--accent); font-weight: 700; white-space: nowrap; }
+    .term-in {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px 14px;
+    }
+    .term-in input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--strong);
+      font: inherit;
+      caret-color: var(--accent);
+    }
+
+    /* sections: heading in the left column, content on the right */
+    .section { border-top: 1px solid var(--line); }
+    .section .wrap {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 40px;
+      padding-top: 56px;
+      padding-bottom: 64px;
+    }
+    h2 { font-size: 15px; font-weight: 500; color: var(--muted); line-height: 1.9; }
+    h3 { font-size: 19px; font-weight: 600; color: var(--strong); line-height: 1.35; }
+    .body { max-width: 720px; }
+    .body > p { margin-bottom: 18px; }
+
+    .meta { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+    .status { font-family: var(--mono); font-size: 12.5px; font-weight: 400; color: var(--accent); margin-left: 8px; }
+
+    .project { margin-bottom: 44px; }
+    .project p { margin: 8px 0 10px; }
+    .project .meta a { color: var(--muted); }
+    .project .meta a:hover { color: var(--accent); }
+
+    .job { margin-bottom: 48px; }
+    .job:last-child { margin-bottom: 0; }
+    .job .where { color: var(--text); }
+    .job .meta { margin: 4px 0 12px; }
+    .job ul { list-style: none; margin: 10px 0 12px; }
+    .job li { position: relative; padding-left: 18px; margin-bottom: 6px; }
+    .job li::before { content: '–'; position: absolute; left: 0; color: var(--muted); }
+    .job .client { color: var(--muted); margin-top: 16px; }
+
+    dl.rows { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px 24px; }
+    dl.rows dt { color: var(--muted); }
+    dl.wide { grid-template-columns: 190px minmax(0, 1fr); gap: 18px 24px; margin-bottom: 32px; }
+    dl.wide:last-child { margin-bottom: 0; }
+    dl.wide dt { color: var(--strong); font-weight: 500; }
+
+    .cal { display: block; width: 100%; height: 800px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); margin: 8px 0 14px; }
+    @media (max-width: 720px) { .cal { height: 860px; } }
+    .addr { color: var(--strong); font-weight: 500; user-select: all; overflow-wrap: anywhere; }
+    .mail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 24px; }
+    .btn {
+      font: inherit; font-size: 15px; color: var(--strong); background: transparent;
+      padding: 8px 16px; border: 1px solid #55554f; border-radius: 4px;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    footer { border-top: 1px solid var(--line); }
+    footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      padding-top: 28px;
+      padding-bottom: 40px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); margin-left: 20px; }
+
+    @media (max-width: 980px) {
+      .intro { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 64px; }
+      .term { max-width: 560px; }
+    }
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .wrap { padding-left: 20px; padding-right: 20px; }
+      header .wrap { flex-direction: column; gap: 10px; padding-top: 20px; padding-bottom: 20px; }
+      nav { gap: 20px; flex-wrap: wrap; }
+      h1 { font-size: 32px; }
+      .intro .lead { font-size: 18px; }
+      .section .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 40px; padding-bottom: 48px; }
+      dl.rows, dl.wide { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      dl.rows dd { margin-bottom: 14px; }
+      .tl.art { font-size: min(12px, calc((100vw - 76px) / 34)); }
+      .term-in input { font-size: 16px; }
+      footer a { margin-left: 0; margin-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header>
+  <div class="wrap">
+    <a href="/" class="site-name">Bhagyarsh Dhumal</a>
+    <nav aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#services">Freelance</a>
+      <a href="#book">Book a call</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <div class="wrap intro">
+    <div>
+      <h1>Bhagyarsh Dhumal</h1>
+      <p class="lead">I'm a senior software engineer who builds AI and backend systems: LLM applications, RAG, agents, and the services and data pipelines underneath them.</p>
+      <p>I've been writing software since 2018 and leading teams since 2024. Recent work includes an analytics platform where more than 1,000 people a month ask questions about their company's data in plain English, and a medication copay application that serves multiple pharmaceutical vendors. I work mostly in Python and Go, and I'm comfortable anywhere from the database to the Android app.</p>
+      <p>I'm open to senior and lead engineering roles, remote or in Mumbai or Pune, and to freelance projects.</p>
+      <div class="links">
+        <a class="primary" href="#book">Book a call</a>
+        <a href="#contact">Email</a>
+        <a href="/Bhagyarsh_Dhumal_Resume.pdf" download>Resume (PDF)</a>
+        <a href="https://github.com/bhagyarsh" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://in.linkedin.com/in/bhagyarsh" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+
+    <div class="term" id="term">
+      <div class="term-bar">bhagyarsh@dev: ~</div>
+      <div class="term-out" id="term-out" role="log" aria-label="Terminal output"></div>
+      <div class="term-in" id="term-in">
+        <span class="ps">$</span>
+        <input id="term-input" type="text" aria-label="Terminal command" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </div>
+    </div>
+  </div>
+
+  <section id="projects" class="section">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <div class="body">
+
+        <div class="project">
+          <h3>TunnelWand <span class="status">in progress</span></h3>
+          <p>Browse the files on your desktop, control playback and stream media to your phone. There is a Rust media server on the desktop (Axum, SQLite), a Go auth service with social login, and an Android app in Kotlin and Jetpack Compose. The phone and desktop pair with a QR code and stream peer-to-peer over WebRTC, including screen sharing.</p>
+          <div class="meta">Rust, Go, Kotlin, Jetpack Compose, WebRTC · <a href="https://tunnelwand.com" target="_blank" rel="noopener noreferrer">tunnelwand.com</a></div>
+        </div>
+
+        <div class="project">
+          <h3>Chess puzzle difficulty <span class="status">in progress</span></h3>
+          <p>Predicting the rating of Lichess puzzles from the position and solution, across 6.2 million puzzles. I'm comparing gradient-boosted trees, PyTorch models and a graph neural network. On a held-out set the error is down from 458 rating points (guessing the mean) to 158.</p>
+          <div class="meta">Python, PyTorch, LightGBM · <a href="https://github.com/Bhagyarsh/chess-puzzle-difficulty" target="_blank" rel="noopener noreferrer">source</a></div>
+        </div>
+
+        <div class="project">
+          <h3>usim800</h3>
+          <p>A Python driver for SIM800 GSM modems, for sending HTTP requests and SMS from a Raspberry Pi. It's on PyPI and has 48 stars on GitHub.</p>
+          <div class="meta">Python · <a href="https://github.com/Bhagyarsh/usim800" target="_blank" rel="noopener noreferrer">source</a></div>
+        </div>
+
+        <div class="project">
+          <h3>Costdent</h3>
+          <p>Management software for a dental clinic. It covers patient records, appointments, treatments, invoices and payments, reminders, staff accounts and patient campaigns.</p>
+          <div class="meta">Go, PostgreSQL, Razorpay, Docker · <a href="https://github.com/Bhagyarsh/costdent-patient-management" target="_blank" rel="noopener noreferrer">source</a></div>
+        </div>
+
+        <p>I've also contributed to djangoproject.com: a merged <a href="https://github.com/django/djangoproject.com/pull/1420" target="_blank" rel="noopener noreferrer">print stylesheet fix</a>, and an <a href="https://github.com/django/djangoproject.com/issues/1435" target="_blank" rel="noopener noreferrer">accessibility fix</a> the maintainers adopted. The rest is on <a href="https://github.com/bhagyarsh" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" class="section">
+    <div class="wrap">
+      <h2>Experience</h2>
+      <div class="body">
+
+        <div class="job">
+          <h3>Senior Software Developer <span class="where">· South Guild Tech</span></h3>
+          <div class="meta">May 2025 – present · Coimbatore, on-site</div>
+          <p>Smriti is the company's AI analytics platform: users ask questions in plain English and an agent answers from their data.</p>
+          <p class="client">Smriti for Pidilite Industries, live in production</p>
+          <ul>
+            <li>Took it live for 1,000+ monthly users and 300+ queries a day across sales, marketing, finance and HR, and trained the client's senior staff on it.</li>
+            <li>Cut p99 latency from 5 minutes to 30 seconds by improving the LangGraph NL-to-SQL agent (schema retrieval, few-shot examples, SQL self-correction) and tuning PostgreSQL.</li>
+            <li>Raised RAG accuracy from 78% to 93% on a golden question set over 20,000+ SharePoint documents, using Temporal ingestion into Pinecone, permission-aware multi-query retrieval and Cohere reranking.</li>
+            <li>Built a LangSmith regression suite of 300 business-written questions, now at 95% accuracy, plus SQL validation, read-only views, rate limits and fallbacks.</li>
+            <li>Cut ETL runtime from 4 hours to 30 minutes, and led the migration of about 500 GB of data and services from Azure to GCP.</li>
+          </ul>
+          <p class="client">Smriti multi-tenant SaaS, in UAT</p>
+          <ul>
+            <li>Lead a team of 10 engineers, three of whom I hired, taking the product from design to UAT.</li>
+            <li>Designed the Go and Python microservices: Claude-generated SQL on StarRocks, Qdrant retrieval, Hatchet jobs through a Postgres outbox, and a Next.js frontend.</li>
+            <li>Designed row-level security derived from each tenant's org hierarchy, with exceptions and audit logs.</li>
+            <li>Built multi-tenant IAM on Zitadel (tenant isolation, roles, SSO), a rate limiter and usage billing with credit holds.</li>
+          </ul>
+          <div class="meta">Python, Go, LangGraph, LangSmith, Temporal, PostgreSQL, StarRocks, Qdrant, Kubernetes, GCP</div>
+        </div>
+
+        <div class="job">
+          <h3>Senior Developer <span class="where">· Koyal Technologies</span></h3>
+          <div class="meta">Apr 2024 – May 2025 · remote</div>
+          <p class="client">Client: Valeris (TrialCard pharmaceutical solutions)</p>
+          <ul>
+            <li>Tech lead for two Scrum teams in a 30-engineer program, and the client's point of contact. Ran one-on-ones, code reviews and pair programming.</li>
+            <li>Maintained 12+ production applications.</li>
+            <li>Built a shared component library and a generic end-to-end testing library that the teams used across those apps.</li>
+            <li>Created project templates for new apps and set up CI/CD pipelines on Azure.</li>
+          </ul>
+          <div class="meta">Go, Vue, Node.js, Django, Azure</div>
+        </div>
+
+        <div class="job">
+          <h3>Full Stack Developer <span class="where">· Koyal Technologies</span></h3>
+          <div class="meta">Apr 2022 – Mar 2024 · Mumbai</div>
+          <ul>
+            <li>Built a medication copay app for TrialCard that supports multiple pharmaceutical vendors, frontend and backend.</li>
+            <li>Wrote REST APIs and backend services in Go, Node.js and Django, with frontends in Vue.</li>
+          </ul>
+          <div class="meta">Go, Vue, Node.js, Django, Azure</div>
+        </div>
+
+        <div class="job">
+          <h3>Full-stack Developer, intern <span class="where">· IIT Bombay</span></h3>
+          <div class="meta">Dec 2020 – Jul 2021</div>
+          <p>Worked on Temples of India, an app for finding and exploring temples across the country.</p>
+          <ul>
+            <li>Built REST APIs with custom SQL and caching, and PostGIS search so users could find temples near them.</li>
+            <li>Contributed to the recommendation engine, and added Google sign-in and push notifications to the Android app.</li>
+          </ul>
+          <div class="meta">Node.js, Django, PostgreSQL, PostGIS, Android</div>
+        </div>
+
+        <div class="job">
+          <h3>IoT Developer <span class="where">· 7 Greens Solar Systems</span></h3>
+          <div class="meta">Aug 2018 – Dec 2019 · Mumbai, freelance</div>
+          <p>Remote monitoring for solar power installations, from the first research through to delivery.</p>
+          <ul>
+            <li>Built a data logger on Orange Pi that collected readings from the solar systems and sent them back for monitoring.</li>
+            <li>Programmed PIC microcontrollers and designed custom PCBs for the monitoring hardware.</li>
+            <li>Built the Django web app for viewing the data, and Python tools for analysing it.</li>
+          </ul>
+          <div class="meta">Python, Django, Orange Pi, PIC, PCB design</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="education" class="section">
+    <div class="wrap">
+      <h2>Education</h2>
+      <div class="body">
+        <p>B.E. in Computer Engineering, K. C. College of Engineering, University of Mumbai, 2020.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="section">
+    <div class="wrap">
+      <h2>Stack</h2>
+      <div class="body">
+        <dl class="rows">
+          <dt>AI and ML</dt>
+          <dd>RAG, agents, NL-to-SQL, LLM evaluation, LangGraph, LangChain, LangSmith, Pinecone, Qdrant, Cohere Rerank, Azure AI Foundry, Azure OpenAI, Claude API, PyTorch, GNNs, LightGBM</dd>
+          <dt>Backend</dt>
+          <dd>Python, Go, Rust, FastAPI, Hertz, Django, Node.js, REST, IAM and SSO (Zitadel, OIDC)</dd>
+          <dt>Data</dt>
+          <dd>PostgreSQL, StarRocks, MongoDB, Redis, Temporal, Hatchet, row-level security</dd>
+          <dt>Infrastructure</dt>
+          <dd>Kubernetes (GKE), Docker, Traefik, GCP, Azure, GitHub Actions, SigNoz</dd>
+          <dt>Frontend and mobile</dt>
+          <dd>TypeScript, Next.js, Vue, Kotlin, Jetpack Compose, WebRTC</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="section">
+    <div class="wrap">
+      <h2>Freelance</h2>
+      <div class="body">
+        <p>I take on freelance projects alongside my job. This is the kind of work I can help with:</p>
+        <dl class="rows wide">
+          <dt>AI features</dt>
+          <dd>Search and question answering over your documents, plain-English questions over your database, and agents. I set up evaluation alongside, so you can tell whether the answers are right.</dd>
+          <dt>Web applications</dt>
+          <dd>Vue or Next.js on the front end with a backend to match. Anything from a landing page to a full SaaS product.</dd>
+          <dt>Android</dt>
+          <dd>Native Android apps in Kotlin and Jetpack Compose.</dd>
+          <dt>Backend and infrastructure</dt>
+          <dd>APIs and services in Go, Python, Node.js or Rust. I also set up Docker, Kubernetes, CI/CD and hosting on GCP or Azure.</dd>
+        </dl>
+        <p>We start by agreeing what's in scope, what done looks like and when it's due. I then write up the data model and API design for you to look over, and build in small pieces you can try as they land. Tests and the deploy pipeline go in early, and I'm available after launch for fixes and changes.</p>
+        <p>I use AI coding tools where they save time, and I read and test everything before it ships.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" class="section">
+    <div class="wrap">
+      <h2>Book a call</h2>
+      <div class="body">
+        <p>Pick a time for a free 30-minute call, whether it's about a role or a project. Times are shown in your own time zone, and you'll get a calendar invite.</p>
+        <iframe class="cal" src="https://cal.com/bhagyarsh-dhumal-ymtdv1/30min?embed=true&amp;theme=dark&amp;layout=month_view" title="Book a 30-minute call" loading="lazy"></iframe>
+        <p class="meta">Can't see the calendar? <a href="https://cal.com/bhagyarsh-dhumal-ymtdv1/30min" target="_blank" rel="noopener noreferrer">Open the booking page</a>, or email me below.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="wrap">
+      <h2>Contact</h2>
+      <div class="body">
+        <p>If you're hiring for a senior or lead engineering role, or you have a project in mind, email me at <strong class="addr">bhagyarshdhumal@gmail.com</strong>.</p>
+        <div class="mail-actions">
+          <a class="btn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=bhagyarshdhumal@gmail.com&amp;su=Hello%20Bhagyarsh" target="_blank" rel="noopener noreferrer">Write in Gmail</a>
+          <a class="btn" href="mailto:bhagyarshdhumal@gmail.com?subject=Hello%20Bhagyarsh">Open in mail app</a>
+          <button class="btn" type="button" id="copy-email" data-email="bhagyarshdhumal@gmail.com">Copy address</button>
+          <span id="copy-status" class="meta" role="status" aria-live="polite"></span>
+        </div>
+        <p>For projects, a few lines about what you need is enough to start. I'm in India (UTC+5:30) and work with clients anywhere.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Bhagyarsh Dhumal</span>
+    <span>
+      <a href="https://github.com/bhagyarsh" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://in.linkedin.com/in/bhagyarsh" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="#contact">Email</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var out   = document.getElementById('term-out');
+  var row   = document.getElementById('term-in');
+  var input = document.getElementById('term-input');
+  var history = [], histIdx = -1;
+
+  var NAME =
+'████  █   █  ███   ████ █   █  ███  ████   ████ █   █\n' +
+'█   █ █   █ █   █ █     █   █ █   █ █   █ █     █   █\n' +
+'████  █████ █████ █  ██  ███  █████ ████   ███  █████\n' +
+'█   █ █   █ █   █ █   █   █   █   █ █ █      █  █   █\n' +
+'████  █   █ █   █  ████   █   █   █ █  ██ ████  █   █';
+
+  var SURNAME =
+'███   █   █ █   █ █   █  ███  █\n' +
+'█  █  █   █ █   █ ██ ██ █   █ █\n' +
+'█  █  █████ █   █ █ █ █ █████ █\n' +
+'█  █  █   █ █   █ █   █ █   █ █\n' +
+'███   █   █  ███  █   █ █   █ █████';
+
+  var COMMANDS = {
+    whoami: function () {
+      return [
+        ['art name', NAME],
+        ['art', SURNAME],
+        ['', 'senior software engineer, India'],
+        ['', 'LLM, RAG, agents and backend systems'],
+        ['acc', 'open to new roles and freelance work'],
+        [],
+        ['dim', "type 'help' to see the commands"]
+      ];
+    },
+    help: function () {
+      return [
+        ['', 'whoami     who I am'],
+        ['', 'skills     languages and tools'],
+        ['', 'projects   what I am building'],
+        ['', 'contact    how to reach me'],
+        ['', 'resume     download my resume'],
+        ['', 'clear      clear the screen']
+      ];
+    },
+    skills: function () {
+      return [
+        ['', 'ai        RAG, agents, NL-to-SQL, LangGraph, LangSmith'],
+        ['', 'backend   Python, Go, Rust, FastAPI, Django, Node.js'],
+        ['', 'data      PostgreSQL, StarRocks, Redis, Temporal'],
+        ['', 'infra     Kubernetes, Docker, GCP, Azure'],
+        ['', 'frontend  TypeScript, Next.js, Vue, Kotlin, Compose']
+      ];
+    },
+    projects: function () {
+      return [
+        ['', 'TunnelWand   (in progress)  tunnelwand.com'],
+        ['dim', '  Rust, Go, Kotlin, WebRTC'],
+        ['', 'Chess puzzle difficulty   (in progress)'],
+        ['dim', '  Python, PyTorch, LightGBM'],
+        ['', 'usim800'],
+        ['dim', '  Python driver for SIM800 GSM modems'],
+        ['', 'Costdent'],
+        ['dim', '  Go, PostgreSQL, Razorpay, Docker']
+      ];
+    },
+    contact: function () {
+      return [
+        ['', 'email     bhagyarshdhumal@gmail.com'],
+        ['', 'github    github.com/bhagyarsh'],
+        ['', 'linkedin  in.linkedin.com/in/bhagyarsh']
+      ];
+    },
+    resume: function () {
+      var a = document.createElement('a');
+      a.href = '/Bhagyarsh_Dhumal_Resume.pdf';
+      a.download = 'Bhagyarsh_Dhumal_Resume.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return [['', 'downloading Bhagyarsh_Dhumal_Resume.pdf']];
+    }
+  };
+
+  function line(cls, text) {
+    var el = document.createElement('div');
+    el.className = cls ? 'tl ' + cls : 'tl';
+    el.textContent = text;
+    out.appendChild(el);
+    return el;
+  }
+
+  function gap() {
+    var el = document.createElement('div');
+    el.className = 'tgap';
+    out.appendChild(el);
+  }
+
+  function echo(cmd) {
+    var el = document.createElement('div');
+    el.className = 'tl';
+    var ps = document.createElement('span');
+    ps.className = 'ps';
+    ps.textContent = '$ ';
+    var text = document.createElement('span');
+    text.textContent = cmd;
+    el.appendChild(ps);
+    el.appendChild(text);
+    out.appendChild(el);
+    return text;
+  }
+
+  function print(lines) {
+    lines.forEach(function (l) {
+      if (!l.length) gap(); else line(l[0], l[1]);
+    });
+    gap();
+  }
+
+  function run(raw) {
+    var key = raw.trim().toLowerCase().replace(/[()]/g, '');
+    echo(raw);
+    if (key === 'clear') { out.innerHTML = ''; return; }
+    if (key === '') return;
+    if (Object.prototype.hasOwnProperty.call(COMMANDS, key)) {
+      print(COMMANDS[key]());
+    } else {
+      line('err', 'command not found: ' + raw.trim());
+      line('dim', "type 'help' to see the commands");
+      gap();
+    }
+    out.scrollTop = out.scrollHeight;
+  }
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var val = input.value;
+      if (val.trim()) history.unshift(val);
+      histIdx = -1;
+      input.value = '';
+      run(val);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (histIdx < history.length - 1) histIdx++;
+      input.value = history[histIdx] || '';
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      histIdx = Math.max(-1, histIdx - 1);
+      input.value = histIdx >= 0 ? history[histIdx] : '';
+    }
+  });
+
+  document.getElementById('term').addEventListener('click', function () {
+    if (!window.getSelection().toString()) input.focus();
+  });
+
+  /* types "whoami" once on load; the input is not focused so the page doesn't jump on phones */
+  function boot() {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var typed = 'whoami';
+    var target = echo('');
+    row.style.visibility = 'hidden';
+
+    function finish() {
+      target.textContent = typed;
+      print(COMMANDS.whoami());
+      row.style.visibility = '';
+    }
+
+    if (reduced) { finish(); return; }
+
+    var i = 0;
+    var timer = setInterval(function () {
+      target.textContent = typed.slice(0, ++i);
+      if (i === typed.length) {
+        clearInterval(timer);
+        setTimeout(finish, 250);
+      }
+    }, 70);
+  }
+
+  boot();
+})();
+
+(function () {
+  var btn = document.getElementById('copy-email');
+  var status = document.getElementById('copy-status');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var email = btn.getAttribute('data-email');
+    function done(ok) {
+      status.textContent = ok ? 'Copied' : 'Copy failed, select the address above';
+      setTimeout(function () { status.textContent = ''; }, 2500);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(email).then(function () { done(true); }, function () { done(false); });
+    } else {
+      var t = document.createElement('textarea');
+      t.value = email; t.setAttribute('readonly', '');
+      t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); done(ok);
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
