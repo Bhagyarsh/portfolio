@@ -14,6 +14,6 @@ The workflow needs two repository secrets: `CLOUDFLARE_API_TOKEN` (Pages edit pe
 To deploy by hand:
 
 ```
-mkdir dist && cp index.html favicon.svg Bhagyarsh_Dhumal_Resume.pdf dist/
+mkdir dist && cp index.html favicon.svg Bhagyarsh_Dhumal_Resume.pdf og-image.png robots.txt sitemap.xml dist/
 npx wrangler@3 pages deploy dist --project-name bhagyarsh --branch main
 ```

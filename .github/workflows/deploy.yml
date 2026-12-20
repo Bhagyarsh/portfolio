@@ -25,7 +25,7 @@ jobs:
 
       - name: Required files exist
         run: |
-          for f in index.html favicon.svg Bhagyarsh_Dhumal_Resume.pdf; do
+          for f in index.html favicon.svg Bhagyarsh_Dhumal_Resume.pdf og-image.png robots.txt sitemap.xml; do
             test -s "$f" || { echo "missing or empty: $f"; exit 1; }
           done
 
@@ -61,7 +61,7 @@ jobs:
       - name: Build output folder (public files only)
         run: |
           mkdir dist
-          cp index.html favicon.svg Bhagyarsh_Dhumal_Resume.pdf dist/
+          cp index.html favicon.svg Bhagyarsh_Dhumal_Resume.pdf og-image.png robots.txt sitemap.xml dist/
 
       - name: Deploy
         uses: cloudflare/wrangler-action@v3
