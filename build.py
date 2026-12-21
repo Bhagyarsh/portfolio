@@ -8,15 +8,21 @@
 
 Page styles, header and footer are read from index.html, so the blog always matches the site.
 
-Run:  uv run --with markdown python build.py      (or: pip install markdown && python build.py)
+Run:  uv run --with markdown --with pygments python build.py      (or: pip install markdown pygments)
 
 Post front matter (first lines of index.md):
     ---
     title: ...
     date: 2026-12-21
     description: one or two sentences, used for search results and link previews
-    draft: true            (optional; draft posts are skipped)
+    tags: chess, machine learning     (optional; each tag gets a page under /blog/tags/)
+    updated: 2027-01-05               (optional; shown next to the date)
+    draft: true                       (optional; draft posts are skipped)
     ---
+
+A post gets, without doing anything: reading time, a contents list, links on headings, highlighted code with
+a copy button, images that open full size, share links, previous/next links and its full text in the feed.
+If the post folder has an og.png (1200x630), link previews use it.
 """
 
 import email.utils
@@ -26,6 +32,7 @@ import json
 import re
 import shutil
 import sys
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -66,6 +73,39 @@ BLOG_CSS = """
     .list a:hover { color: var(--accent); }
     .list .meta { margin: 4px 0 8px; }
     .list p { margin: 0; }
+    .byline a { color: var(--muted); }
+    .byline a:hover { color: var(--accent); }
+    .tags a { margin-right: 10px; }
+    .toc { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 30px; font-size: 15px; }
+    .toc summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 13px; }
+    .toc ol { margin: 10px 0 2px; padding-left: 22px; }
+    .toc li { margin-bottom: 4px; }
+    .toc a { text-decoration: none; }
+    .toc a:hover { color: var(--accent); }
+    .post h2 .anchor, .post h3 .anchor { margin-left: 8px; color: var(--line); text-decoration: none; font-weight: 400; }
+    .post h2:hover .anchor, .post h3:hover .anchor, .post .anchor:focus { color: var(--accent); }
+    .post h2, .post h3 { scroll-margin-top: 20px; }
+    .hl { position: relative; }
+    .hl .copy, .share button { font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+    .hl .copy { position: absolute; top: 8px; right: 8px; }
+    .hl .copy:hover, .share button:hover { color: var(--accent); border-color: var(--accent); }
+    .hl .k, .hl .kn, .hl .ow, .hl .kc { color: #6FD3B5; }
+    .hl .nf, .hl .nc { color: var(--strong); font-weight: 600; }
+    .hl .s, .hl .s1, .hl .s2, .hl .sd, .hl .sa, .hl .si { color: #D9C58A; }
+    .hl .c, .hl .c1 { color: var(--muted); font-style: italic; }
+    .hl .mi, .hl .mf { color: #E0A070; }
+    .hl .nb { color: #9CC4E4; }
+    figure.fig a { display: block; cursor: zoom-in; }
+    .post-end { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 26px; }
+    .share { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 30px; }
+    .share a { color: var(--text); }
+    .about { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; margin-bottom: 30px; }
+    .about p { margin: 0 0 8px; }
+    .about p:last-child { margin: 0; }
+    .nearby { display: flex; justify-content: space-between; gap: 24px; font-size: 15px; }
+    .nearby div { max-width: 48%; }
+    .nearby span { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 10; }
     @media (max-width: 720px) {
       .post-wrap { padding: 0 20px; }
       .post-head h1 { font-size: 29px; }
@@ -96,6 +136,13 @@ def parse_post(folder):
     meta["slug"] = folder.name
     meta["body"] = match.group(2)
     meta["when"] = datetime.strptime(meta["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    meta["pretty"] = meta["when"].strftime("%-d %B %Y")
+    meta["tags"] = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+    words = len(re.sub(r"<[^>]+>|```.*?```", " ", meta["body"], flags=re.S).split())
+    meta["words"] = words
+    meta["minutes"] = max(1, round(words / 220))
+    if meta.get("updated"):
+        datetime.strptime(meta["updated"], "%Y-%m-%d")  # fails the build on a bad date
     return meta
 
 
@@ -114,7 +161,7 @@ def site_parts():
     return css, to_root(header), to_root(footer), fonts.group(1)
 
 
-def page(parts, title, description, canonical, body, extra_head=""):
+def page(parts, title, description, canonical, body, extra_head="", image=None, kind="website", script=""):
     css, header, footer, fonts = parts
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -128,11 +175,14 @@ def page(parts, title, description, canonical, body, extra_head=""):
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="Bhagyarsh Dhumal" href="/blog/feed.xml" />
   <meta name="theme-color" content="#0E0E0D" />
-  <meta property="og:type" content="article" />
+  <meta property="og:type" content="{kind}" />
   <meta property="og:title" content="{html.escape(title, quote=True)}" />
   <meta property="og:description" content="{html.escape(description, quote=True)}" />
   <meta property="og:url" content="{canonical}" />
-  <meta property="og:image" content="{SITE}/og-image.png" />
+  <meta property="og:image" content="{image or SITE + '/og-image.png'}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="Bhagyarsh Dhumal" />
   <meta name="twitter:card" content="summary_large_image" />
   {fonts}
   <style>{css}{BLOG_CSS}</style>
@@ -148,14 +198,68 @@ def page(parts, title, description, canonical, body, extra_head=""):
 </main>
 
 {footer}
-
+{script}
 </body>
 </html>
 """
 
 
 def render_markdown(text):
-    return markdown.markdown(text, extensions=["tables", "fenced_code"], output_format="html")
+    """Returns the HTML and the list of h2 headings as (id, title)."""
+    md = markdown.Markdown(
+        extensions=["tables", "fenced_code", "codehilite", "toc"],
+        extension_configs={
+            "codehilite": {"css_class": "hl", "guess_lang": False},
+            "toc": {"permalink": "#", "permalink_class": "anchor", "permalink_title": "Link to this section"},
+        },
+        output_format="html",
+    )
+    content = md.convert(text)
+    return content, [(t["id"], t["name"]) for t in md.toc_tokens if t["level"] == 2]
+
+
+def slugify(tag):
+    return re.sub(r"[^a-z0-9]+", "-", tag.lower()).strip("-")
+
+
+def tag_links(post):
+    return "".join(f'<a href="/blog/tags/{slugify(t)}/">#{html.escape(t)}</a>' for t in post["tags"])
+
+
+def post_item(p):
+    return f"""      <li>
+        <a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>
+        <div class="meta">{p['pretty']} · {p['minutes']} min read <span class="tags">{tag_links(p)}</span></div>
+        <p>{html.escape(p['description'])}</p>
+      </li>"""
+
+
+POST_SCRIPT = """<div id="progress"></div>
+<script>
+  // reading progress, copy buttons on code, copy-link button
+  var bar = document.getElementById('progress');
+  function progress() {
+    var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
+  }
+  addEventListener('scroll', progress, { passive: true }); progress();
+  function copier(button, getText, label) {
+    button.addEventListener('click', function () {
+      navigator.clipboard.writeText(getText()).then(function () {
+        button.textContent = 'Copied';
+        setTimeout(function () { button.textContent = label; }, 1500);
+      });
+    });
+  }
+  document.querySelectorAll('.hl').forEach(function (block) {
+    var button = document.createElement('button');
+    button.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
+    copier(button, function () { return block.querySelector('pre').innerText; }, 'Copy');
+    block.appendChild(button);
+  });
+  var link = document.getElementById('copy-link');
+  if (link) copier(link, function () { return location.href.split('#')[0]; }, 'Copy link');
+</script>"""
 
 
 def build():
@@ -186,7 +290,7 @@ def build():
         f"""        <div class="project">
           <h3><a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a></h3>
           <p>{html.escape(p['description'])}</p>
-          <div class="meta">{p['when'].strftime('%-d %B %Y')}</div>
+          <div class="meta">{p['pretty']} · {p['minutes']} min read</div>
         </div>"""
         for p in posts[:3]
     )
@@ -194,17 +298,26 @@ def build():
     parts = site_parts()
 
     for post in posts:
+        post["url"] = f"{SITE}/blog/{post['slug']}/"
+
+    for number, post in enumerate(posts):
         out = DIST / "blog" / post["slug"]
         out.mkdir(parents=True)
-        content = render_markdown(post["body"])
+        content, headings = render_markdown(post["body"])
         for asset in (ROOT / "posts" / post["slug"]).iterdir():
             if asset.name != "index.md":
                 shutil.copy2(asset, out / asset.name)
                 # a short hash of the file in its address, so a changed image is never served from a browser's cache
                 version = hashlib.sha256(asset.read_bytes()).hexdigest()[:8]
                 content = content.replace(f'src="{asset.name}"', f'src="{asset.name}?v={version}"')
-        url = f"{SITE}/blog/{post['slug']}/"
-        post["url"] = url
+        # the feed carries the whole post, with full addresses
+        post["feed_html"] = re.sub(r'(src|href)="(?!https?:|#|/|mailto:)', rf'\1="{post["url"]}', content)
+        # a figure opens full size in a new tab
+        content = re.sub(r'(<img\b[^>]*\bsrc="([^"]+)"[^>]*>)', r'<a href="\2" target="_blank" rel="noopener">\1</a>', content)
+
+        url = post["url"]
+        image = f"{url}og.png" if (out / "og.png").is_file() else f"{SITE}/og-image.png"
+        updated = post.get("updated")
         ld = (
             '  <script type="application/ld+json">\n'
             + json.dumps(
@@ -214,37 +327,103 @@ def build():
                     "headline": post["title"],
                     "description": post["description"],
                     "datePublished": post["date"],
+                    "dateModified": updated or post["date"],
+                    "image": image,
+                    "wordCount": post["words"],
+                    "keywords": ", ".join(post["tags"]),
                     "author": {"@type": "Person", "name": "Bhagyarsh Dhumal", "url": SITE},
                     "mainEntityOfPage": url,
                 },
                 indent=2,
             )
             + "\n  </script>\n"
+            + f'  <meta property="article:published_time" content="{post["date"]}" />\n'
         )
-        pretty = post["when"].strftime("%-d %B %Y")
+        toc = ""
+        if len(headings) >= 3:
+            rows = "\n".join(f'        <li><a href="#{i}">{html.escape(html.unescape(name))}</a></li>' for i, name in headings)
+            toc = f"""    <details class="toc" open>
+      <summary>On this page</summary>
+      <ol>
+{rows}
+      </ol>
+    </details>
+"""
+        changed = ""
+        if updated:
+            changed = " · updated " + datetime.strptime(updated, "%Y-%m-%d").strftime("%-d %B %Y")
+        quoted = urllib.parse.quote
+        share_text = quoted(post["title"])
+        newer = posts[number - 1] if number > 0 else None
+        older = posts[number + 1] if number + 1 < len(posts) else None
+        nearby = ""
+        if newer or older:
+            left = f'<div><span>Older</span><a href="/blog/{older["slug"]}/">{html.escape(older["title"])}</a></div>' if older else "<div></div>"
+            right = f'<div><span>Newer</span><a href="/blog/{newer["slug"]}/">{html.escape(newer["title"])}</a></div>' if newer else "<div></div>"
+            nearby = f'    <div class="nearby">{left}{right}</div>\n'
         body = f"""<div class="post-wrap">
   <div class="post-head">
     <h1>{html.escape(post['title'])}</h1>
-    <div class="byline">Bhagyarsh Dhumal · {pretty} · <a href="/blog/">All posts</a></div>
+    <div class="byline">Bhagyarsh Dhumal · <time datetime="{post['date']}">{post['pretty']}</time>{changed} · {post['minutes']} min read<br><span class="tags">{tag_links(post)}</span></div>
   </div>
   <article class="post">
-{content}
+{toc}{content}
+  <div class="post-end">
+    <div class="share">Share: <a href="https://www.linkedin.com/sharing/share-offsite/?url={quoted(url, safe='')}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://x.com/intent/post?text={share_text}&amp;url={quoted(url, safe='')}" target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://news.ycombinator.com/submitlink?u={quoted(url, safe='')}&amp;t={share_text}" target="_blank" rel="noopener noreferrer">Hacker News</a>
+      <button type="button" id="copy-link">Copy link</button></div>
+    <div class="about">
+      <p><strong>Bhagyarsh Dhumal</strong> is a senior software engineer working on LLM, RAG and backend systems.</p>
+      <p>Found a mistake, or want to work together? <a href="/#contact">Email me</a> or <a href="/#book">book a call</a>. New posts are in the <a href="/blog/feed.xml">RSS feed</a>.</p>
+    </div>
+{nearby}    <p><a href="/blog/">All posts</a> · <a href="#main">Back to top</a></p>
+  </div>
   </article>
 </div>"""
         (out / "index.html").write_text(
-            page(parts, f"{post['title']} — Bhagyarsh Dhumal", post["description"], url, body, ld),
+            page(parts, f"{post['title']} — Bhagyarsh Dhumal", post["description"], url, body, ld,
+                 image=image, kind="article", script=POST_SCRIPT),
             encoding="utf-8",
         )
 
-    # blog index
-    items = "\n".join(
-        f"""      <li>
-        <a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>
-        <div class="meta">{p['when'].strftime('%-d %B %Y')}</div>
-        <p>{html.escape(p['description'])}</p>
-      </li>"""
-        for p in posts
+    # tag pages
+    tags = {}
+    for post in posts:
+        for tag in post["tags"]:
+            tags.setdefault(tag, []).append(post)
+    for tag, tagged in tags.items():
+        folder = DIST / "blog" / "tags" / slugify(tag)
+        folder.mkdir(parents=True)
+        rows = "\n".join(post_item(p) for p in tagged)
+        tag_body = f"""<div class="post-wrap">
+  <div class="post-head"><h1>#{html.escape(tag)}</h1>
+    <div class="byline"><a href="/blog/">All posts</a></div>
+  </div>
+  <div class="post">
+    <ul class="list">
+{rows}
+    </ul>
+  </div>
+</div>"""
+        (folder / "index.html").write_text(
+            page(parts, f"Posts tagged {tag} — Bhagyarsh Dhumal", f"Posts tagged {tag}.", f"{SITE}/blog/tags/{slugify(tag)}/", tag_body),
+            encoding="utf-8",
+        )
+
+    # a real "not found" page, so a wrong address no longer shows the home page
+    missing = """<div class="post-wrap">
+  <div class="post-head"><h1>Page not found</h1></div>
+  <div class="post"><p>There is nothing at this address. Try the <a href="/">home page</a> or the <a href="/blog/">blog</a>.</p></div>
+</div>"""
+    (DIST / "404.html").write_text(
+        page(parts, "Page not found — Bhagyarsh Dhumal", "Page not found.", f"{SITE}/", missing).replace(
+            '<meta name="author"', '<meta name="robots" content="noindex" />\n  <meta name="author"'),
+        encoding="utf-8",
     )
+
+    # blog index
+    items = "\n".join(post_item(p) for p in posts)
     empty = "" if posts else "<p>Nothing here yet.</p>"
     index_body = f"""<div class="post-wrap">
   <div class="post-head"><h1>Writing</h1>
@@ -271,16 +450,19 @@ def build():
       <guid>{p['url']}</guid>
       <pubDate>{email.utils.format_datetime(p['when'])}</pubDate>
       <description>{html.escape(p['description'])}</description>
+      <content:encoded><![CDATA[{p['feed_html']}]]></content:encoded>
     </item>"""
         for p in posts
     )
     (DIST / "blog" / "feed.xml").write_text(
         f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Bhagyarsh Dhumal</title>
     <link>{SITE}/blog/</link>
     <description>Notes on LLM, RAG and backend engineering, and side projects.</description>
+    <language>en</language>
+    <atom:link href="{SITE}/blog/feed.xml" rel="self" type="application/rss+xml" />
 {entries}
   </channel>
 </rss>
@@ -291,7 +473,7 @@ def build():
     # sitemap
     sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
     urls = [f"  <url>\n    <loc>{SITE}/blog/</loc>\n  </url>"] if posts else []
-    urls += [f"  <url>\n    <loc>{p['url']}</loc>\n    <lastmod>{p['date']}</lastmod>\n  </url>" for p in posts]
+    urls += [f"  <url>\n    <loc>{p['url']}</loc>\n    <lastmod>{p.get('updated') or p['date']}</lastmod>\n  </url>" for p in posts]
     (DIST / "sitemap.xml").write_text(sitemap.replace("</urlset>", "\n".join(urls) + "\n</urlset>"), encoding="utf-8")
 
     check_links()

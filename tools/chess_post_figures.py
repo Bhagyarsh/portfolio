@@ -154,6 +154,29 @@ def top_features():
         "best capture that isn't the answer 13.", parts)
 
 
+def share_image():
+    """og.png: the picture shown when the post is shared (1200x630). Needs rsvg-convert."""
+    import subprocess
+    import tempfile
+    rows = [("Always guess the average", 457.8, PALE), ("Boosted trees", 188.2, MUTE), ("Graph network", 169.0, SOFT),
+            ("Final model", 158.2, ACC)]
+    parts = ['<rect width="1200" height="630" fill="#0E0E0D"/>',
+             text(80, 150, "Can a model tell how hard", size=64, weight="700"),
+             text(80, 230, "a chess puzzle is?", size=64, weight="700")]
+    for i, (label, value, colour) in enumerate(rows):
+        y = 300 + i * 56
+        parts.append(text(80, y + 26, label, size=24, fill=NOTE))
+        parts.append(f'<rect x="420" y="{y}" width="{value / 457.8 * 560:.0f}" height="36" fill="{colour}"/>')
+        parts.append(text(420 + value / 457.8 * 560 + 14, y + 27, f"{value:.0f}", size=26, weight="700"))
+    parts.append(text(80, 580, "bhagyarsh.com", size=26, fill=ACC))
+    parts.append(text(1120, 580, "average miss, in rating points", size=22, fill=NOTE, anchor="end"))
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / "og.svg"
+        source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">'
+                          + "\n".join(parts) + "</svg>", encoding="utf-8")
+        subprocess.run(["rsvg-convert", "-w", "1200", "-h", "630", str(source), "-o", str(OUT / "og.png")], check=True)
+
+
 def draw_board(ax, placement):
     glyph = dict(zip("KQRBNPkqrbnp", "♔♕♖♗♘♙♚♛♜♝♞♟"))
     for file in range(8):
@@ -272,4 +295,4 @@ def lengths():
 
 
 if __name__ == "__main__":
-    models(), removal(), by_rating(), error_line(), split(), top_features(), example(), links(), method(), lengths()
+    models(), removal(), by_rating(), error_line(), split(), top_features(), share_image(), example(), links(), method(), lengths()

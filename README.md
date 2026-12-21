@@ -17,13 +17,14 @@ Make `posts/<slug>/index.md` starting with:
 title: ...
 date: 2026-12-21
 description: one or two sentences for search results and link previews
+tags: chess, machine learning
 ---
 ```
 
-Add `draft: true` to keep it out of the build. Preview with:
+`tags` is optional, and so is `updated: 2027-01-05`. Add `draft: true` to keep a post out of the build. Put an `og.png` (1200x630) in the folder for the link preview image. Reading time, the contents list, share links and the rest are added by the build. Preview with:
 
 ```
-uv run --with markdown python build.py     # or: pip install markdown && python build.py
+uv run --with markdown --with pygments python build.py     # or: pip install markdown pygments && python build.py
 python -m http.server -d dist
 ```
 
