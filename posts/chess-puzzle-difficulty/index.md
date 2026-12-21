@@ -1,0 +1,148 @@
+---
+title: Can a model tell how hard a chess puzzle is?
+date: 2026-12-21
+description: I trained models to guess a Lichess puzzle's rating just by looking at the puzzle. Always guessing the average misses by 458 rating points. My best model misses by 158. Here is how it works, what it taught me about puzzles, and where it still fails.
+---
+
+Every puzzle on Lichess has a rating, just like a player does. A 900 puzzle is a warm-up. A 2400 puzzle can eat your whole evening.
+
+Lichess doesn't decide that number by looking at the puzzle. It waits for people to try it. Each time someone solves the puzzle, its rating drops a little. Each time someone fails, it goes up. After enough attempts the number settles.
+
+That means a brand-new puzzle has no rating you can trust. So I asked a simple question: **can a model look at a puzzle and guess its rating before anyone has played it?**
+
+The short answer is yes, roughly. If you always guess the average rating, you miss by about 458 points. My best model misses by about 158.
+
+<figure class="fig"><div class="plate"><img class="wide" src="error.svg" width="640" height="190" alt="A rating scale from 800 to 2000 with a puzzle rated 1377. A wide grey band from 919 to 1835 shows an average miss of 458. A narrow green band from 1219 to 1535 shows an average miss of 158." loading="lazy"></div><figcaption>What those two numbers look like for a puzzle rated 1377. These are average misses, so some guesses land closer and some further away.</figcaption></figure>
+
+158 points is still a real gap. It is the difference between a puzzle that feels comfortable and one that makes you think. But it is close enough to sort new puzzles into easy, medium and hard.
+
+## What the model gets to see
+
+The model gets two things: the position, and the moves that solve it. Here is one puzzle from the data.
+
+<figure class="fig"><div class="plate"><img src="example.svg" width="300" height="305" alt="A chess position. White: king h2, queen d4, rook f4, pawns a4, g2 and g3. Black: king g6, queen a2, rook a6, knight f6, pawns a7, f7 and h6. Dashed lines run from d3 to the black king and the black rook." loading="lazy"></div><figcaption>Lichess puzzle 0KIHp, rated 1377. White plays 1. Qd3+, which checks the king and attacks the rook at the same time (dashed lines). After 1&hellip;Kg7, White takes the rook with 2. Qxa6.</figcaption></figure>
+
+The puzzles come from the [Lichess open puzzle database](https://database.lichess.org/#puzzles), which is free to use. It has about 6.2 million of them.
+
+Lichess also tags puzzles with themes like "fork" or "pin". I chose not to use those tags. A new puzzle wouldn't have them, and I wanted the model to work from the board alone.
+
+## Keeping the test honest
+
+A model can look good just by memorising. To check that it really learned something, you test it on puzzles it has never seen.
+
+I split the puzzles into ten groups. Seven are for training. One is for tuning, which means picking settings. One is the test. The last one I locked away and used a single time, right at the end.
+
+<figure class="fig"><div class="plate"><img class="wide" src="split.svg" width="760" height="150" alt="Ten numbered boxes. Groups 0 to 6 are for training, group 7 for tuning, group 8 for testing and group 9 is kept aside and used once." loading="lazy"></div><figcaption>How the puzzles were divided. The group kept aside has 622,647 puzzles.</figcaption></figure>
+
+One detail matters here. Several puzzles can come from the same game, and they look alike. If one went into training and its sibling into the test, the model would get an unfair hint. So puzzles from the same game always stay in the same group.
+
+When I say a model "misses by 158", I mean this: take every test puzzle, measure how far the guess is from the real rating, and average those distances. The usual name for it is mean absolute error, or MAE.
+
+## Step 1: describe the puzzle with numbers
+
+Most models can't read a chess board directly. So first I turned each puzzle into 202 numbers, using the [python-chess](https://github.com/niklasf/python-chess) library. Each number answers a small question about the puzzle. They fall into four groups:
+
+- **The position.** Who has more material? How many moves does each side have? How safe are the kings?
+- **Captures.** Does this capture really win something, once the opponent takes back?
+- **The later moves.** What do the second, third and last moves of the solution look like?
+- **A tiny look-ahead.** Is there a checkmate threat on the board?
+
+The capture question is a good example of how these work. Taking a pawn with your queen looks like winning a pawn. If the pawn is protected, you just lost a queen. So the code plays out the whole exchange on that square before it counts anything:
+
+```python
+def swap(board, move):
+    """Material won by `move` once all recaptures on its square are played out."""
+    gain = captured_value(board, move)
+    if move.promotion:
+        gain += VALUE[move.promotion] - 1
+    board.push(move)
+    gain -= best_reply_on(board, move.to_square)
+    board.pop()
+    return gain
+```
+
+## Step 2: try different kinds of models
+
+I tried three families of models. Each one sees the puzzle in a different way.
+
+**Boosted trees.** Picture a long chain of small yes-or-no flowcharts. Each new one tries to fix the mistakes of the ones before it. They work only from the 202 numbers. I used [LightGBM](https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf) and XGBoost, two popular tools for this.
+
+**Board networks.** These are neural networks that look at the board itself, square by square, along with the 202 numbers.
+
+**Graph networks.** These treat the board as a web. Every square is a point, and lines connect the points: this piece attacks that one, this piece defends that one, this move goes from here to there. Chess players already think this way. A fork is one piece with two attack lines.
+
+<figure class="fig"><div class="plate"><img src="links.svg" width="380" height="385" alt="The example position with arrows between pieces. Solid red arrows show attacks, such as the white queen attacking the pawn on a7 and the knight on f6. Dashed green arrows show defences, such as the black king defending the knight and two pawns." loading="lazy"></div><figcaption>The same puzzle as a web of links. Solid red arrows are attacks and dashed green arrows are defences. Only links that end on a piece are drawn here; the model also gets the links to empty squares and the squares each solution move joins.</figcaption></figure>
+
+At the end I didn't pick one winner. I let all the models vote and took a weighted average, with the better models getting a bigger say.
+
+<figure class="fig"><div class="plate"><img src="method.svg" width="420" height="352" alt="Flow chart. A puzzle (position and solution moves) feeds 202 features and a board-and-moves input. The features feed LightGBM trees (weight 0.06) and five plain networks (0.08). The board input feeds two board networks (0.26) and two graph networks (0.60). All four are combined in a weighted average that produces the predicted rating." loading="lazy"></div><figcaption>The full pipeline. The number in each box is how much that group counts in the final vote. The two graph networks carry 60% of it.</figcaption></figure>
+
+## How well did each one do?
+
+<figure class="fig"><div class="plate"><img class="wide" src="models.svg" width="640" height="424" alt="Bar chart of the average miss in rating points for each model, from 457.8 for always guessing the average down to 158.2 for the final average." loading="lazy"></div><figcaption>The average miss for each model on the test puzzles. Shorter bars are better.</figcaption></figure>
+
+Reading the chart from the top:
+
+- **Always guessing the average** misses by 457.8. This is the number to beat.
+- **Simple models** on the 202 numbers already help a lot. The simplest one cuts the miss to 258.7.
+- **Boosted trees** get to around 188. With a bigger setup and more training puzzles, 179.2.
+- **Networks that see the board** do better: 172.8 for the board network, and 169.0 for the graph network.
+- **Voting** beats every single model. The final average misses by **158.2**.
+
+The graph network came out as the best single model. Seeing who attacks and defends whom seems to help.
+
+Then came the locked-away group. I scored the final model on those 622,647 puzzles exactly once, with every setting fixed beforehand. It got 158.2 again. If the model had only been lucky on the test group, this is where it would have shown. (I hadn't saved some of the networks, so I had to train those again with the same settings first.)
+
+I also trained three of the models again with different random starting points, to see how much luck was involved. The scores moved by a tenth of a point or less.
+
+## What makes a puzzle hard?
+
+A model that guesses well is nice. I also wanted to know *why* a puzzle is hard.
+
+One way to find out is to take information away from the model and watch how much worse it gets. If hiding something hurts a lot, that thing mattered.
+
+<figure class="fig"><div class="plate"><img class="wide" src="removal.svg" width="620" height="244" alt="Bar chart of how much the average miss rises when groups of features are removed: look-ahead 1.0, tempting wrong moves 8.5, later moves 12.9, later and tempting moves 21.8, everything after the first move hidden but length kept 27.1, everything after the first move hidden 43.7." loading="lazy"></div><figcaption>How much the average miss grows when one kind of information is hidden. Longer bars mean that information mattered more.</figcaption></figure>
+
+Three things stood out.
+
+**The first move is not the whole story.** When I hid everything after the first move, the miss grew by 43.7 points. That is the biggest jump in the chart.
+
+**Part of that is just length.** If the model is still told how many moves the solution has, the miss grows by 27.1 instead. Longer puzzles tend to be harder, and the model leans on that.
+
+**Tempting wrong moves matter.** These are moves that look good and aren't the answer. Hiding them costs 8.5 points.
+
+It gets more interesting when you split puzzles by how long the solution is.
+
+<figure class="fig"><div class="plate"><img src="lengths.svg" width="480" height="312" alt="Grouped bar chart by number of solver moves (1, 2, 3, 4 or more). Hiding later play raises the miss by 1.0, 24.0, 39.7 and 41.4. Removing the tempting-move features raises it by 9.1, 9.6, 7.7 and 3.3." loading="lazy"></div><figcaption>The same test, split by how many moves you have to find. Dark bars: later moves hidden. Light bars: tempting wrong moves hidden.</figcaption></figure>
+
+In a one-move puzzle there is nothing after the first move, so hiding it changes almost nothing (+1.0). In puzzles of four moves or more, it costs 41.4 points.
+
+The tempting moves go the other way. They matter most in short puzzles (+9.1) and least in the longest ones (+3.3).
+
+My reading: **a short puzzle is hard when the wrong move looks right. A long puzzle is hard because you have to see the whole line.** That matches how solving feels, but it is a pattern in the model, not a study of how people think.
+
+## Where the model struggles
+
+The model is not equally good everywhere. Here is the average miss of one of the tree models, grouped by how hard the puzzle really is.
+
+<figure class="fig"><div class="plate"><img class="wide" src="byrating.svg" width="560" height="184" alt="Bar chart of the average miss by puzzle rating: 143.1 under 1200, 158.4 from 1200 to 1599, 177.8 from 1600 to 1999 and 297.3 for 2000 and up." loading="lazy"></div><figcaption>The harder the puzzle, the worse the guess.</figcaption></figure>
+
+For puzzles under 1200 it misses by 143 points. For puzzles rated 2000 and up it misses by 297, about twice as much. The hardest puzzles are hard to rate too.
+
+Part of this is expected. Very hard puzzles are rare, and a model that is unsure tends to guess towards the middle, which hurts most at the ends of the scale. So I read this chart as "be careful with the top end", not as an exact measurement.
+
+## What this does not show
+
+I'd rather tell you the weak spots than have you find them.
+
+- **The model is told the answer.** It sees the solution moves, and those were found by a chess engine. So it rates a puzzle whose answer is known. It does not solve anything.
+- **My pattern detectors are simple.** They are hand-written rules, and I only checked some of them against positions I set up myself.
+- **Some results come from a single run.** I repeated three models to check for luck, not all of them.
+- **I looked at the test group many times.** Every model in the chart was scored on it, which makes those numbers a little flattering. That is why the locked-away group matters, and I can't use it again.
+- **Other people have done better.** Published results use different test puzzles, so I can't compare directly. But going by the numbers in their papers, the winner of a 2025 competition on this task is probably well ahead of me.
+
+The whole thing ran on one machine with 62 GB of RAM and an 8 GB RTX 4060. A full run takes many hours.
+
+## Try it yourself
+
+The code, every result file and the steps to run it are in the [repository](https://github.com/Bhagyarsh/chess-puzzle-difficulty), under the MIT licence. There is also a draft paper in the `paper/` folder with the full details and references.

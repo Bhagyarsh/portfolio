@@ -3,3 +3,5 @@
 .aistories/
 .fastembed_cache/
 dist/
+graphify-out/
+CLAUDE.md

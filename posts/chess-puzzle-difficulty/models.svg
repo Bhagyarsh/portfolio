@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 424" width="640" height="424" role="img" aria-label="Bar chart of the average miss in rating points for each model, from 457.8 for always guessing the average down to 158.2 for the final average">
+<rect width="640" height="424" fill="#ffffff"/>
+<line x1="264" y1="8" x2="264" y2="372" stroke="#bbbbbb"/>
+<text x="254" y="31.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Always guess the average</text>
+<rect x="264" y="17" width="318.5" height="20" fill="#c4c4c4"/>
+<text x="588.5" y="31.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">457.8</text>
+<text x="254" y="61.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Ridge regression</text>
+<rect x="264" y="47" width="180.0" height="20" fill="#8a8a8a"/>
+<text x="450.0" y="61.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">258.7</text>
+<text x="254" y="91.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Random forest (400k puzzles)</text>
+<rect x="264" y="77" width="156.5" height="20" fill="#8a8a8a"/>
+<text x="426.5" y="91.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">225.0</text>
+<text x="254" y="121.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">CatBoost</text>
+<rect x="264" y="107" width="136.7" height="20" fill="#8a8a8a"/>
+<text x="406.7" y="121.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">196.5</text>
+<text x="254" y="151.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">XGBoost</text>
+<rect x="264" y="137" width="131.5" height="20" fill="#8a8a8a"/>
+<text x="401.5" y="151.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">189.0</text>
+<text x="254" y="181.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">LightGBM, 63 leaves</text>
+<rect x="264" y="167" width="130.9" height="20" fill="#8a8a8a"/>
+<text x="400.9" y="181.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">188.2</text>
+<text x="254" y="211.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">LightGBM, 255 leaves*</text>
+<rect x="264" y="197" width="124.7" height="20" fill="#8a8a8a"/>
+<text x="394.7" y="211.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">179.2</text>
+<text x="254" y="241.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Board network*</text>
+<rect x="264" y="227" width="120.2" height="20" fill="#2b2b2b"/>
+<text x="390.2" y="241.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">172.8</text>
+<text x="254" y="271.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Graph network</text>
+<rect x="264" y="257" width="117.6" height="20" fill="#2b2b2b"/>
+<text x="387.6" y="271.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">169.0</text>
+<text x="254" y="301.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Average, no graph network</text>
+<rect x="264" y="287" width="115.2" height="20" fill="#2b2b2b"/>
+<text x="385.2" y="301.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">165.6</text>
+<text x="254" y="331.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Average with a graph network</text>
+<rect x="264" y="317" width="112.3" height="20" fill="#2b2b2b"/>
+<text x="382.3" y="331.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">161.4</text>
+<text x="254" y="361.0" font-size="13" fill="#2b2b2b" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Final average, two graph networks</text>
+<rect x="264" y="347" width="110.1" height="20" fill="#0a8f6b"/>
+<text x="380.1" y="361.0" font-size="13" fill="#2b2b2b" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">158.2</text>
+<text x="14" y="394" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Average miss in rating points on all test puzzles (lower is better).</text>
+<text x="14" y="410" font-size="11.5" fill="#666666" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">* also trained on puzzles with unreliable ratings.</text>
+</svg>
