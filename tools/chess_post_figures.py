@@ -1,4 +1,4 @@
-"""Draw the charts for posts/chess-puzzle-difficulty/ (the three paper figures are copied from the project repo).
+"""Draw every figure for posts/chess-puzzle-difficulty/, in the site's dark colours on a transparent background.
 
 Run:  uv run --with matplotlib --with chess python tools/chess_post_figures.py
 Numbers come from the results/ folder of github.com/Bhagyarsh/chess-puzzle-difficulty.
@@ -11,16 +11,20 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import Rectangle  # noqa: E402
+from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "posts" / "chess-puzzle-difficulty"
 FONT = 'font-family="DejaVu Sans, Arial, Helvetica, sans-serif"'
-INK, MUTE, PALE, ACC = "#2b2b2b", "#8a8a8a", "#c4c4c4", "#0a8f6b"
+INK, MUTE, PALE, ACC = "#E8E6E1", "#8A8983", "#55554F", "#00C896"   # light text, mid grey, dim grey, site accent
+SOFT, NOTE, RULE = "#C9C7C0", "#9A9993", "#4A4A46"
+LIGHT_SQ, DARK_SQ, PIECE = "#DAD8D0", "#A3A199", "#111111"   # the board stays a light board
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "svg.fonttype": "path", "text.color": INK,
+                     "axes.labelcolor": INK, "axes.edgecolor": MUTE, "xtick.color": INK, "ytick.color": INK})
 
 
 def svg(name, width, height, alt, parts):
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
-            f'height="{height}" role="img" aria-label="{alt}">\n<rect width="{width}" height="{height}" fill="#ffffff"/>')
+            f'height="{height}" role="img" aria-label="{alt}">')
     (OUT / name).write_text("\n".join([head, *parts, "</svg>"]), encoding="utf-8")
 
 
@@ -33,7 +37,7 @@ def bars(name, alt, rows, most, notes, label_w=250, bar_w=320, row_h=30):
     width = left + label_w + bar_w + 56
     height = top + row_h * len(rows) + 20 + 16 * len(notes)
     x0 = left + label_w
-    parts = [f'<line x1="{x0}" y1="{top - 4}" x2="{x0}" y2="{top + row_h * len(rows)}" stroke="#bbbbbb"/>']
+    parts = [f'<line x1="{x0}" y1="{top - 4}" x2="{x0}" y2="{top + row_h * len(rows)}" stroke="{RULE}"/>']
     for i, (label, value, colour) in enumerate(rows):
         y = top + i * row_h
         w = max(2, value / most * bar_w)
@@ -41,7 +45,7 @@ def bars(name, alt, rows, most, notes, label_w=250, bar_w=320, row_h=30):
         parts.append(f'<rect x="{x0}" y="{y + 5}" width="{w:.1f}" height="{row_h - 10}" fill="{colour}"/>')
         parts.append(text(round(x0 + w + 6, 1), y + row_h / 2 + 4, f"{value:.1f}", weight="700"))
     for k, note in enumerate(notes):
-        parts.append(text(left, top + row_h * len(rows) + 22 + 16 * k, note, size=11.5, fill="#666666"))
+        parts.append(text(left, top + row_h * len(rows) + 22 + 16 * k, note, size=11.5, fill=NOTE))
     svg(name, width, height, alt, parts)
 
 
@@ -49,8 +53,8 @@ def models():
     rows = [("Always guess the average", 457.8, PALE), ("Ridge regression", 258.7, MUTE),
             ("Random forest (400k puzzles)", 225.0, MUTE), ("CatBoost", 196.5, MUTE), ("XGBoost", 189.0, MUTE),
             ("LightGBM, 63 leaves", 188.2, MUTE), ("LightGBM, 255 leaves*", 179.2, MUTE),
-            ("Board network*", 172.8, INK), ("Graph network", 169.0, INK), ("Average, no graph network", 165.6, INK),
-            ("Average with a graph network", 161.4, INK), ("Final average, two graph networks", 158.2, ACC)]
+            ("Board network*", 172.8, SOFT), ("Graph network", 169.0, SOFT), ("Average, no graph network", 165.6, SOFT),
+            ("Average with a graph network", 161.4, SOFT), ("Final average, two graph networks", 158.2, ACC)]
     bars("models.svg", "Bar chart of the average miss in rating points for each model, from 457.8 for always guessing "
          "the average down to 158.2 for the final average", rows, 460,
          ["Average miss in rating points on all test puzzles (lower is better).",
@@ -60,7 +64,7 @@ def models():
 def removal():
     rows = [("Look-ahead removed", 1.0, MUTE), ("Tempting wrong moves removed", 8.5, MUTE),
             ("Later moves removed", 12.9, MUTE), ("Later and tempting moves removed", 21.8, MUTE),
-            ("After move 1 hidden, length kept", 27.1, INK), ("After move 1 hidden", 43.7, ACC)]
+            ("After move 1 hidden, length kept", 27.1, SOFT), ("After move 1 hidden", 43.7, ACC)]
     bars("removal.svg", "Bar chart of how much the average miss rises when groups of features are removed, from 1.0 "
          "for look-ahead to 43.7 for hiding everything after the first move", rows, 46,
          ["Rise in the average miss, in rating points.", "XGBoost, reliably rated test puzzles."], bar_w=300)
@@ -88,11 +92,11 @@ def error_line():
                                    (100, 158, ACC, "The final model: off by 158 on average")):
         parts.append(text(x(1377 - half), y - 8, label, size=12.5))
         parts.append(f'<rect x="{x(1377 - half):.1f}" y="{y}" width="{x(1377 + half) - x(1377 - half):.1f}" height="16" fill="{colour}"/>')
-    parts.append(f'<line x1="{left}" y1="150" x2="{right}" y2="150" stroke="{INK}"/>')
+    parts.append(f'<line x1="{left}" y1="150" x2="{right}" y2="150" stroke="{MUTE}"/>')
     for rating in range(800, 2001, 200):
-        parts.append(f'<line x1="{x(rating):.1f}" y1="150" x2="{x(rating):.1f}" y2="156" stroke="{INK}"/>')
+        parts.append(f'<line x1="{x(rating):.1f}" y1="150" x2="{x(rating):.1f}" y2="156" stroke="{MUTE}"/>')
         parts.append(text(round(x(rating), 1), 172, rating, size=12, anchor="middle"))
-    parts.append(f'<line x1="{x(1377):.1f}" y1="30" x2="{x(1377):.1f}" y2="150" stroke="{INK}" stroke-dasharray="4 3"/>')
+    parts.append(f'<line x1="{x(1377):.1f}" y1="30" x2="{x(1377):.1f}" y2="150" stroke="{MUTE}" stroke-dasharray="4 3"/>')
     parts.append(text(round(x(1377) + 6, 1), 140, "real rating: 1377", size=12, weight="700"))
     svg("error.svg", width, height, "A rating scale from 800 to 2000 with a puzzle rated 1377. A wide grey band from 919 "
         "to 1835 shows an average miss of 458. A narrow green band from 1219 to 1535 shows an average miss of 158.", parts)
@@ -101,19 +105,19 @@ def error_line():
 def split():
     """Ten groups of puzzles: seven to train, one to tune, one to test, one kept aside."""
     width, height, box, top = 760, 150, 54, 34
-    kinds = [("train", PALE)] * 7 + [("tune", MUTE), ("test", INK), ("kept aside", ACC)]
+    kinds = [("train", PALE)] * 7 + [("tune", MUTE), ("test", SOFT), ("kept aside", ACC)]
     starts = [22 + i * 60 for i in range(7)] + [22 + 7 * 60 + 30 + k * 112 for k in range(3)]
     parts = []
     for i, (_, colour) in enumerate(kinds):
         parts.append(f'<rect x="{starts[i]}" y="{top}" width="{box}" height="{box}" fill="{colour}"/>')
         parts.append(text(starts[i] + box / 2, top + box / 2 + 5, i, size=14, anchor="middle",
-                          fill=INK if colour == PALE else "#ffffff", weight="700"))
+                          fill=INK if colour == PALE else "#111111", weight="700"))
 
     def label(first, last, body, sub):
         a, b = starts[first], starts[last] + box
-        parts.append(f'<line x1="{a}" y1="{top + box + 8}" x2="{b}" y2="{top + box + 8}" stroke="{INK}"/>')
+        parts.append(f'<line x1="{a}" y1="{top + box + 8}" x2="{b}" y2="{top + box + 8}" stroke="{MUTE}"/>')
         parts.append(text((a + b) / 2, top + box + 26, body, size=12.5, anchor="middle", weight="700"))
-        parts.append(text((a + b) / 2, top + box + 42, sub, size=11.5, anchor="middle", fill="#666666"))
+        parts.append(text((a + b) / 2, top + box + 42, sub, size=11.5, anchor="middle", fill=NOTE))
 
     label(0, 6, "Train", "up to 4.4 million puzzles")
     label(7, 7, "Tune", "pick settings")
@@ -124,44 +128,122 @@ def split():
         "for testing and group 9 is kept aside and used once.", parts)
 
 
-def links():
-    """The example position with the links a graph network gets: who attacks whom, who defends whom."""
-    board = chess.Board("8/p4p2/r4nkp/8/P2Q1R2/6P1/q5PK/8 w - - 0 1")
+def draw_board(ax, placement):
     glyph = dict(zip("KQRBNPkqrbnp", "♔♕♖♗♘♙♚♛♜♝♞♟"))
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "svg.fonttype": "path"})
-    fig, ax = plt.subplots(figsize=(4.3, 4.3))
     for file in range(8):
         for rank in range(8):
-            if (file + rank) % 2 == 0:
-                ax.add_patch(Rectangle((file, rank), 1, 1, color="0.88", lw=0))
-    centre = lambda sq: (chess.square_file(sq) + 0.5, chess.square_rank(sq) + 0.5)  # noqa: E731
-    counts = {"attack": 0, "defend": 0}
-    for square, piece in board.piece_map().items():
-        for target in board.attacks(square):
-            other = board.piece_at(target)
-            if other is None:
-                continue
-            kind = "defend" if other.color == piece.color else "attack"
-            counts[kind] += 1
-            (x1, y1), (x2, y2) = centre(square), centre(target)
-            ax.annotate("", xy=(x2, y2), xytext=(x1, y1), zorder=2, arrowprops={
-                "arrowstyle": "-|>", "lw": 1.5, "shrinkA": 11, "shrinkB": 11,
-                "color": "#c0392b" if kind == "attack" else ACC,
-                "linestyle": "-" if kind == "attack" else (0, (3, 2))})
-    for square, piece in board.piece_map().items():
-        px, py = centre(square)
-        ax.text(px, py - 0.03, glyph[piece.symbol()], ha="center", va="center", fontsize=24, zorder=3)
-    ax.add_patch(Rectangle((0, 0), 8, 8, fill=False, lw=0.8))
+            ax.add_patch(Rectangle((file, rank), 1, 1, color=DARK_SQ if (file + rank) % 2 == 0 else LIGHT_SQ, lw=0))
+    for row, line in enumerate(placement.split("/")):
+        file = 0
+        for char in line:
+            if char.isdigit():
+                file += int(char)
+            else:
+                ax.text(file + 0.5, 7 - row + 0.47, glyph[char], ha="center", va="center", fontsize=25,
+                        color=PIECE, zorder=3)
+                file += 1
     ax.set(xlim=(0, 8), ylim=(0, 8), aspect="equal")
     ax.set_xticks([i + 0.5 for i in range(8)], list("abcdefgh"))
     ax.set_yticks([i + 0.5 for i in range(8)], [str(i) for i in range(1, 9)])
     ax.tick_params(length=0)
     for side in ax.spines.values():
         side.set_visible(False)
-    fig.savefig(OUT / "links.svg", bbox_inches="tight", pad_inches=0.05, facecolor="white")
+
+
+def save(fig, name):
+    fig.savefig(OUT / f"{name}.svg", bbox_inches="tight", pad_inches=0.05, transparent=True)
     plt.close(fig)
-    print("links drawn:", counts)
+
+
+PLACEMENT = "8/p4p2/r4nkp/8/P2Q1R2/6P1/q5PK/8"  # Lichess puzzle 0KIHp: 1. Qd3+ Kg7 2. Qxa6
+ATTACK, DEFEND = "#B5301F", "#0B6B50"
+
+
+def example():
+    fig, ax = plt.subplots(figsize=(4.3, 4.3))
+    draw_board(ax, PLACEMENT)
+    queen, target, king, rook = (3.5, 3.5), (3.5, 2.5), (6.5, 5.5), (0.5, 5.5)
+    ax.annotate("", xy=target, xytext=queen, zorder=2,
+                arrowprops={"arrowstyle": "-|>", "color": ATTACK, "lw": 2.2, "shrinkA": 12, "shrinkB": 0})
+    for end in (king, rook):
+        short = [target[i] + (end[i] - target[i]) * 0.8 for i in (0, 1)]
+        ax.plot([target[0], short[0]], [target[1], short[1]], ls=(0, (3, 2)), color=ATTACK, lw=1.9, zorder=2)
+    save(fig, "example")
+
+
+def links():
+    """The example position with the links a graph network gets: who attacks whom, who defends whom."""
+    board = chess.Board(PLACEMENT + " w - - 0 1")
+    fig, ax = plt.subplots(figsize=(4.3, 4.3))
+    draw_board(ax, PLACEMENT)
+    centre = lambda sq: (chess.square_file(sq) + 0.5, chess.square_rank(sq) + 0.5)  # noqa: E731
+    for square, piece in board.piece_map().items():
+        for target in board.attacks(square):
+            other = board.piece_at(target)
+            if other is None:
+                continue
+            attack = other.color != piece.color
+            ax.annotate("", xy=centre(target), xytext=centre(square), zorder=2, arrowprops={
+                "arrowstyle": "-|>", "lw": 1.6, "shrinkA": 12, "shrinkB": 12,
+                "color": ATTACK if attack else DEFEND, "linestyle": "-" if attack else (0, (3, 2))})
+    save(fig, "links")
+
+
+def method():
+    fig, ax = plt.subplots(figsize=(5.6, 4.6))
+    ax.set(xlim=(0, 100), ylim=(0, 84))
+    ax.axis("off")
+
+    def box(x, y, w, h, label, strong=False):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.5",
+                                    fc="#0F3D31" if strong else "#1F1F1D", ec=ACC if strong else MUTE, lw=1))
+        ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=10, linespacing=1.3)
+
+    def path(points, head=True):
+        xs, ys = zip(*points)
+        ax.plot(xs[:-1] if head else xs, ys[:-1] if head else ys, color=MUTE, lw=1)
+        if head:
+            ax.annotate("", xy=points[-1], xytext=points[-2], arrowprops={
+                "arrowstyle": "-|>", "color": MUTE, "lw": 1, "shrinkA": 0, "shrinkB": 0, "mutation_scale": 9})
+
+    box(14, 75, 72, 8, "Puzzle: position and solution moves")
+    box(10, 55, 36, 11, "202 numbers\n(my own code)")
+    box(58, 55, 36, 11, "Board and moves\n(plus the numbers)")
+    box(0, 30, 23, 12, "LightGBM\ntrees, 0.06")
+    box(25.7, 30, 23, 12, "Five plain\nnets, 0.08")
+    box(51.3, 30, 23, 12, "Two board\nnets, 0.26")
+    box(77, 30, 23, 12, "Two graph\nnets, 0.60")
+    box(27, 13, 46, 8, "Weighted average", strong=True)
+    box(33, 0, 34, 7, "Predicted rating")
+    path([(50, 75), (50, 71), (28, 71), (28, 66)])
+    path([(50, 71), (76, 71), (76, 66)])
+    path([(28, 55), (28, 49), (11.5, 49), (11.5, 42)])
+    path([(28, 49), (37.2, 49), (37.2, 42)])
+    path([(76, 55), (76, 49), (62.8, 49), (62.8, 42)])
+    path([(76, 49), (88.5, 49), (88.5, 42)])
+    path([(11.5, 30), (11.5, 26), (88.5, 26), (88.5, 30)], head=False)
+    path([(37.2, 30), (37.2, 26)], head=False)
+    path([(62.8, 30), (62.8, 26)], head=False)
+    path([(50, 26), (50, 21)])
+    path([(50, 13), (50, 7)])
+    save(fig, "method")
+
+
+def lengths():
+    hidden, tempting = [1.0, 24.0, 39.7, 41.4], [9.1, 9.6, 7.7, 3.3]
+    fig, ax = plt.subplots(figsize=(6.2, 3.6))
+    for offset, values, colour, label in ((-0.2, hidden, ACC, "Later moves hidden, length kept"),
+                                          (0.2, tempting, MUTE, "Tempting wrong moves hidden")):
+        drawn = ax.bar([i + offset for i in range(4)], values, 0.38, color=colour, label=label)
+        ax.bar_label(drawn, fmt="+%.1f", fontsize=9.5, padding=2)
+    ax.set_xticks(range(4), ["1", "2", "3", "4 or more"])
+    ax.set_xlabel("Moves the solver has to find")
+    ax.set_ylabel("Rise in the average miss")
+    ax.set_ylim(0, 60)
+    ax.legend(frameon=False, loc="upper left")
+    ax.spines[["top", "right"]].set_visible(False)
+    save(fig, "lengths")
 
 
 if __name__ == "__main__":
-    models(), removal(), by_rating(), error_line(), split(), links()
+    models(), removal(), by_rating(), error_line(), split(), example(), links(), method(), lengths()

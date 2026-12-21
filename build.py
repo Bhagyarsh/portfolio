@@ -54,7 +54,7 @@ BLOG_CSS = """
     .post th, .post td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
     .post th { color: var(--muted); font-weight: 500; }
     figure.fig { margin: 30px 0 34px; }
-    figure.fig .plate { background: #fff; border-radius: 6px; padding: 18px; }
+    figure.fig .plate { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
     figure.fig img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
     figure.fig figcaption { font-size: 14px; line-height: 1.55; color: var(--muted); margin-top: 10px; }
     .note { border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; margin: 0 0 26px; }
@@ -166,7 +166,6 @@ def build():
             fail(f"missing {name}")
         shutil.copy2(ROOT / name, DIST / name)
 
-    parts = site_parts()
     posts = []
     posts_dir = ROOT / "posts"
     if posts_dir.is_dir():
@@ -177,6 +176,21 @@ def build():
                 continue
             posts.append(post)
     posts.sort(key=lambda p: p["when"], reverse=True)
+
+    # the home page lists the newest posts where it has the <!-- posts --> marker
+    home = (DIST / "index.html").read_text(encoding="utf-8")
+    if "<!-- posts -->" not in home:
+        fail("index.html has no <!-- posts --> marker")
+    listing = "\n".join(
+        f"""        <div class="project">
+          <h3><a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a></h3>
+          <p>{html.escape(p['description'])}</p>
+          <div class="meta">{p['when'].strftime('%-d %B %Y')}</div>
+        </div>"""
+        for p in posts[:3]
+    )
+    (DIST / "index.html").write_text(home.replace("<!-- posts -->", listing), encoding="utf-8")
+    parts = site_parts()
 
     for post in posts:
         out = DIST / "blog" / post["slug"]

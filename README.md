@@ -4,6 +4,8 @@ Source for my personal site: a static home page plus a small blog.
 
 - `index.html` is the home page
 - `posts/<slug>/index.md` is one blog post; images and other files in that folder are copied next to it
+- the home page's Writing section is filled in at the `<!-- posts -->` marker with the three newest posts
+- `tools/chess_post_figures.py` redraws the figures of the chess post (dark colours, transparent background)
 - `build.py` copies the static files into `dist/`, renders the posts to `/blog/`, writes the RSS feed and sitemap entries, and fails if a local link or image is broken
 
 ## Writing a post

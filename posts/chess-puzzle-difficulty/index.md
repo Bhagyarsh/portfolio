@@ -20,7 +20,7 @@ The short answer is yes, roughly. If you always guess the average rating, you mi
 
 The model gets two things: the position, and the moves that solve it. Here is one puzzle from the data.
 
-<figure class="fig"><div class="plate"><img src="example.svg" width="300" height="305" alt="A chess position. White: king h2, queen d4, rook f4, pawns a4, g2 and g3. Black: king g6, queen a2, rook a6, knight f6, pawns a7, f7 and h6. Dashed lines run from d3 to the black king and the black rook." loading="lazy"></div><figcaption>Lichess puzzle 0KIHp, rated 1377. White plays 1. Qd3+, which checks the king and attacks the rook at the same time (dashed lines). After 1&hellip;Kg7, White takes the rook with 2. Qxa6.</figcaption></figure>
+<figure class="fig"><div class="plate"><img src="example.svg" width="340" height="345" alt="A chess position. White: king h2, queen d4, rook f4, pawns a4, g2 and g3. Black: king g6, queen a2, rook a6, knight f6, pawns a7, f7 and h6. Dashed lines run from d3 to the black king and the black rook." loading="lazy"></div><figcaption>Lichess puzzle 0KIHp, rated 1377. White plays 1. Qd3+, which checks the king and attacks the rook at the same time (dashed lines). After 1&hellip;Kg7, White takes the rook with 2. Qxa6.</figcaption></figure>
 
 The puzzles come from the [Lichess open puzzle database](https://database.lichess.org/#puzzles), which is free to use. It has about 6.2 million of them.
 
@@ -71,11 +71,11 @@ I tried three families of models. Each one sees the puzzle in a different way.
 
 **Graph networks.** These treat the board as a web. Every square is a point, and lines connect the points: this piece attacks that one, this piece defends that one, this move goes from here to there. Chess players already think this way. A fork is one piece with two attack lines.
 
-<figure class="fig"><div class="plate"><img src="links.svg" width="380" height="385" alt="The example position with arrows between pieces. Solid red arrows show attacks, such as the white queen attacking the pawn on a7 and the knight on f6. Dashed green arrows show defences, such as the black king defending the knight and two pawns." loading="lazy"></div><figcaption>The same puzzle as a web of links. Solid red arrows are attacks and dashed green arrows are defences. Only links that end on a piece are drawn here; the model also gets the links to empty squares and the squares each solution move joins.</figcaption></figure>
+<figure class="fig"><div class="plate"><img src="links.svg" width="340" height="345" alt="The example position with arrows between pieces. Solid red arrows show attacks, such as the white queen attacking the pawn on a7 and the knight on f6. Dashed green arrows show defences, such as the black king defending the knight and two pawns." loading="lazy"></div><figcaption>The same puzzle as a web of links. Solid red arrows are attacks and dashed green arrows are defences. Only links that end on a piece are drawn here; the model also gets the links to empty squares and the squares each solution move joins.</figcaption></figure>
 
 At the end I didn't pick one winner. I let all the models vote and took a weighted average, with the better models getting a bigger say.
 
-<figure class="fig"><div class="plate"><img src="method.svg" width="420" height="352" alt="Flow chart. A puzzle (position and solution moves) feeds 202 features and a board-and-moves input. The features feed LightGBM trees (weight 0.06) and five plain networks (0.08). The board input feeds two board networks (0.26) and two graph networks (0.60). All four are combined in a weighted average that produces the predicted rating." loading="lazy"></div><figcaption>The full pipeline. The number in each box is how much that group counts in the final vote. The two graph networks carry 60% of it.</figcaption></figure>
+<figure class="fig"><div class="plate"><img src="method.svg" width="460" height="377" alt="Flow chart. A puzzle (position and solution moves) feeds 202 numbers and a board-and-moves input. The numbers feed LightGBM trees (weight 0.06) and five plain networks (0.08). The board input feeds two board networks (0.26) and two graph networks (0.60). All four are combined in a weighted average that produces the predicted rating." loading="lazy"></div><figcaption>The full pipeline. The number in each box is how much that group counts in the final vote. The two graph networks carry 60% of it.</figcaption></figure>
 
 ## How well did each one do?
 
@@ -113,7 +113,7 @@ Three things stood out.
 
 It gets more interesting when you split puzzles by how long the solution is.
 
-<figure class="fig"><div class="plate"><img src="lengths.svg" width="480" height="312" alt="Grouped bar chart by number of solver moves (1, 2, 3, 4 or more). Hiding later play raises the miss by 1.0, 24.0, 39.7 and 41.4. Removing the tempting-move features raises it by 9.1, 9.6, 7.7 and 3.3." loading="lazy"></div><figcaption>The same test, split by how many moves you have to find. Dark bars: later moves hidden. Light bars: tempting wrong moves hidden.</figcaption></figure>
+<figure class="fig"><div class="plate"><img src="lengths.svg" width="540" height="337" alt="Grouped bar chart by number of solver moves (1, 2, 3, 4 or more). Hiding later play raises the miss by 1.0, 24.0, 39.7 and 41.4. Removing the tempting-move features raises it by 9.1, 9.6, 7.7 and 3.3." loading="lazy"></div><figcaption>The same test, split by how many moves you have to find. Green bars: later moves hidden. Grey bars: tempting wrong moves hidden.</figcaption></figure>
 
 In a one-move puzzle there is nothing after the first move, so hiding it changes almost nothing (+1.0). In puzzles of four moves or more, it costs 41.4 points.
 
