@@ -20,6 +20,7 @@ Post front matter (first lines of index.md):
 """
 
 import email.utils
+import hashlib
 import html
 import json
 import re
@@ -195,9 +196,13 @@ def build():
     for post in posts:
         out = DIST / "blog" / post["slug"]
         out.mkdir(parents=True)
+        content = render_markdown(post["body"])
         for asset in (ROOT / "posts" / post["slug"]).iterdir():
             if asset.name != "index.md":
                 shutil.copy2(asset, out / asset.name)
+                # a short hash of the file in its address, so a changed image is never served from a browser's cache
+                version = hashlib.sha256(asset.read_bytes()).hexdigest()[:8]
+                content = content.replace(f'src="{asset.name}"', f'src="{asset.name}?v={version}"')
         url = f"{SITE}/blog/{post['slug']}/"
         post["url"] = url
         ld = (
@@ -223,7 +228,7 @@ def build():
     <div class="byline">Bhagyarsh Dhumal · {pretty} · <a href="/blog/">All posts</a></div>
   </div>
   <article class="post">
-{render_markdown(post['body'])}
+{content}
   </article>
 </div>"""
         (out / "index.html").write_text(
@@ -302,6 +307,7 @@ def check_links():
             if re.match(r"^(https?:|mailto:|//|data:)", ref):
                 continue
             path, _, frag = ref.partition("#")
+            path = path.partition("?")[0]
             if not path:
                 if frag and frag not in ids:
                     bad.append(f"{file.relative_to(DIST)}: #{frag}")
