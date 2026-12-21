@@ -92,6 +92,12 @@
       --on-accent: #fff;
     }
 
+    /* the terminal stays dark in the light theme, like a real one */
+    :root[data-theme="light"] .term {
+      --panel: #141413; --line: #262624; --text: #D6D5CF; --strong: #F4F3EE; --muted: #908F88; --accent: #00C896;
+      color: var(--text); border-color: #141413;
+    }
+
     /* a short cross-fade between pages, in browsers that support it */
     @view-transition { navigation: auto; }
     @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

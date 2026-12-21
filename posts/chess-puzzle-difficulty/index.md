@@ -1,5 +1,5 @@
 ---
-title: Can a model tell how hard a chess puzzle is?
+title: Predicting chess puzzle difficulty from 6.2 million Lichess puzzles
 date: 2026-12-21
 tags: chess, machine learning, python
 math: true
@@ -16,7 +16,7 @@ The short answer is yes, roughly. If you always guess the average rating, you mi
 
 <figure class="fig"><div class="plate"><img class="wide" src="error.svg" width="640" height="190" alt="A rating scale from 800 to 2000 with a puzzle rated 1377. A wide grey band from 919 to 1835 shows an average miss of 458. A narrow green band from 1219 to 1535 shows an average miss of 158." loading="lazy"></div><figcaption>What those two numbers look like for a puzzle rated 1377. These are average misses, so some guesses land closer and some further away.</figcaption></figure>
 
-158 points is still a real gap. It is the difference between a puzzle that feels comfortable and one that makes you think. But it is close enough to sort new puzzles into easy, medium and hard.
+158 points is still a real gap. It is the difference between a puzzle that feels comfortable and one that makes you think. But it is close enough to sort new puzzles into easy, medium and hard. I check that claim further down.
 
 ## What the model gets to see
 
@@ -26,7 +26,7 @@ The model gets two things: the position, and the moves that solve it. Here is on
 
 The puzzles come from the [Lichess open puzzle database](https://database.lichess.org/#puzzles), which is free to use. It has about 6.2 million of them.
 
-Lichess also tags puzzles with themes like "fork" or "pin". I chose not to use those tags. A new puzzle wouldn't have them, and I wanted the model to work from the board alone.
+Lichess also tags puzzles with themes like "fork" or "pin". I left those tags out on purpose. I wanted the model to judge difficulty from the board position and the solution moves alone, without leaning on labels that come from somewhere else.
 
 ## Keeping the test honest
 
@@ -86,6 +86,25 @@ I tried three families of models. Each one sees the puzzle in a different way.
 
 <figure class="fig"><div class="plate"><img src="links.svg" width="340" height="345" alt="The example position with arrows between pieces. Solid red arrows show attacks, such as the white queen attacking the pawn on a7 and the knight on f6. Dashed green arrows show defences, such as the black king defending the knight and two pawns." loading="lazy"></div><figcaption>The same puzzle as a web of links. Solid red arrows are attacks and dashed green arrows are defences. Only links that end on a piece are drawn here; the model also gets the links to empty squares and the squares each solution move joins.</figcaption></figure>
 
+<details class="tech" markdown="1">
+<summary>The graph network in detail</summary>
+
+**Nodes.** The 64 squares. Each square starts with 56 numbers: which piece stands on it in the starting position (12), which piece stands on it at the end of the solution (12), which of the solution's moves start or end on it (16), and its file and rank (16).
+
+**Links.** Twelve kinds. "Attacks" and "defends", each in the starting position and in the final position, each in both directions, make eight. The solver's moves and the opponent's replies, from the square a piece leaves to the square it lands on, in both directions, make four more.
+
+**Passing messages.** Six layers, with 96 numbers per square. In each layer a square sends a 16-number message along every kind of link, and averages what it receives for each kind. It combines that with its own state and with the average state of the whole board, through a small two-layer network. The result is added to the old state and normalised.
+
+**Reading the answer.** The network takes the average and the maximum over all squares, plus the states of the squares the solution moves touch, in move order. The 202 numbers come in through their own 256-unit layer. A final 512-unit layer turns all of this into one number, the rating.
+
+**Training.** The loss is the absolute error on the rating, scaled to mean 0 and spread 1. The optimiser is AdamW with a one-cycle learning rate that peaks at 0.002, weight decay 0.01, and batches of 1,024 puzzles. After every pass the network is scored on the tuning group, and the best pass is kept. The second graph network adds the puzzles with unreliable ratings at a lower weight, trains for 40 passes and uses 10% dropout.
+
+**Size.** 1,163,961 weights.
+
+**The final vote.** The weights are chosen on the tuning group, in steps of 0.05, to give the lowest average miss. The earlier models (board networks, plain networks, trees) get 0.40 together, the first graph network 0.25 and the second 0.35. Nothing was tuned on the test group or on the group kept aside.
+
+</details>
+
 At the end I didn't pick one winner. I let all the models vote and took a weighted average, with the better models getting a bigger say.
 
 <figure class="fig"><div class="plate"><img src="method.svg" width="460" height="377" alt="Flow chart. A puzzle (position and solution moves) feeds 202 numbers and a board-and-moves input. The numbers feed LightGBM trees (weight 0.06) and five plain networks (0.08). The board input feeds two board networks (0.26) and two graph networks (0.60). All four are combined in a weighted average that produces the predicted rating." loading="lazy"></div><figcaption>The full pipeline. The number in each box is how much that group counts in the final vote. The two graph networks carry 60% of it.</figcaption></figure>
@@ -107,6 +126,74 @@ The graph network came out as the best single model. Seeing who attacks and defe
 Then came the locked-away group. I scored the final model on those 622,647 puzzles exactly once, with every setting fixed beforehand. It got 158.2 again. If the model had only been lucky on the test group, this is where it would have shown. (I hadn't saved some of the networks, so I had to train those again with the same settings first.)
 
 I also trained three of the models again with different random starting points, to see how much luck was involved. The scores moved by a tenth of a point or less.
+
+## A closer look at the score
+
+One number is not enough to judge a model, so here are a few more, all on the 622,233 test puzzles.
+
+| Measure | Always guess the median | Tree model | Graph network | Final model |
+|---|---|---|---|---|
+| Average miss (MAE) | 455.7 | 179.2 | 169.0 | 158.2 |
+| Half of the guesses are closer than | 415 | 136 | 123 | 115 |
+| RMSE, which punishes big misses more | 548.9 | 238.3 | 230.6 | 215.9 |
+| R², share of the spread explained | 0.00 | 0.81 | 0.82 | 0.85 |
+| Spearman rank correlation | none | 0.909 | 0.919 | 0.929 |
+| Guesses within 100 points | 12% | 39% | 42% | 45% |
+| Guesses within 200 points | 24% | 66% | 69% | 72% |
+
+A note on the baseline. For the average miss, the best single number to guess is the median rating, not the mean. It scores 455.7 against 457.8 for the mean, so the starting point barely moves. Both come from the training puzzles.
+
+The rank correlation of 0.93 is the number I find most useful. It says that if you sort puzzles by the model's guess, the order is close to the real order, even when the exact rating is off.
+
+### Easy, medium or hard?
+
+Earlier I said the model is good enough to sort puzzles into three groups. Here is that claim checked. I call a puzzle easy below 1200, hard from 2000 up, and medium in between.
+
+| Really is | Model says easy | Model says medium | Model says hard | Got right |
+|---|---|---|---|---|
+| Easy | 199,374 | 32,090 | 36 | 86% |
+| Medium | 25,482 | 228,746 | 18,358 | 84% |
+| Hard | 162 | 38,233 | 79,752 | 68% |
+
+The model picks the right group for 81.6% of puzzles. Always answering "medium" would be right 43.8% of the time. It almost never confuses easy with hard: that happens for 198 puzzles out of 622,233. The weak spot is the same as before. A third of the hard puzzles get called medium.
+
+## Five puzzles, five guesses
+
+Averages hide a lot, so here are five real test puzzles with the model's guess next to the real rating. I picked them by rule, not by eye. I only looked at puzzles with a reliable rating and at least 5,000 plays. From those I took the most-played easy and hard puzzles the model got within 10 points, the most-played one with a typical miss, and the single worst miss in each direction.
+
+Each board is shown from the solver's side, and the arrow is the first move of the solution.
+
+<div class="case"><figure class="fig"><div class="plate"><img src="case-GYr9p.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black queen going from e4 to e1." loading="lazy"></div></figure><div class="case-text">
+<h3>1. An easy one, guessed right</h3>
+<p class="nums">Real 981 · guessed 972 · off by 9 · <a href="https://lichess.org/training/GYr9p">GYr9p</a></p>
+<p>Black plays Qe1 and it is checkmate. One move, a check, and the game is over. Every signal the model has says "easy": the shortest possible solution, a forcing move, mate at the end.</p>
+</div></div>
+
+<div class="case"><figure class="fig"><div class="plate"><img src="case-copFe.svg" width="300" height="304" alt="Chess position from White's side. An arrow shows the white rook going from f1 to f8." loading="lazy"></div></figure><div class="case-text">
+<h3>2. A hard one, guessed right</h3>
+<p class="nums">Real 2236 · guessed 2233 · off by 3 · <a href="https://lichess.org/training/copFe">copFe</a></p>
+<p>White mates in four: Rf8+, then Ra8+ giving up the rook, then Qc8+ and Qxb7. The model sees a four-move solution with a sacrifice in the middle, and both of those push the guess up. The tree model alone said 2086 and the graph network 2387. The average of the models landed almost exactly on the real rating, which is partly luck.</p>
+</div></div>
+
+<div class="case"><figure class="fig"><div class="plate"><img src="case-6UdaZ.svg" width="300" height="304" alt="Chess position from White's side. An arrow shows the white knight going from h5 to f6." loading="lazy"></div></figure><div class="case-text">
+<h3>3. A typical miss</h3>
+<p class="nums">Real 1585 · guessed 1474 · off by 111 · <a href="https://lichess.org/training/6UdaZ">6UdaZ</a></p>
+<p>White mates in two with Nf6+ and Rd7. The model reads two checks and a forced reply, so it guesses a little low. People find it somewhat harder than that. This is what a normal error looks like: right neighbourhood, wrong house, and nothing in my 202 numbers explains the gap.</p>
+</div></div>
+
+<div class="case"><figure class="fig"><div class="plate"><img src="case-nJl6s.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black king going from e4 to d3." loading="lazy"></div></figure><div class="case-text">
+<h3>4. Guessed far too hard</h3>
+<p class="nums">Real 1132 · guessed 2096 · off by 964 · <a href="https://lichess.org/training/nJl6s">nJl6s</a></p>
+<p>Black walks the king in with Kd3 and later Kd2 to escort the passed pawn. To the model this looks difficult: three moves, two of them quiet, and the opponent has up to 21 replies. Those are exactly the signals that usually mean "hard". To a person it is the natural plan, so most people get it right. The model counts quiet moves. It cannot tell an obvious quiet move from a hidden one.</p>
+</div></div>
+
+<div class="case"><figure class="fig"><div class="plate"><img src="case-S9a1R.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black pawn on b4 capturing the white rook on c3." loading="lazy"></div></figure><div class="case-text">
+<h3>5. Guessed far too easy</h3>
+<p class="nums">Real 2320 · guessed 1102 · off by 1,218 · <a href="https://lichess.org/training/S9a1R">S9a1R</a></p>
+<p>This is the worst miss of the group. The solution starts by taking a rook with a pawn, then wins a bishop too. The model sees a capture that wins material on every move and calls it easy. Yet people fail it often enough to rate it 2320. My guess is that many prefer to keep the two connected pawns with b3 and never take the rook, but that is a guess. The data shows what the right moves are, not which wrong ones people play. The tree model and the graph network were both wrong here by about the same amount, so averaging did not help.</p>
+</div></div>
+
+Cases 4 and 5 fail for the same reason. The model knows what the solution looks like. It does not know what the solver was tempted by, beyond a few simple counts.
 
 ## What makes a puzzle hard?
 
@@ -156,7 +243,29 @@ I'd rather tell you the weak spots than have you find them.
 - **I looked at the test group many times.** Every model in the chart was scored on it, which makes those numbers a little flattering. That is why the locked-away group matters, and I can't use it again.
 - **Other people have done better.** Published results use different test puzzles, so I can't compare directly. But going by the numbers in their papers, the winner of a 2025 competition on this task is probably well ahead of me.
 
-The whole thing ran on one machine with 62 GB of RAM and an 8 GB RTX 4060. A full run takes many hours.
+
+## What it cost to run
+
+Everything ran on one laptop-class GPU, an 8 GB RTX 4060, with 62 GB of RAM and 20 CPU threads. Training times come from the training logs. Prediction speeds I measured afterwards on the same machine.
+
+| Step | Time | Notes |
+|---|---|---|
+| Computing the 202 numbers | 2.0 ms per puzzle on one core | About 2.2 core-hours for the 3.9 million puzzles, spread over 14 processes |
+| Tree model, 15,000 trees | about half an hour | CPU only |
+| One plain network | 4 minutes | Five of these are averaged |
+| Board network | 60 to 90 minutes | 24 passes over the data |
+| Graph network, 2.9 million puzzles | 91 minutes | 24 passes, 1.8 GB of GPU memory at peak |
+| Graph network, 4.4 million puzzles | 3.8 hours | 40 passes, same memory |
+| Guessing with the graph network | 0.04 ms per puzzle | In batches of 4,096: all 622,233 test puzzles in 24 seconds. One puzzle on its own takes 2 ms |
+| Guessing with the big tree model | 0.23 ms per puzzle | CPU |
+
+The models are small. The graph network has 1.16 million weights and is a 4.7 MB file. The big tree model is the heavy one at 408 MB. I did not measure peak RAM; the table of numbers is 3 GB on disk.
+
+Three things kept this workable on one machine:
+
+- **Compute once, save to disk.** The 202 numbers take hours of CPU time, so they are computed once and saved as plain arrays. Every later experiment starts from those files.
+- **Build the graph on the GPU.** Working out who attacks whom with a chess library, one puzzle at a time, would have been far too slow for millions of puzzles and dozens of passes. Instead the network builds the links itself from lookup tables, a whole batch at a time. I checked the result against the chess library on 1,000 positions.
+- **Half-size numbers and checkpoints.** Training uses 16-bit numbers where it can, which is why 1.8 GB of GPU memory is enough. The state is saved after every pass, so a stopped run can carry on.
 
 ## Try it yourself
 

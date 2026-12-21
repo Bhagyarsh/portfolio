@@ -22,13 +22,15 @@ ATTACK, DEFEND = "#B5301F", "#0B6B50"
 PALETTES = {
     #          text       mid grey   dim grey   accent     strong bar notes      rules      box        strong box
     "dark":  ("#E8E6E1", "#8A8983", "#55554F", "#00C896", "#C9C7C0", "#9A9993", "#4A4A46", "#1F1F1D", "#0F3D31"),
-    "light": ("#1E1E1C", "#A3A29B", "#D5D3CB", "#009E78", "#5E5D58", "#66655F", "#C9C7C0", "#FFFFFF", "#D5EFE6"),
+    "light": ("#1E1E1C", "#8F8E87", "#C2C0B8", "#008F6B", "#4A4944", "#5F5E58", "#B9B7AF", "#FFFFFF", "#CDEBE0"),
 }
 SUFFIX = ""
 
 
 def use(theme):
-    global INK, MUTE, PALE, ACC, SOFT, NOTE, RULE, BOX, STRONG_BOX, SUFFIX
+    global INK, MUTE, PALE, ACC, SOFT, NOTE, RULE, BOX, STRONG_BOX, SUFFIX, LIGHT_SQ, DARK_SQ
+    # on the light card the board needs whiter light squares to stand out
+    LIGHT_SQ, DARK_SQ = ("#DAD8D0", "#A3A199") if theme == "dark" else ("#FFFFFF", "#B4B1A6")
     INK, MUTE, PALE, ACC, SOFT, NOTE, RULE, BOX, STRONG_BOX = PALETTES[theme]
     SUFFIX = "" if theme == "dark" else ".light"
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "svg.fonttype": "path", "text.color": INK,
@@ -181,8 +183,8 @@ def share_image():
     rows = [("Always guess the average", 457.8, PALE), ("Boosted trees", 188.2, MUTE), ("Graph network", 169.0, SOFT),
             ("Final model", 158.2, ACC)]
     parts = ['<rect width="1200" height="630" fill="#0E0E0D"/>',
-             text(80, 150, "Can a model tell how hard", size=64, weight="700"),
-             text(80, 230, "a chess puzzle is?", size=64, weight="700")]
+             text(80, 140, "Predicting chess puzzle difficulty", size=56, weight="700"),
+             text(80, 215, "from 6.2 million Lichess puzzles", size=56, weight="700")]
     for i, (label, value, colour) in enumerate(rows):
         y = 300 + i * 56
         parts.append(text(80, y + 26, label, size=24, fill=NOTE))
@@ -211,6 +213,7 @@ def draw_board(ax, placement):
                 ax.text(file + 0.5, 7 - row + 0.47, glyph[char], ha="center", va="center", fontsize=25,
                         color=PIECE, zorder=3)
                 file += 1
+    ax.add_patch(Rectangle((0, 0), 8, 8, fill=False, ec=DARK_SQ, lw=1, zorder=4))
     ax.set(xlim=(0, 8), ylim=(0, 8), aspect="equal")
     ax.set_xticks([i + 0.5 for i in range(8)], list("abcdefgh"))
     ax.set_yticks([i + 0.5 for i in range(8)], [str(i) for i in range(1, 9)])

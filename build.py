@@ -143,6 +143,15 @@ BLOG_CSS = """
     .footnote-ref { text-decoration: none; padding: 0 2px; }
     .footnote-backref { text-decoration: none; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .case { display: flex; gap: 24px; align-items: flex-start; margin: 0 0 30px; }
+    .case figure.fig { flex: 0 0 280px; margin: 0; }
+    .case figure.fig .plate { padding: 10px; }
+    .case-text h3 { margin-top: 0; }
+    .case-text .nums { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    details.tech { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 26px; }
+    details.tech summary { cursor: pointer; font-weight: 600; color: var(--strong); }
+    details.tech[open] summary { margin-bottom: 14px; }
+    details.tech p:last-child { margin-bottom: 0; }
     .series { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 20px; font-size: 15px; }
     .series p { margin: 0 0 6px; color: var(--muted); font-family: var(--mono); font-size: 13px; }
     .series ol { margin: 0; padding-left: 22px; }
@@ -159,6 +168,9 @@ BLOG_CSS = """
     @media (max-width: 720px) {
       .post-wrap { padding: 0 20px; }
       .list li { flex-direction: column; gap: 12px; }
+      .case { flex-direction: column; gap: 12px; }
+      .case figure.fig { flex: none; width: 100%; max-width: 320px; }
+      .post table { display: block; overflow-x: auto; }
       .thumb { flex: none; width: 100%; }
       .post-head h1 { font-size: 29px; }
       .post h2 { font-size: 21px; }
@@ -273,7 +285,7 @@ def page(parts, title, description, canonical, body, extra_head="", image=None, 
 def render_markdown(text, math=False):
     """Returns the HTML and the list of h2 headings as (id, title)."""
     md = markdown.Markdown(
-        extensions=["tables", "fenced_code", "codehilite", "toc", "admonition", "footnotes"]
+        extensions=["tables", "fenced_code", "codehilite", "toc", "admonition", "footnotes", "md_in_html"]
         + (["pymdownx.arithmatex"] if math else []),
         extension_configs={
             "pymdownx.arithmatex": {"generic": True},
