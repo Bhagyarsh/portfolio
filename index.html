@@ -12,6 +12,14 @@
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="theme-color" content="#0E0E0D" />
+  <!-- theme:head -->
+  <script>
+    // set the saved colour theme before the page paints, so there is no flash
+    try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  </script>
+  <!-- /theme:head -->
+  <link rel="me" href="https://github.com/Bhagyarsh" />
+  <link rel="webmention" href="https://webmention.io/bhagyarsh.com/webmention" />
 
   <meta property="og:type"        content="website" />
   <meta property="og:title"       content="Bhagyarsh Dhumal — Senior Software Engineer" />
@@ -65,9 +73,28 @@
       --strong: #F4F3EE;
       --muted:  #908F88;
       --accent: #00C896;
+      --dim:    #55554F;
+      --on-accent: #000;
       --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
       --mono: 'Space Mono', ui-monospace, 'Courier New', monospace;
     }
+
+    /* light theme: chosen with the button in the header, remembered in the browser */
+    :root[data-theme="light"] {
+      --bg:     #FAFAF7;
+      --panel:  #F1F0EB;
+      --line:   #DDDCD5;
+      --text:   #33332F;
+      --strong: #111110;
+      --muted:  #66655F;
+      --accent: #00795A;
+      --dim:    #A9A8A1;
+      --on-accent: #fff;
+    }
+
+    /* a short cross-fade between pages, in browsers that support it */
+    @view-transition { navigation: auto; }
+    @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
     html { scroll-behavior: smooth; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -81,11 +108,11 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: var(--strong); text-decoration: underline; text-decoration-color: #55554f; text-underline-offset: 3px; }
+    a { color: var(--strong); text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 3px; }
     a:hover { color: var(--accent); text-decoration-color: var(--accent); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-    .skip-link { position: absolute; left: 16px; top: -100px; padding: 8px 14px; background: var(--accent); color: #000; }
+    .skip-link { position: absolute; left: 16px; top: -100px; padding: 8px 14px; background: var(--accent); color: var(--on-accent); }
     .skip-link:focus { top: 16px; }
 
     .wrap { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
@@ -103,6 +130,10 @@
     nav { display: flex; gap: 28px; font-size: 15px; }
     nav a { color: var(--muted); text-decoration: none; }
     nav a:hover { color: var(--strong); }
+    .theme-toggle { font: inherit; font-family: var(--mono); font-size: 12.5px; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+    .with-thumb .thumb { display: block; max-width: 320px; margin-bottom: 14px; }
+    .with-thumb .thumb img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+    .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
 
     /* intro */
     .intro {
@@ -125,7 +156,7 @@
     .intro .lead { font-size: 20px; line-height: 1.55; color: var(--strong); }
     .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; font-size: 16px; }
     .links .primary { padding: 8px 18px; border-radius: 4px; background: var(--strong); color: var(--bg); font-weight: 500; text-decoration: none; }
-    .links .primary:hover { background: var(--accent); color: #000; }
+    .links .primary:hover { background: var(--accent); color: var(--on-accent); }
 
     /* terminal */
     .term {
@@ -228,7 +259,7 @@
     .mail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 24px; }
     .btn {
       font: inherit; font-size: 15px; color: var(--strong); background: transparent;
-      padding: 8px 16px; border: 1px solid #55554f; border-radius: 4px;
+      padding: 8px 16px; border: 1px solid var(--dim); border-radius: 4px;
       text-decoration: none; cursor: pointer;
     }
     .btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -280,6 +311,7 @@
       <a href="#services">Freelance</a>
       <a href="#book">Book a call</a>
       <a href="#contact">Contact</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch between dark and light colours">Light</button>
     </nav>
   </div>
 </header>
@@ -730,6 +762,33 @@
   });
 })();
 </script>
+
+<!-- theme:body -->
+<script>
+(function () {
+  // dark/light switch: the button shows the theme you would switch to
+  var root = document.documentElement, button = document.getElementById('theme-toggle');
+  function apply(theme) {
+    if (theme === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+    button.textContent = theme === 'light' ? 'Dark' : 'Light';
+    var colour = document.querySelector('meta[name="theme-color"]');
+    if (colour) colour.content = theme === 'light' ? '#FAFAF7' : '#0E0E0D';
+    // embedded pages that have their own theme
+    var cal = document.querySelector('iframe.cal');
+    if (cal && cal.src.indexOf('theme=' + theme) < 0) cal.src = cal.src.replace(/theme=(dark|light)/, 'theme=' + theme);
+    var comments = document.querySelector('iframe.giscus-frame');
+    if (comments) comments.contentWindow.postMessage({ giscus: { setConfig: { theme: theme } } }, 'https://giscus.app');
+  }
+  var current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  apply(current);
+  button.addEventListener('click', function () {
+    current = current === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('theme', current); } catch (e) {}
+    apply(current);
+  });
+})();
+</script>
+<!-- /theme:body -->
 
 </body>
 </html>

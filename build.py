@@ -8,7 +8,8 @@
 
 Page styles, header and footer are read from index.html, so the blog always matches the site.
 
-Run:  uv run --with markdown --with pygments python build.py      (or: pip install markdown pygments)
+Run:  uv run --with markdown --with pygments --with pymdown-extensions python build.py
+      (or: pip install markdown pygments pymdown-extensions && python build.py)
 
 Post front matter (first lines of index.md):
     ---
@@ -17,12 +18,18 @@ Post front matter (first lines of index.md):
     description: one or two sentences, used for search results and link previews
     tags: chess, machine learning     (optional; each tag gets a page under /blog/tags/)
     updated: 2027-01-05               (optional; shown next to the date)
+    series: Chess puzzles             (optional; posts with the same series are linked as parts, oldest first)
+    math: true                        (optional; turns on formulas: $x^2$ inline, $$...$$ on its own line)
     draft: true                       (optional; draft posts are skipped)
     ---
 
 A post gets, without doing anything: reading time, a contents list, links on headings, highlighted code with
 a copy button, images that open full size, share links, previous/next links and its full text in the feed.
 If the post folder has an og.png (1200x630), link previews use it.
+
+In the text:  !!! note "Title"  followed by indented lines makes a callout (also: tip, warning);
+              [^1] in a sentence and  [^1]: text  at the end make a footnote.
+Images: next to chart.svg (drawn for the dark theme) put chart.light.svg and the page shows the right one.
 """
 
 import email.utils
@@ -41,6 +48,17 @@ import markdown
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 SITE = "https://bhagyarsh.com"
+# Comments use giscus (GitHub Discussions on the site's repository). They only work once the giscus app is
+# installed on the repository: https://github.com/apps/giscus . Set this to True after that.
+COMMENTS_READY = False
+GISCUS = {"repo": "Bhagyarsh/portfolio", "repo-id": "R_kgDOWbH5Sw", "category": "Announcements",
+          "category-id": "DIC_kwDOWbH5S84DN-Vb"}
+KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
+KATEX_HEAD = f"""  <link rel="stylesheet" href="{KATEX}/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
+  <script defer src="{KATEX}/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="{KATEX}/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {{delimiters: [{{left: '\\\\[', right: '\\\\]', display: true}}, {{left: '\\\\(', right: '\\\\)', display: false}}]}});"></script>
+"""
 STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml"]
 
 BLOG_CSS = """
@@ -67,15 +85,18 @@ BLOG_CSS = """
     figure.fig figcaption { font-size: 14px; line-height: 1.55; color: var(--muted); margin-top: 10px; }
     .note { border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; margin: 0 0 26px; }
     .post .list { list-style: none; padding-left: 0; }
-    .list li { padding: 22px 0; border-top: 1px solid var(--line); margin: 0; }
+    .list li { padding: 22px 0; border-top: 1px solid var(--line); margin: 0; display: flex; gap: 22px; align-items: flex-start; }
+    .list li[hidden] { display: none; }
+    .thumb { flex: 0 0 210px; }
+    .thumb img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
     .list li:last-child { border-bottom: 1px solid var(--line); }
-    .list a { font-size: 21px; font-weight: 600; text-decoration: none; }
-    .list a:hover { color: var(--accent); }
+    .list a.title { font-size: 21px; font-weight: 600; text-decoration: none; }
+    .list a.title:hover { color: var(--accent); }
     .list .meta { margin: 4px 0 8px; }
     .list p { margin: 0; }
     .byline a { color: var(--muted); }
     .byline a:hover { color: var(--accent); }
-    .tags a { margin-right: 10px; }
+    .tags a { margin-right: 10px; white-space: nowrap; }
     .toc { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 30px; font-size: 15px; }
     .toc summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 13px; }
     .toc ol { margin: 10px 0 2px; padding-left: 22px; }
@@ -106,8 +127,39 @@ BLOG_CSS = """
     .nearby div { max-width: 48%; }
     .nearby span { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 2px; }
     #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 10; }
+    :root[data-theme="light"] .only-dark, :root:not([data-theme="light"]) .only-light { display: none; }
+    figure.fig a:has(.only-dark), figure.fig a:has(.only-light) { display: contents; }
+    :root[data-theme="light"] .plate:has(img.keep-dark) { background: #141413; border-color: #262624; }  /* no light version of the image */
+    :root[data-theme="light"] .hl .k, :root[data-theme="light"] .hl .kn, :root[data-theme="light"] .hl .ow, :root[data-theme="light"] .hl .kc { color: #00795A; }
+    :root[data-theme="light"] .hl .s, :root[data-theme="light"] .hl .s1, :root[data-theme="light"] .hl .s2, :root[data-theme="light"] .hl .sd, :root[data-theme="light"] .hl .sa, :root[data-theme="light"] .hl .si { color: #8A5A00; }
+    :root[data-theme="light"] .hl .mi, :root[data-theme="light"] .hl .mf { color: #A8480F; }
+    :root[data-theme="light"] .hl .nb { color: #1F5F99; }
+    .admonition { border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 0 0 26px; }
+    .admonition.warning { border-left-color: #D9A441; }
+    .admonition-title { font-family: var(--mono); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px !important; }
+    .admonition p:last-child { margin-bottom: 0; }
+    .footnote { font-size: 15px; color: var(--muted); margin-top: 40px; }
+    .footnote hr { border: 0; border-top: 1px solid var(--line); margin-bottom: 16px; }
+    .footnote-ref { text-decoration: none; padding: 0 2px; }
+    .footnote-backref { text-decoration: none; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+    .series { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 20px; font-size: 15px; }
+    .series p { margin: 0 0 6px; color: var(--muted); font-family: var(--mono); font-size: 13px; }
+    .series ol { margin: 0; padding-left: 22px; }
+    .series li { margin-bottom: 3px; }
+    .more h2 { font-size: 17px; margin: 0 0 10px; }
+    .more ul { list-style: none; padding: 0; margin: 0 0 30px; }
+    .more li { margin-bottom: 6px; }
+    .more .meta { margin-left: 8px; }
+    #mentions li { overflow-wrap: anywhere; }
+    #comments { margin: 0 0 30px; }
+    .search { width: 100%; font: inherit; font-size: 16px; color: var(--strong); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin-bottom: 22px; }
+    .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .search::placeholder { color: var(--muted); }
     @media (max-width: 720px) {
       .post-wrap { padding: 0 20px; }
+      .list li { flex-direction: column; gap: 12px; }
+      .thumb { flex: none; width: 100%; }
       .post-head h1 { font-size: 29px; }
       .post h2 { font-size: 21px; }
       figure.fig .plate { padding: 10px; overflow-x: auto; }
@@ -141,6 +193,12 @@ def parse_post(folder):
     words = len(re.sub(r"<[^>]+>|```.*?```", " ", meta["body"], flags=re.S).split())
     meta["words"] = words
     meta["minutes"] = max(1, round(words / 220))
+    picture = folder / "og.png"   # also the thumbnail in lists
+    meta["thumb"] = ""
+    if picture.is_file():
+        version = hashlib.sha256(picture.read_bytes()).hexdigest()[:8]
+        meta["thumb"] = (f'<a class="thumb" href="/blog/{folder.name}/" tabindex="-1" aria-hidden="true">'
+                         f'<img src="/blog/{folder.name}/og.png?v={version}" width="1200" height="630" alt="" loading="lazy"></a>')
     if meta.get("updated"):
         datetime.strptime(meta["updated"], "%Y-%m-%d")  # fails the build on a bad date
     return meta
@@ -158,11 +216,15 @@ def site_parts():
     def to_root(markup):  # '#projects' on the home page becomes '/#projects' here
         return markup.replace('href="#', 'href="/#')
 
-    return css, to_root(header), to_root(footer), fonts.group(1)
+    theme_head = re.search(r"<!-- theme:head -->(.*?)<!-- /theme:head -->", source, re.S)
+    theme_body = re.search(r"<!-- theme:body -->(.*?)<!-- /theme:body -->", source, re.S)
+    if not (theme_head and theme_body):
+        fail("could not find the theme scripts in index.html")
+    return css, to_root(header), to_root(footer), fonts.group(1), theme_head.group(1).strip(), theme_body.group(1).strip()
 
 
 def page(parts, title, description, canonical, body, extra_head="", image=None, kind="website", script=""):
-    css, header, footer, fonts = parts
+    css, header, footer, fonts, theme_head, theme_body = parts
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -175,6 +237,9 @@ def page(parts, title, description, canonical, body, extra_head="", image=None, 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate" type="application/rss+xml" title="Bhagyarsh Dhumal" href="/blog/feed.xml" />
   <meta name="theme-color" content="#0E0E0D" />
+  {theme_head}
+  <link rel="me" href="https://github.com/Bhagyarsh" />
+  <link rel="webmention" href="https://webmention.io/bhagyarsh.com/webmention" />
   <meta property="og:type" content="{kind}" />
   <meta property="og:title" content="{html.escape(title, quote=True)}" />
   <meta property="og:description" content="{html.escape(description, quote=True)}" />
@@ -199,16 +264,19 @@ def page(parts, title, description, canonical, body, extra_head="", image=None, 
 
 {footer}
 {script}
+{theme_body}
 </body>
 </html>
 """
 
 
-def render_markdown(text):
+def render_markdown(text, math=False):
     """Returns the HTML and the list of h2 headings as (id, title)."""
     md = markdown.Markdown(
-        extensions=["tables", "fenced_code", "codehilite", "toc"],
+        extensions=["tables", "fenced_code", "codehilite", "toc", "admonition", "footnotes"]
+        + (["pymdownx.arithmatex"] if math else []),
         extension_configs={
+            "pymdownx.arithmatex": {"generic": True},
             "codehilite": {"css_class": "hl", "guess_lang": False},
             "toc": {"permalink": "#", "permalink_class": "anchor", "permalink_title": "Link to this section"},
         },
@@ -227,10 +295,13 @@ def tag_links(post):
 
 
 def post_item(p):
-    return f"""      <li>
-        <a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>
-        <div class="meta">{p['pretty']} · {p['minutes']} min read <span class="tags">{tag_links(p)}</span></div>
-        <p>{html.escape(p['description'])}</p>
+    return f"""      <li data-slug="{p['slug']}">
+        {p['thumb']}
+        <div>
+          <a class="title" href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>
+          <div class="meta">{p['pretty']} · {p['minutes']} min read <span class="tags">{tag_links(p)}</span></div>
+          <p>{html.escape(p['description'])}</p>
+        </div>
       </li>"""
 
 
@@ -259,7 +330,80 @@ POST_SCRIPT = """<div id="progress"></div>
   });
   var link = document.getElementById('copy-link');
   if (link) copier(link, function () { return location.href.split('#')[0]; }, 'Copy link');
+
+  // comments (giscus), in the page's current theme
+  var comments = document.getElementById('comments');
+  if (comments) {
+    var g = document.createElement('script');
+    g.src = 'https://giscus.app/client.js'; g.async = true; g.crossOrigin = 'anonymous';
+    var settings = { repo: comments.dataset.repo, 'repo-id': comments.dataset.repoId, category: comments.dataset.category,
+      'category-id': comments.dataset.categoryId, mapping: 'pathname', strict: '1', 'reactions-enabled': '1',
+      'emit-metadata': '0', 'input-position': 'top', lang: 'en', loading: 'lazy',
+      theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark' };
+    for (var key in settings) g.setAttribute('data-' + key, settings[key]);
+    comments.appendChild(g);
+  }
+
+  // webmentions: other sites that linked to this post; nothing is shown when there are none
+  var box = document.getElementById('mentions');
+  if (box && window.fetch) {
+    fetch('https://webmention.io/api/mentions.jf2?per-page=50&target=' + encodeURIComponent(box.dataset.url))
+      .then(function (r) { return r.ok ? r.json() : { children: [] }; })
+      .then(function (data) {
+        var items = (data.children || []).filter(function (m) { return /^https?:/.test(m.url || ''); });
+        if (!items.length) return;
+        var words = { 'like-of': 'liked this', 'repost-of': 'reposted this', 'in-reply-to': 'replied', 'mention-of': 'mentioned this', 'bookmark-of': 'bookmarked this' };
+        var list = box.querySelector('ul');
+        items.forEach(function (m) {
+          var li = document.createElement('li'), a = document.createElement('a');
+          a.href = m.url; a.rel = 'noopener noreferrer nofollow ugc'; a.target = '_blank';
+          a.textContent = (m.author && m.author.name) || new URL(m.url).hostname;
+          li.appendChild(a);
+          li.appendChild(document.createTextNode(' ' + (words[m['wm-property']] || 'mentioned this')));
+          list.appendChild(li);
+        });
+        box.hidden = false;
+      }).catch(function () {});
+  }
 </script>"""
+
+SEARCH_SCRIPT = """<script>
+  // search on the blog index: filters the list as you type; the text of the posts is fetched on first use
+  var input = document.getElementById('search'), none = document.getElementById('no-match'), index = null;
+  function run() {
+    var terms = input.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
+    document.querySelectorAll('.list li').forEach(function (li) {
+      var text = (index && index[li.dataset.slug]) || li.textContent.toLowerCase();
+      var ok = terms.every(function (t) { return text.indexOf(t) >= 0; });
+      li.hidden = !ok; if (ok) shown++;
+    });
+    none.hidden = shown > 0;
+  }
+  input.addEventListener('focus', function () {
+    if (index) return;
+    fetch('/blog/search.json').then(function (r) { return r.json(); }).then(function (d) { index = d; run(); }).catch(function () {});
+  }, { once: true });
+  input.addEventListener('input', run);
+</script>"""
+
+
+def themed_images(content, folder):
+    """An image with a .light twin is written twice and the page shows the one for the current theme."""
+    def swap(match):
+        tag, name = match.group(0), match.group(1)
+        light = re.sub(r"\.(\w+)$", r".light.\1", name)
+
+        def with_class(markup, extra):
+            if 'class="' in markup:
+                return markup.replace('class="', f'class="{extra} ', 1)
+            return markup.replace("<img", f'<img class="{extra}"', 1)
+
+        if (folder / light).is_file():
+            return with_class(tag, "only-dark") + with_class(tag.replace(f'src="{name}"', f'src="{light}"'), "only-light")
+        return with_class(tag, "keep-dark")
+
+    return re.sub(r'<img\b[^>]*\bsrc="([^"/:]+)"[^>]*>', swap, content)
+
 
 
 def build():
@@ -287,7 +431,8 @@ def build():
     if "<!-- posts -->" not in home:
         fail("index.html has no <!-- posts --> marker")
     listing = "\n".join(
-        f"""        <div class="project">
+        f"""        <div class="project with-thumb">
+          {p['thumb']}
           <h3><a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a></h3>
           <p>{html.escape(p['description'])}</p>
           <div class="meta">{p['pretty']} · {p['minutes']} min read</div>
@@ -303,15 +448,18 @@ def build():
     for number, post in enumerate(posts):
         out = DIST / "blog" / post["slug"]
         out.mkdir(parents=True)
-        content, headings = render_markdown(post["body"])
+        math = post.get("math", "").lower() == "true"
+        content, headings = render_markdown(post["body"], math)
+        # the feed carries the whole post, with full addresses
+        post["feed_html"] = re.sub(r'(src|href)="(?!https?:|#|/|mailto:)', rf'\1="{post["url"]}', content)
+        post["plain"] = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", content)).split()).lower()
+        content = themed_images(content, ROOT / "posts" / post["slug"])
         for asset in (ROOT / "posts" / post["slug"]).iterdir():
             if asset.name != "index.md":
                 shutil.copy2(asset, out / asset.name)
                 # a short hash of the file in its address, so a changed image is never served from a browser's cache
                 version = hashlib.sha256(asset.read_bytes()).hexdigest()[:8]
                 content = content.replace(f'src="{asset.name}"', f'src="{asset.name}?v={version}"')
-        # the feed carries the whole post, with full addresses
-        post["feed_html"] = re.sub(r'(src|href)="(?!https?:|#|/|mailto:)', rf'\1="{post["url"]}', content)
         # a figure opens full size in a new tab
         content = re.sub(r'(<img\b[^>]*\bsrc="([^"]+)"[^>]*>)', r'<a href="\2" target="_blank" rel="noopener">\1</a>', content)
 
@@ -338,7 +486,43 @@ def build():
             )
             + "\n  </script>\n"
             + f'  <meta property="article:published_time" content="{post["date"]}" />\n'
+            + (KATEX_HEAD if math else "")
         )
+
+        # the other parts of the same series, oldest first
+        series = ""
+        if post.get("series"):
+            parts_of = sorted((p for p in posts if p.get("series") == post["series"]), key=lambda p: p["when"])
+            if len(parts_of) > 1:
+                rows = "\n".join(
+                    f"        <li>{html.escape(p['title'])} (this post)</li>" if p is post
+                    else f'        <li><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a></li>' for p in parts_of)
+                series = f"""    <div class="series">
+      <p>Part {parts_of.index(post) + 1} of {len(parts_of)} in the series: {html.escape(post['series'])}</p>
+      <ol>
+{rows}
+      </ol>
+    </div>
+"""
+        # up to three other posts that share the most tags
+        scored = sorted(((len(set(p["tags"]) & set(post["tags"])), p["when"], p) for p in posts if p is not post),
+                        key=lambda t: t[:2], reverse=True)
+        related = [p for shared, _, p in scored if shared][:3]
+        more = ""
+        if related:
+            rows = "\n".join(f'        <li><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a><span class="meta">{p["minutes"]} min</span></li>'
+                             for p in related)
+            more = f"""    <div class="more">
+      <h2>Related posts</h2>
+      <ul>
+{rows}
+      </ul>
+    </div>
+"""
+        comments = ""
+        if COMMENTS_READY:
+            comments = (f'    <div id="comments" data-repo="{GISCUS["repo"]}" data-repo-id="{GISCUS["repo-id"]}" '
+                        f'data-category="{GISCUS["category"]}" data-category-id="{GISCUS["category-id"]}"></div>\n')
         toc = ""
         if len(headings) >= 3:
             rows = "\n".join(f'        <li><a href="#{i}">{html.escape(html.unescape(name))}</a></li>' for i, name in headings)
@@ -367,7 +551,7 @@ def build():
     <div class="byline">Bhagyarsh Dhumal · <time datetime="{post['date']}">{post['pretty']}</time>{changed} · {post['minutes']} min read<br><span class="tags">{tag_links(post)}</span></div>
   </div>
   <article class="post">
-{toc}{content}
+{series}{toc}{content}
   <div class="post-end">
     <div class="share">Share: <a href="https://www.linkedin.com/sharing/share-offsite/?url={quoted(url, safe='')}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a href="https://x.com/intent/post?text={share_text}&amp;url={quoted(url, safe='')}" target="_blank" rel="noopener noreferrer">X</a>
@@ -377,7 +561,11 @@ def build():
       <p><strong>Bhagyarsh Dhumal</strong> is a senior software engineer working on LLM, RAG and backend systems.</p>
       <p>Found a mistake, or want to work together? <a href="/#contact">Email me</a> or <a href="/#book">book a call</a>. New posts are in the <a href="/blog/feed.xml">RSS feed</a>.</p>
     </div>
-{nearby}    <p><a href="/blog/">All posts</a> · <a href="#main">Back to top</a></p>
+{more}    <div class="more" id="mentions" data-url="{url}" hidden>
+      <h2>Mentions</h2>
+      <ul></ul>
+    </div>
+{comments}{nearby}    <p><a href="/blog/">All posts</a> · <a href="#main">Back to top</a></p>
   </div>
   </article>
 </div>"""
@@ -430,17 +618,24 @@ def build():
     <div class="byline"><a href="/blog/feed.xml">RSS feed</a></div>
   </div>
   <div class="post">
+    <input class="search" id="search" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off">
     <ul class="list">
 {items}
     </ul>
+    <p id="no-match" hidden>No posts match.</p>
 {empty}
   </div>
 </div>"""
     (DIST / "blog").mkdir(exist_ok=True)
     (DIST / "blog" / "index.html").write_text(
-        page(parts, "Writing — Bhagyarsh Dhumal", "Notes on LLM, RAG and backend engineering, and side projects.", f"{SITE}/blog/", index_body),
+        page(parts, "Writing — Bhagyarsh Dhumal", "Notes on LLM, RAG and backend engineering, and side projects.", f"{SITE}/blog/", index_body, script=SEARCH_SCRIPT),
         encoding="utf-8",
     )
+
+    # what the search box looks through: title, summary, tags and the text of each post
+    (DIST / "blog" / "search.json").write_text(json.dumps({
+        p["slug"]: " ".join([p["title"], p["description"], " ".join(p["tags"]), p["plain"]]).lower() for p in posts
+    }), encoding="utf-8")
 
     # feed
     entries = "\n".join(

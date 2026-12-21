@@ -15,20 +15,40 @@ from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "posts" / "chess-puzzle-difficulty"
 FONT = 'font-family="DejaVu Sans, Arial, Helvetica, sans-serif"'
-INK, MUTE, PALE, ACC = "#E8E6E1", "#8A8983", "#55554F", "#00C896"   # light text, mid grey, dim grey, site accent
-SOFT, NOTE, RULE = "#C9C7C0", "#9A9993", "#4A4A46"
-LIGHT_SQ, DARK_SQ, PIECE = "#DAD8D0", "#A3A199", "#111111"   # the board stays a light board
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "svg.fonttype": "path", "text.color": INK,
-                     "axes.labelcolor": INK, "axes.edgecolor": MUTE, "xtick.color": INK, "ytick.color": INK})
+LIGHT_SQ, DARK_SQ, PIECE = "#DAD8D0", "#A3A199", "#111111"   # the board is a light board in both themes
+ATTACK, DEFEND = "#B5301F", "#0B6B50"
+
+# Every figure is drawn twice: name.svg for the dark theme and name.light.svg for the light one.
+PALETTES = {
+    #          text       mid grey   dim grey   accent     strong bar notes      rules      box        strong box
+    "dark":  ("#E8E6E1", "#8A8983", "#55554F", "#00C896", "#C9C7C0", "#9A9993", "#4A4A46", "#1F1F1D", "#0F3D31"),
+    "light": ("#1E1E1C", "#A3A29B", "#D5D3CB", "#009E78", "#5E5D58", "#66655F", "#C9C7C0", "#FFFFFF", "#D5EFE6"),
+}
+SUFFIX = ""
+
+
+def use(theme):
+    global INK, MUTE, PALE, ACC, SOFT, NOTE, RULE, BOX, STRONG_BOX, SUFFIX
+    INK, MUTE, PALE, ACC, SOFT, NOTE, RULE, BOX, STRONG_BOX = PALETTES[theme]
+    SUFFIX = "" if theme == "dark" else ".light"
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "svg.fonttype": "path", "text.color": INK,
+                         "axes.labelcolor": INK, "axes.edgecolor": MUTE, "xtick.color": INK, "ytick.color": INK})
+
+
+def on(colour):
+    """Black or white text, whichever reads better on this fill."""
+    r, g, b = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    return "#111111" if 0.299 * r + 0.587 * g + 0.114 * b > 140 else "#FFFFFF"
 
 
 def svg(name, width, height, alt, parts):
     head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
             f'height="{height}" role="img" aria-label="{alt}">')
-    (OUT / name).write_text("\n".join([head, *parts, "</svg>"]), encoding="utf-8")
+    (OUT / name.replace(".svg", SUFFIX + ".svg")).write_text("\n".join([head, *parts, "</svg>"]), encoding="utf-8")
 
 
-def text(x, y, body, size=13, fill=INK, anchor="start", weight="400"):
+def text(x, y, body, size=13, fill=None, anchor="start", weight="400"):
+    fill = fill or INK
     return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" {FONT}>{body}</text>'
 
 
@@ -111,7 +131,7 @@ def split():
     for i, (_, colour) in enumerate(kinds):
         parts.append(f'<rect x="{starts[i]}" y="{top}" width="{box}" height="{box}" fill="{colour}"/>')
         parts.append(text(starts[i] + box / 2, top + box / 2 + 5, i, size=14, anchor="middle",
-                          fill=INK if colour == PALE else "#111111", weight="700"))
+                          fill=on(colour), weight="700"))
 
     def label(first, last, body, sub):
         a, b = starts[first], starts[last] + box
@@ -200,12 +220,11 @@ def draw_board(ax, placement):
 
 
 def save(fig, name):
-    fig.savefig(OUT / f"{name}.svg", bbox_inches="tight", pad_inches=0.05, transparent=True)
+    fig.savefig(OUT / f"{name}{SUFFIX}.svg", bbox_inches="tight", pad_inches=0.05, transparent=True)
     plt.close(fig)
 
 
 PLACEMENT = "8/p4p2/r4nkp/8/P2Q1R2/6P1/q5PK/8"  # Lichess puzzle 0KIHp: 1. Qd3+ Kg7 2. Qxa6
-ATTACK, DEFEND = "#B5301F", "#0B6B50"
 
 
 def example():
@@ -245,7 +264,7 @@ def method():
 
     def box(x, y, w, h, label, strong=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.5",
-                                    fc="#0F3D31" if strong else "#1F1F1D", ec=ACC if strong else MUTE, lw=1))
+                                    fc=STRONG_BOX if strong else BOX, ec=ACC if strong else MUTE, lw=1))
         ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=10, linespacing=1.3)
 
     def path(points, head=True):
@@ -295,4 +314,8 @@ def lengths():
 
 
 if __name__ == "__main__":
-    models(), removal(), by_rating(), error_line(), split(), top_features(), share_image(), example(), links(), method(), lengths()
+    for theme in ("dark", "light"):
+        use(theme)
+        models(), removal(), by_rating(), error_line(), split(), top_features(), example(), links(), method(), lengths()
+    use("dark")
+    share_image()

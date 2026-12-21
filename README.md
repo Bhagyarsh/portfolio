@@ -21,10 +21,11 @@ tags: chess, machine learning
 ---
 ```
 
-`tags` is optional, and so is `updated: 2027-01-05`. Add `draft: true` to keep a post out of the build. Put an `og.png` (1200x630) in the folder for the link preview image. Reading time, the contents list, share links and the rest are added by the build. Preview with:
+`tags` is optional, and so are `updated: 2027-01-05`, `series: Name` (links the parts of a series) and `math: true` (formulas with `$...$`). Callouts are written `!!! note "Title"` with indented text below, footnotes `[^1]`. An image `x.svg` is for the dark theme; put `x.light.svg` next to it for the light one. Add `draft: true` to keep a post out of the build. Put an `og.png` (1200x630) in the folder for the link preview image. Reading time, the contents list, share links and the rest are added by the build. Preview with:
 
 ```
-uv run --with markdown --with pygments python build.py     # or: pip install markdown pygments && python build.py
+uv run --with markdown --with pygments --with pymdown-extensions python build.py
+# or: pip install markdown pygments pymdown-extensions && python build.py
 python -m http.server -d dist
 ```
 

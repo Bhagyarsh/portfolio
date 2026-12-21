@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 582 456" width="582" height="456" role="img" aria-label="Bar chart of the ten most useful numbers: most replies the opponent ever has 100, quiet moves in the solution 79, kinds of piece the solver moves 42, checks that don't lose material 23, what move 2 wins or loses 23, ends in checkmate 18, length of the solution 16, checks available at the start 16, other checks available at move 2 16, best capture that isn't the answer 13.">
+<line x1="282" y1="8" x2="282" y2="412" stroke="#C9C7C0"/>
+<text x="272" y="29" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Most replies the opponent ever has</text>
+<text x="272" y="44" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">later_max_replies</text>
+<rect x="282" y="20" width="250.0" height="24" fill="#009E78"/>
+<text x="538.0" y="37" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">100</text>
+<text x="272" y="69" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Quiet moves in the solution</text>
+<text x="272" y="84" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">line_quiet</text>
+<rect x="282" y="60" width="197.7" height="24" fill="#A3A29B"/>
+<text x="485.7" y="77" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">79</text>
+<text x="272" y="109" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Kinds of piece the solver moves</text>
+<text x="272" y="124" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">later_pieces_used</text>
+<rect x="282" y="100" width="104.3" height="24" fill="#A3A29B"/>
+<text x="392.3" y="117" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">42</text>
+<text x="272" y="149" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Checks that don't lose material</text>
+<text x="272" y="164" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">swap_safe_checks</text>
+<rect x="282" y="140" width="58.1" height="24" fill="#A3A29B"/>
+<text x="346.1" y="157" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">23</text>
+<text x="272" y="189" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">What move 2 wins or loses</text>
+<text x="272" y="204" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">later_m2_swap</text>
+<rect x="282" y="180" width="56.4" height="24" fill="#A3A29B"/>
+<text x="344.4" y="197" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">23</text>
+<text x="272" y="229" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Ends in checkmate?</text>
+<text x="272" y="244" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">ends_in_mate</text>
+<rect x="282" y="220" width="45.8" height="24" fill="#A3A29B"/>
+<text x="333.8" y="237" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">18</text>
+<text x="272" y="269" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Length of the solution</text>
+<text x="272" y="284" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">solver_moves</text>
+<rect x="282" y="260" width="40.8" height="24" fill="#A3A29B"/>
+<text x="328.8" y="277" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">16</text>
+<text x="272" y="309" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Checks available at the start</text>
+<text x="272" y="324" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">legal_checks</text>
+<rect x="282" y="300" width="40.2" height="24" fill="#A3A29B"/>
+<text x="328.2" y="317" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">16</text>
+<text x="272" y="349" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Other checks available at move 2</text>
+<text x="272" y="364" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">later_m2_other_checks</text>
+<rect x="282" y="340" width="40.1" height="24" fill="#A3A29B"/>
+<text x="328.1" y="357" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">16</text>
+<text x="272" y="389" font-size="13" fill="#1E1E1C" text-anchor="end" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Best capture that isn't the answer</text>
+<text x="272" y="404" font-size="11" fill="#66655F" text-anchor="end" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">swap_best_other</text>
+<rect x="282" y="380" width="32.4" height="24" fill="#A3A29B"/>
+<text x="320.4" y="397" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">13</text>
+<text x="14" y="430" font-size="11.5" fill="#66655F" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">How much one tree model (LightGBM) gained from each number. The top one is set to 100.</text>
+<text x="14" y="446" font-size="11.5" fill="#66655F" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">The grey names are the names in the code.</text>
+</svg>

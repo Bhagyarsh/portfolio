@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install markdown pygments
+        run: pip install markdown pygments pymdown-extensions
 
       # Renders the posts, copies the static files into dist/ and fails on broken local links.
       - name: Build

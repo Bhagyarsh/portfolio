@@ -2,10 +2,11 @@
 title: Can a model tell how hard a chess puzzle is?
 date: 2026-12-21
 tags: chess, machine learning, python
+math: true
 description: I trained models to guess a Lichess puzzle's rating just by looking at the puzzle. Always guessing the average misses by 458 rating points. My best model misses by 158. Here is how it works, what it taught me about puzzles, and where it still fails.
 ---
 
-Every puzzle on Lichess has a rating, just like a player does. A 900 puzzle is a warm-up. A 2400 puzzle can eat your whole evening.
+Every puzzle on Lichess has a rating, just like a player does.[^glicko] A 900 puzzle is a warm-up. A 2400 puzzle can eat your whole evening.
 
 Lichess doesn't decide that number by looking at the puzzle. It waits for people to try it. Each time someone solves the puzzle, its rating drops a little. Each time someone fails, it goes up. After enough attempts the number settles.
 
@@ -37,7 +38,7 @@ I split the puzzles into ten groups. Seven are for training. One is for tuning, 
 
 One detail matters here. Several puzzles can come from the same game, and they look alike. If one went into training and its sibling into the test, the model would get an unfair hint. So puzzles from the same game always stay in the same group.
 
-When I say a model "misses by 158", I mean this: take every test puzzle, measure how far the guess is from the real rating, and average those distances. The usual name for it is mean absolute error, or MAE.
+When I say a model "misses by 158", I mean this: take every test puzzle, measure how far the guess is from the real rating, and average those distances. The usual name for it is mean absolute error, or MAE.[^mae]
 
 ## Step 1: describe the puzzle with numbers
 
@@ -147,7 +148,9 @@ Part of this is expected. Very hard puzzles are rare, and a model that is unsure
 
 I'd rather tell you the weak spots than have you find them.
 
-- **The model is told the answer.** It sees the solution moves, and those were found by a chess engine. So it rates a puzzle whose answer is known. It does not solve anything.
+!!! warning "The biggest caveat"
+    The model is told the answer. It sees the solution moves, and those were found by a chess engine. So it rates a puzzle whose answer is known. It does not solve anything.
+
 - **My pattern detectors are simple.** They are hand-written rules, and I only checked some of them against positions I set up myself.
 - **Some results come from a single run.** I repeated three models to check for luck, not all of them.
 - **I looked at the test group many times.** Every model in the chart was scored on it, which makes those numbers a little flattering. That is why the locked-away group matters, and I can't use it again.
@@ -158,3 +161,7 @@ The whole thing ran on one machine with 62 GB of RAM and an 8 GB RTX 4060. A ful
 ## Try it yourself
 
 The code, every result file and the steps to run it are in the [repository](https://github.com/Bhagyarsh/chess-puzzle-difficulty), under the MIT licence. There is also a draft paper in the `paper/` folder with the full details and references.
+
+[^glicko]: Lichess uses the [Glicko-2](http://www.glicko.net/glicko/glicko2.pdf) system. Besides the rating it keeps a "rating deviation", which says how sure the rating is. I call a puzzle's rating reliable when that deviation is at most 90 and the puzzle has been played at least 100 times.
+
+[^mae]: For $n$ test puzzles with real ratings $y_i$ and guesses $\hat{y}_i$, it is $\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat{y}_i \rvert$.
