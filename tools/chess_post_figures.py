@@ -128,6 +128,32 @@ def split():
         "for testing and group 9 is kept aside and used once.", parts)
 
 
+def top_features():
+    """The ten features LightGBM gained most from (results/features4_importance.csv), scaled so the top one is 100."""
+    gain = [("Most replies the opponent ever has", "later_max_replies", 106.74), ("Quiet moves in the solution", "line_quiet", 84.39),
+            ("Kinds of piece the solver moves", "later_pieces_used", 44.53), ("Checks that don't lose material", "swap_safe_checks", 24.81),
+            ("What move 2 wins or loses", "later_m2_swap", 24.06), ("Ends in checkmate?", "ends_in_mate", 19.55),
+            ("Length of the solution", "solver_moves", 17.42), ("Checks available at the start", "legal_checks", 17.17),
+            ("Other checks available at move 2", "later_m2_other_checks", 17.14), ("Best capture that isn't the answer", "swap_best_other", 13.83)]
+    left, top, label_w, bar_w, row_h = 14, 12, 268, 250, 40
+    width, height = left + label_w + bar_w + 50, top + row_h * len(gain) + 44
+    x0 = left + label_w
+    parts = [f'<line x1="{x0}" y1="{top - 4}" x2="{x0}" y2="{top + row_h * len(gain)}" stroke="{RULE}"/>']
+    for i, (label, name, value) in enumerate(gain):
+        y, score = top + i * row_h, value / gain[0][2] * 100
+        parts.append(text(x0 - 10, y + 17, label, anchor="end"))
+        parts.append(f'<text x="{x0 - 10}" y="{y + 32}" font-size="11" fill="{NOTE}" text-anchor="end" '
+                     f'font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">{name}</text>')
+        parts.append(f'<rect x="{x0}" y="{y + 8}" width="{score / 100 * bar_w:.1f}" height="{row_h - 16}" fill="{ACC if i == 0 else MUTE}"/>')
+        parts.append(text(round(x0 + score / 100 * bar_w + 6, 1), y + 25, f"{score:.0f}", weight="700"))
+    parts.append(text(left, height - 26, "How much one tree model (LightGBM) gained from each number. The top one is set to 100.", size=11.5, fill=NOTE))
+    parts.append(text(left, height - 10, "The grey names are the names in the code.", size=11.5, fill=NOTE))
+    svg("features.svg", width, height, "Bar chart of the ten most useful numbers: most replies the opponent ever has 100, quiet moves "
+        "in the solution 79, kinds of piece the solver moves 42, checks that don't lose material 23, what move 2 wins or loses 23, "
+        "ends in checkmate 18, length of the solution 16, checks available at the start 16, other checks available at move 2 16, "
+        "best capture that isn't the answer 13.", parts)
+
+
 def draw_board(ax, placement):
     glyph = dict(zip("KQRBNPkqrbnp", "♔♕♖♗♘♙♚♛♜♝♞♟"))
     for file in range(8):
@@ -246,4 +272,4 @@ def lengths():
 
 
 if __name__ == "__main__":
-    models(), removal(), by_rating(), error_line(), split(), example(), links(), method(), lengths()
+    models(), removal(), by_rating(), error_line(), split(), top_features(), example(), links(), method(), lengths()

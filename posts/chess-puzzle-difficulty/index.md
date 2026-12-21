@@ -40,12 +40,23 @@ When I say a model "misses by 158", I mean this: take every test puzzle, measure
 
 ## Step 1: describe the puzzle with numbers
 
-Most models can't read a chess board directly. So first I turned each puzzle into 202 numbers, using the [python-chess](https://github.com/niklasf/python-chess) library. Each number answers a small question about the puzzle. They fall into four groups:
+Most models can't read a chess board directly. So first I turned each puzzle into 202 numbers, using the [python-chess](https://github.com/niklasf/python-chess) library. Each number answers a small question about the puzzle. In the code they are called features, and they come in seven groups:
 
-- **The position.** Who has more material? How many moves does each side have? How safe are the kings?
-- **Captures.** Does this capture really win something, once the opponent takes back?
-- **The later moves.** What do the second, third and last moves of the solution look like?
-- **A tiny look-ahead.** Is there a checkmate threat on the board?
+| Group | How many | What it asks |
+|---|---|---|
+| Basics | 36 | How long is the solution? Which piece moves, and which way? How many checks and captures are available? |
+| Captures and safety | 30 | Which pieces are undefended? Are there other good captures? What is attacked around each king? |
+| Tactic spotters | 20 | Is there a fork, a pin, a skewer, a discovered attack, a back-rank mate? |
+| Later moves | 48 | What do the second, third and last moves look like? How many replies does the opponent have? |
+| The position | 55 | Who has more material? How mobile are the pieces? How safe are the kings? |
+| Exchanges | 8 | Does a capture or a check win material or lose it, once everything is taken back? |
+| Tiny look-ahead | 5 | Is there a threat of mate or of winning material? |
+
+That adds up to 202. To make it concrete, here are the ten the tree model found most useful.
+
+<figure class="fig"><div class="plate"><img class="wide" src="features.svg" width="582" height="456" alt="Bar chart of the ten most useful numbers: most replies the opponent ever has 100, quiet moves in the solution 79, kinds of piece the solver moves 42, checks that don't lose material 23, what move 2 wins or loses 23, ends in checkmate 18, length of the solution 16, checks available at the start 16, other checks available at move 2 16, best capture that isn't the answer 13." loading="lazy"></div><figcaption>Ten of the 202 numbers, ranked by how much the tree model used them.</figcaption></figure>
+
+The top two make sense to a chess player. If the opponent has many possible replies, you have more lines to check. And a quiet move, one that is not a check or a capture, is the kind of move people don't look at first.
 
 The capture question is a good example of how these work. Taking a pawn with your queen looks like winning a pawn. If the pawn is protected, you just lost a queen. So the code plays out the whole exchange on that square before it counts anything:
 

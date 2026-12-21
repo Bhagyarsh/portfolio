@@ -52,7 +52,7 @@ BLOG_CSS = """
     .post pre code { background: none; border: 0; padding: 0; font-size: 13px; line-height: 1.65; }
     .post table { width: 100%; border-collapse: collapse; margin: 0 0 26px; font-size: 15px; }
     .post th, .post td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-    .post th { color: var(--muted); font-weight: 500; }
+    .post th { color: var(--muted); font-weight: 500; white-space: nowrap; }
     figure.fig { margin: 30px 0 34px; }
     figure.fig .plate { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
     figure.fig img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
