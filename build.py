@@ -54,11 +54,24 @@ COMMENTS_READY = True
 GISCUS = {"repo": "Bhagyarsh/portfolio", "repo-id": "R_kgDOWbH5Sw", "category": "Announcements",
           "category-id": "DIC_kwDOWbH5S84DN-Vb"}
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
-KATEX_HEAD = f"""  <link rel="stylesheet" href="{KATEX}/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous" />
-  <script defer src="{KATEX}/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
-  <script defer src="{KATEX}/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
-    onload="renderMathInElement(document.body, {{delimiters: [{{left: '\\\\[', right: '\\\\]', display: true}}, {{left: '\\\\(', right: '\\\\)', display: false}}]}});"></script>
-"""
+# KaTeX draws the formulas. It is large, so it is fetched only when the reader gets near the first formula.
+KATEX_SCRIPT = """<script>
+  whenNear(document.querySelectorAll('.arithmatex'), function () {
+    function add(tag, file, hash, next) {
+      var el = document.createElement(tag), url = 'KATEX_URL/' + file;
+      if (tag === 'link') { el.rel = 'stylesheet'; el.href = url; } else el.src = url;
+      el.integrity = hash; el.crossOrigin = 'anonymous'; el.onload = next;
+      document.head.appendChild(el);
+    }
+    add('link', 'katex.min.css', 'sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+', function () {
+      add('script', 'katex.min.js', 'sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg', function () {
+        add('script', 'contrib/auto-render.min.js', 'sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk', function () {
+          renderMathInElement(document.body, { delimiters: [{ left: '\\\\[', right: '\\\\]', display: true }, { left: '\\\\(', right: '\\\\)', display: false }] });
+        });
+      });
+    });
+  });
+</script>""".replace("KATEX_URL", KATEX)
 STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml", "_headers"]
 STATIC_DIRS = ["fonts"]
 
@@ -333,6 +346,16 @@ def post_item(p):
 
 POST_SCRIPT = """<div id="progress"></div>
 <script>
+  // runs load() once, when any of the elements is within about a screen and a half of being seen
+  function whenNear(elements, load) {
+    if (!elements.length) return;
+    if (!window.IntersectionObserver) { load(); return; }
+    var watcher = new IntersectionObserver(function (seen) {
+      if (seen.some(function (s) { return s.isIntersecting; })) { watcher.disconnect(); load(); }
+    }, { rootMargin: '1200px 0px' });
+    elements.forEach(function (el) { watcher.observe(el); });
+  }
+
   // reading progress, copy buttons on code, copy-link button
   var bar = document.getElementById('progress');
   function progress() {
@@ -361,7 +384,7 @@ POST_SCRIPT = """<div id="progress"></div>
 
   // comments (giscus), in the page's current theme
   var comments = document.getElementById('comments');
-  if (comments) {
+  if (comments) whenNear([comments], function () {
     var g = document.createElement('script');
     g.src = 'https://giscus.app/client.js'; g.async = true; g.crossOrigin = 'anonymous';
     var settings = { repo: comments.dataset.repo, 'repo-id': comments.dataset.repoId, category: comments.dataset.category,
@@ -370,7 +393,7 @@ POST_SCRIPT = """<div id="progress"></div>
       theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark' };
     for (var key in settings) g.setAttribute('data-' + key, settings[key]);
     comments.appendChild(g);
-  }
+  });
 
   // webmentions: other sites that linked to this post; nothing is shown when there are none
   var box = document.getElementById('mentions');
@@ -526,7 +549,6 @@ def build():
             )
             + "\n  </script>\n"
             + f'  <meta property="article:published_time" content="{post["date"]}" />\n'
-            + (KATEX_HEAD if math else "")
         )
 
         # the other parts of the same series, oldest first
@@ -611,7 +633,7 @@ def build():
 </div>"""
         (out / "index.html").write_text(
             page(parts, f"{post['title']} — Bhagyarsh Dhumal", post["description"], url, body, ld,
-                 image=image, kind="article", script=POST_SCRIPT),
+                 image=image, kind="article", script=POST_SCRIPT + ("\n" + KATEX_SCRIPT if math else "")),
             encoding="utf-8",
         )
 
