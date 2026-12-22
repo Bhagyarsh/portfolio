@@ -177,12 +177,13 @@ def top_features():
 
 
 def share_image():
-    """og.png: the picture shown when the post is shared (1200x630). Needs rsvg-convert."""
+    """og.png: the picture shown when the post is shared (1200x630), and og.light.png: the same for lists
+    in the light theme. Needs rsvg-convert."""
     import subprocess
     import tempfile
     rows = [("Always guess the average", 457.8, PALE), ("Boosted trees", 188.2, MUTE), ("Graph network", 169.0, SOFT),
             ("Final model", 158.2, ACC)]
-    parts = ['<rect width="1200" height="630" fill="#0E0E0D"/>',
+    parts = [f'<rect width="1200" height="630" fill="{"#FAFAF7" if SUFFIX else "#0E0E0D"}"/>',
              text(80, 140, "Predicting chess puzzle difficulty", size=56, weight="700"),
              text(80, 215, "from 6.2 million Lichess puzzles", size=56, weight="700")]
     for i, (label, value, colour) in enumerate(rows):
@@ -196,7 +197,7 @@ def share_image():
         source = Path(folder) / "og.svg"
         source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">'
                           + "\n".join(parts) + "</svg>", encoding="utf-8")
-        subprocess.run(["rsvg-convert", "-w", "1200", "-h", "630", str(source), "-o", str(OUT / "og.png")], check=True)
+        subprocess.run(["rsvg-convert", "-w", "1200", "-h", "630", str(source), "-o", str(OUT / f"og{SUFFIX}.png")], check=True)
 
 
 def draw_board(ax, placement):
@@ -320,5 +321,6 @@ if __name__ == "__main__":
     for theme in ("dark", "light"):
         use(theme)
         models(), removal(), by_rating(), error_line(), split(), top_features(), example(), links(), method(), lengths()
-    use("dark")
-    share_image()
+    for theme in ("dark", "light"):
+        use(theme)
+        share_image()

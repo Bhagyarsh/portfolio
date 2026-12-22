@@ -25,7 +25,7 @@ Post front matter (first lines of index.md):
 
 A post gets, without doing anything: reading time, a contents list, links on headings, highlighted code with
 a copy button, images that open full size, share links, previous/next links and its full text in the feed.
-If the post folder has an og.png (1200x630), link previews use it.
+If the post folder has an og.png (1200x630), link previews use it; an og.light.png next to it is the list thumbnail in the light theme.
 
 In the text:  !!! note "Title"  followed by indented lines makes a callout (also: tip, warning);
               [^1] in a sentence and  [^1]: text  at the end make a footnote.
@@ -128,10 +128,9 @@ BLOG_CSS = """
     .nearby div { max-width: 48%; }
     .nearby span { display: block; font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 2px; }
     #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 10; }
-    :root[data-theme="light"] .only-dark, :root:not([data-theme="light"]) .only-light { display: none; }
     figure.fig a:has(.only-dark), figure.fig a:has(.only-light) { display: contents; }
     /* the link around the image for the other theme is hidden too, so it is not an empty stop for keyboards and screen readers */
-    :root[data-theme="light"] a:has(> .only-dark), :root:not([data-theme="light"]) a:has(> .only-light) { display: none; }
+    :root[data-theme="light"] a:not(.thumb):has(> .only-dark), :root:not([data-theme="light"]) a:not(.thumb):has(> .only-light) { display: none; }
     :root[data-theme="light"] .plate:has(img.keep-dark) { background: #141413; border-color: #262624; }  /* no light version of the image */
     :root[data-theme="light"] .hl .k, :root[data-theme="light"] .hl .kn, :root[data-theme="light"] .hl .ow, :root[data-theme="light"] .hl .kc { color: #00795A; }
     :root[data-theme="light"] .hl .s, :root[data-theme="light"] .hl .s1, :root[data-theme="light"] .hl .s2, :root[data-theme="light"] .hl .sd, :root[data-theme="light"] .hl .sa, :root[data-theme="light"] .hl .si { color: #8A5A00; }
@@ -219,8 +218,13 @@ def parse_post(folder):
     meta["thumb"] = ""
     if picture.is_file():
         version = hashlib.sha256(picture.read_bytes()).hexdigest()[:8]
-        meta["thumb"] = (f'<a class="thumb" href="/blog/{folder.name}/" tabindex="-1" aria-hidden="true">'
-                         f'<img src="/blog/{folder.name}/og.png?v={version}" width="1200" height="630" alt="" loading="lazy"></a>')
+        images = f'<img src="/blog/{folder.name}/og.png?v={version}" width="1200" height="630" alt="" loading="lazy">'
+        light = folder / "og.light.png"   # the same picture drawn for the light theme (lists only; link previews use og.png)
+        if light.is_file():
+            light_version = hashlib.sha256(light.read_bytes()).hexdigest()[:8]
+            images = (images.replace("<img", '<img class="only-dark"')
+                      + f'<img class="only-light" src="/blog/{folder.name}/og.light.png?v={light_version}" width="1200" height="630" alt="" loading="lazy">')
+        meta["thumb"] = f'<a class="thumb" href="/blog/{folder.name}/" tabindex="-1" aria-hidden="true">{images}</a>'
     if meta.get("updated"):
         datetime.strptime(meta["updated"], "%Y-%m-%d")  # fails the build on a bad date
     return meta
