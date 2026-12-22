@@ -40,3 +40,7 @@ To deploy by hand, after building:
 ```
 npx wrangler@3 pages deploy dist --project-name bhagyarsh --branch main
 ```
+
+## Components
+
+A file in `components/` (markup, style and script together) is added to the end of every built page. The floating up and down buttons are `components/jump-buttons.html`.

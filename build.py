@@ -419,6 +419,15 @@ def themed_images(content, folder):
 
 
 
+def add_components():
+    """Put each file in components/ at the end of every built page."""
+    components = "".join(f.read_text(encoding="utf-8") for f in sorted((ROOT / "components").glob("*.html")))
+    for path in DIST.rglob("*.html"):
+        before, tag, after = path.read_text(encoding="utf-8").rpartition("</body>")
+        if tag:
+            path.write_text(before + components + tag + after, encoding="utf-8")
+
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -684,6 +693,7 @@ def build():
     urls += [f"  <url>\n    <loc>{p['url']}</loc>\n    <lastmod>{p.get('updated') or p['date']}</lastmod>\n  </url>" for p in posts]
     (DIST / "sitemap.xml").write_text(sitemap.replace("</urlset>", "\n".join(urls) + "\n</urlset>"), encoding="utf-8")
 
+    add_components()
     check_links()
     print(f"built {len(posts)} post(s) into {DIST.relative_to(ROOT)}/")
 

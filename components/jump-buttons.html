@@ -1,0 +1,30 @@
+<!-- Floating up and down buttons. build.py adds this file to the end of every page. -->
+<style>
+    /* floating buttons to jump to the top or bottom of the page */
+    .jump { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; gap: 8px; }
+    .jump button { display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
+    .jump button:hover { color: var(--accent); border-color: var(--accent); }
+    .jump button[hidden] { display: grid; visibility: hidden; opacity: 0; }  /* fades out instead of vanishing */
+    @media print { .jump { display: none; } }
+</style>
+<div class="jump">
+  <button type="button" id="jump-up" aria-label="Go to the top of the page" title="Top" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <button type="button" id="jump-down" aria-label="Go to the bottom of the page" title="Bottom" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+</div>
+<script>
+(function () {
+  // each button shows only when there is somewhere to go in that direction
+  var up = document.getElementById('jump-up'), down = document.getElementById('jump-down'), page = document.documentElement;
+  function update() {
+    up.hidden = window.scrollY < 300;
+    down.hidden = page.scrollHeight - window.innerHeight - window.scrollY < 300;
+  }
+  up.addEventListener('click', function () { window.scrollTo(0, 0); });
+  down.addEventListener('click', function () { window.scrollTo(0, page.scrollHeight); });
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  // the page grows when images and comments load
+  if (window.ResizeObserver) new ResizeObserver(update).observe(document.body);
+  update();
+})();
+</script>

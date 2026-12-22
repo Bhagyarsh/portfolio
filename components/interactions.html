@@ -1,0 +1,15 @@
+<!-- Small hover and press feedback for the whole site. build.py adds this file to the end of every page. -->
+<style>
+    a, button, summary, .thumb img, figure.fig .plate { transition: color .15s, background-color .15s, border-color .15s, text-decoration-color .15s, opacity .2s, transform .15s, visibility .2s; }
+    a.thumb:hover img, figure.fig .plate:hover { border-color: var(--accent); }
+
+    /* movement only for people who haven't asked their device to reduce it */
+    @media (prefers-reduced-motion: no-preference) {
+      button:active, .btn:active, .links .primary:active { transform: scale(0.95); }
+      .links .primary:hover, .btn:hover, a.thumb:hover img { transform: translateY(-2px); }
+      .jump #jump-up:hover svg { transform: translateY(-2px); }
+      .jump #jump-down:hover svg { transform: translateY(2px); }
+      .jump svg { transition: transform .15s; }
+    }
+    @media (prefers-reduced-motion: reduce) { a, button, summary, .thumb img, figure.fig .plate { transition: none; } }
+</style>
