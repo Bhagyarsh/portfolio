@@ -104,8 +104,8 @@
     }
 
     /* the terminal follows the theme: a soft see-through panel, lighter than the old near-black box */
-    :root { --term-bg: rgba(244, 243, 238, 0.045); --term-bar: rgba(244, 243, 238, 0.035); --term-line: #2E2E2B; --term-err: #E5786D; }
-    :root[data-theme="light"] { --term-bg: rgba(17, 17, 16, 0.035); --term-bar: rgba(17, 17, 16, 0.03); --term-line: #DDDCD5; --term-err: #B3261E; }
+    :root { --term-bg: rgba(244, 243, 238, 0.045); --term-bar: rgba(244, 243, 238, 0.035); --term-line: #2E2E2B; --term-err: #E5786D; --term-dot: #3A3A37; }
+    :root[data-theme="light"] { --term-bg: rgba(17, 17, 16, 0.035); --term-bar: rgba(17, 17, 16, 0.03); --term-line: #DDDCD5; --term-err: #B3261E; --term-dot: #CFCEC7; }
     /* one of each themed picture is shown */
     :root[data-theme="light"] .only-dark, :root:not([data-theme="light"]) .only-light { display: none; }
 
@@ -189,35 +189,40 @@
       line-height: 1.6;
       overflow: hidden;
     }
+    .term:focus-within { border-color: var(--muted); }
     .term-bar {
-      padding: 8px 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
       border-bottom: 1px solid var(--term-line);
       background: var(--term-bar);
       color: var(--muted);
       font-size: 12px;
+      line-height: 1.5;
     }
+    .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--term-dot); }
+    .term-bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
+    /* a command you can click or tap instead of typing it */
+    .tcmd { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; }
+    .tcmd:hover { color: var(--accent); text-decoration-color: var(--accent); }
     .term-out {
       height: 330px;
       overflow-y: auto;
       padding: 14px 16px 6px;
       cursor: text;
     }
+    .term-out { scrollbar-width: thin; scrollbar-color: var(--term-line) transparent; }
     .term-out::-webkit-scrollbar { width: 4px; }
     .term-out::-webkit-scrollbar-thumb { background: var(--term-line); }
     .tl { white-space: pre-wrap; color: var(--text); }
     .tl.dim { color: var(--muted); }
     .tl.acc { color: var(--accent); }
     .tl.err { color: var(--term-err); }
-    .tl.art {
-      white-space: pre;
-      /* Space Mono has no block glyphs, so the art uses one system font for blocks and spaces alike */
-      font-family: 'DejaVu Sans Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-      font-size: 12px;
-      line-height: 1.2;
-      font-weight: 700;
-      margin: 8px 0;
-      overflow: hidden;
-    }
+    /* the name is drawn as squares (an SVG), so it looks the same on Linux, macOS and Windows */
+    .tl.art { font-size: 12px; line-height: 0; margin: 10px 0; }
+    .tl.art svg { display: block; max-width: 100%; height: auto; fill: currentColor; shape-rendering: crispEdges; }
     .tl.art.name { color: var(--accent); }
     .tgap { height: 8px; }
     .ps { color: var(--accent); font-weight: 700; white-space: nowrap; }
@@ -310,6 +315,11 @@
     }
     footer a { display: inline-block; padding: 8px 0; color: var(--muted); margin-left: 20px; }
 
+    /* side by side: the terminal is as tall as the text next to it */
+    @media (min-width: 981px) {
+      .term { align-self: stretch; display: flex; flex-direction: column; }
+      .term-out { flex: 1 1 0; height: auto; min-height: 330px; }
+    }
     @media (max-width: 980px) {
       .intro { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 64px; }
       /* on phones and tablets the terminal comes right after the buttons, not below all the text */
@@ -334,7 +344,6 @@
       .section .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 40px; padding-bottom: 48px; }
       dl.rows, dl.wide { grid-template-columns: minmax(0, 1fr); gap: 2px; }
       dl.rows dd { margin-bottom: 14px; }
-      .tl.art { font-size: min(12px, calc((100vw - 76px) / 34)); }
       .term-in input { font-size: 16px; }
       footer a { margin-left: 0; margin-right: 20px; }
     }
@@ -387,7 +396,7 @@
     </div>
 
     <div class="term" id="term">
-      <div class="term-bar">bhagyarsh@dev: ~</div>
+      <div class="term-bar"><i></i><i></i><i></i><span>bhagyarsh@dev: ~</span></div>
       <div class="term-out" id="term-out" role="log" aria-label="Terminal output"></div>
       <div class="term-in" id="term-in">
         <span class="ps">$</span>
@@ -642,17 +651,17 @@
         ['', 'LLM, RAG, agents and backend systems'],
         ['acc', 'open to new roles and freelance work'],
         [],
-        ['dim', "type 'help' to see the commands"]
+        ['dim', "type 'help' to see the commands", 'help']
       ];
     },
     help: function () {
       return [
-        ['', 'whoami     who I am'],
-        ['', 'skills     languages and tools'],
-        ['', 'projects   what I am building'],
-        ['', 'contact    how to reach me'],
-        ['', 'resume     download my resume'],
-        ['', 'clear      clear the screen']
+        ['', 'whoami     who I am', 'whoami'],
+        ['', 'skills     languages and tools', 'skills'],
+        ['', 'projects   what I am building', 'projects'],
+        ['', 'contact    how to reach me', 'contact'],
+        ['', 'resume     download my resume', 'resume'],
+        ['', 'clear      clear the screen', 'clear']
       ];
     },
     skills: function () {
@@ -694,10 +703,49 @@
     }
   };
 
-  function line(cls, text) {
+  // the block letters as an SVG: one square per character, so no font is involved
+  function art(text) {
+    var rows = text.split('\n'), cols = 0, d = '';
+    rows.forEach(function (r, y) {
+      cols = Math.max(cols, r.length);
+      for (var x = 0; x < r.length; x++) {
+        if (r[x] === ' ') continue;
+        var start = x;
+        while (x + 1 < r.length && r[x + 1] !== ' ') x++;
+        d += 'M' + start + ' ' + y * 2 + 'h' + (x - start + 1) + 'v2h-' + (x - start + 1) + 'z';
+      }
+    });
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 ' + cols + ' ' + rows.length * 2);
+    // 53 columns is the widest line; on a narrow screen every line shrinks by the same amount
+    svg.style.width = 'min(' + cols * 7.2 + 'px, ' + cols / 53 * 100 + '%)';
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  // cmd, when given, is a word in the text that runs that command when clicked or tapped
+  function line(cls, text, cmd) {
     var el = document.createElement('div');
     el.className = cls ? 'tl ' + cls : 'tl';
-    el.textContent = text;
+    var at = cmd ? text.indexOf(cmd) : -1;
+    if (/\bart\b/.test(cls)) {
+      el.appendChild(art(text));
+    } else if (at >= 0) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'tcmd'; b.textContent = cmd;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();   // no focus, so a phone keyboard doesn't open
+        run(cmd);
+        if (cmd !== 'clear') out.scrollTop = out.scrollHeight;
+      });
+      el.appendChild(document.createTextNode(text.slice(0, at)));
+      el.appendChild(b);
+      el.appendChild(document.createTextNode(text.slice(at + cmd.length)));
+    } else {
+      el.textContent = text;
+    }
     out.appendChild(el);
     return el;
   }
@@ -724,7 +772,7 @@
 
   function print(lines) {
     lines.forEach(function (l) {
-      if (!l.length) gap(); else line(l[0], l[1]);
+      if (!l.length) gap(); else line(l[0], l[1], l[2]);
     });
     gap();
   }
@@ -738,7 +786,7 @@
       print(COMMANDS[key]());
     } else {
       line('err', 'command not found: ' + raw.trim());
-      line('dim', "type 'help' to see the commands");
+      line('dim', "type 'help' to see the commands", 'help');
       gap();
     }
     out.scrollTop = out.scrollHeight;
