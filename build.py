@@ -50,7 +50,7 @@ DIST = ROOT / "dist"
 SITE = "https://bhagyarsh.com"
 # Comments use giscus (GitHub Discussions on the site's repository). They only work once the giscus app is
 # installed on the repository: https://github.com/apps/giscus . Set this to True after that.
-COMMENTS_READY = False
+COMMENTS_READY = True
 GISCUS = {"repo": "Bhagyarsh/portfolio", "repo-id": "R_kgDOWbH5Sw", "category": "Announcements",
           "category-id": "DIC_kwDOWbH5S84DN-Vb"}
 KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist"
