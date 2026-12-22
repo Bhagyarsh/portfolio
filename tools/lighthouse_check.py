@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Run Lighthouse on a built site and fail if a score is too low.
+"""Run Lighthouse on a built site, as desktop and as mobile, and fail if a score is too low.
+
+Checks the home page, the blog list and every post.
 
 Run:  python tools/lighthouse_check.py [folder]     (default: dist)
 Needs Node (npx) and Chrome. Serves the folder itself, with the site-wide headers from _headers.
@@ -60,10 +62,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def audit(url, env):
+def audit(url, env, device):
     with tempfile.TemporaryDirectory() as folder:
         report = Path(folder) / "report.json"
-        done = subprocess.run(["npx", "-y", LIGHTHOUSE, url, "--preset=desktop", "--quiet", "--chrome-flags=--headless=new",
+        preset = ["--preset=desktop"] if device == "desktop" else []   # mobile is Lighthouse's default
+        done = subprocess.run(["npx", "-y", LIGHTHOUSE, url, *preset, "--quiet", "--chrome-flags=--headless=new",
                                "--only-categories=" + ",".join(LOWEST), "--output=json", f"--output-path={report}"],
                               env=env, capture_output=True, text=True, timeout=120)
         if not report.is_file():
@@ -87,10 +90,8 @@ def main():
         chrome = next(filter(None, map(shutil.which, names)), None)
         if chrome:
             env["CHROME_PATH"] = chrome
-    # the home page, the blog list and the newest post
-    pages = ["/", "/blog/"]
-    newest = json.loads((folder / "blog" / "search.json").read_text(encoding="utf-8"))
-    pages += [f"/blog/{slug}/" for slug in list(newest)[:1]]
+    posts = json.loads((folder / "blog" / "search.json").read_text(encoding="utf-8"))   # one entry per post
+    pages = ["/", "/blog/"] + [f"/blog/{slug}/" for slug in posts]
 
     Handler.extra = site_headers(folder)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(folder)))
@@ -98,15 +99,17 @@ def main():
     failed = False
     # one page at a time: running them together would lower the performance scores
     for page in pages:
-        url = f"http://localhost:{server.server_port}{page}"
-        scores, causes = audit(url, env)
-        if any(scores[k] < LOWEST[k] for k in LOWEST):  # one retry, since a busy computer can cause a low score
-            scores, causes = audit(url, env)
-        print(f"  {page:36}" + "  ".join(f"{k} {v}" for k, v in scores.items()), flush=True)
-        for k in LOWEST:
-            if scores[k] < LOWEST[k]:
-                failed = True
-                print(f"    {k} is below {LOWEST[k]}: " + "; ".join(causes[k]))
+        print(f"  {page}", flush=True)
+        for device in ("desktop", "mobile"):
+            url = f"http://localhost:{server.server_port}{page}"
+            scores, causes = audit(url, env, device)
+            if any(scores[k] < LOWEST[k] for k in LOWEST):  # one retry, since a busy computer can cause a low score
+                scores, causes = audit(url, env, device)
+            print(f"    {device:9}" + "  ".join(f"{k} {v}" for k, v in scores.items()), flush=True)
+            for k in LOWEST:
+                if scores[k] < LOWEST[k]:
+                    failed = True
+                    print(f"      {k} is below {LOWEST[k]}: " + "; ".join(causes[k]), flush=True)
     sys.exit(1 if failed else 0)
 
 

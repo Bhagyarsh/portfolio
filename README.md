@@ -44,7 +44,7 @@ npx wrangler@3 pages deploy dist --project-name bhagyarsh --branch main
 
 ## Lighthouse check before a push
 
-A git hook builds the commit being pushed to `main` and runs Lighthouse on the home page, the blog list and the newest post. The push stops if performance is below 90, or accessibility, best practices or SEO is below 95. It takes about a minute and needs `uv`, Node and Chrome. Turn it on once per clone:
+A git hook builds the commit being pushed to `main` and runs Lighthouse on the home page, the blog list and every post, each as desktop and as mobile. The push stops if performance is below 90, or accessibility, best practices or SEO is below 95. It takes about 30 seconds per page and needs `uv`, Node and Chrome. Turn it on once per clone:
 
 ```
 ln -s ../../tools/hooks/pre-push .git/hooks/pre-push
