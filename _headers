@@ -1,0 +1,5 @@
+# Response headers for Cloudflare Pages
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  Cross-Origin-Opener-Policy: same-origin

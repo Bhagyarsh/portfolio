@@ -59,7 +59,7 @@ KATEX_HEAD = f"""  <link rel="stylesheet" href="{KATEX}/katex.min.css" integrity
   <script defer src="{KATEX}/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"
     onload="renderMathInElement(document.body, {{delimiters: [{{left: '\\\\[', right: '\\\\]', display: true}}, {{left: '\\\\(', right: '\\\\)', display: false}}]}});"></script>
 """
-STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml"]
+STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml", "_headers"]
 
 BLOG_CSS = """
     /* blog */
@@ -129,6 +129,8 @@ BLOG_CSS = """
     #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 10; }
     :root[data-theme="light"] .only-dark, :root:not([data-theme="light"]) .only-light { display: none; }
     figure.fig a:has(.only-dark), figure.fig a:has(.only-light) { display: contents; }
+    /* the link around the image for the other theme is hidden too, so it is not an empty stop for keyboards and screen readers */
+    :root[data-theme="light"] a:has(> .only-dark), :root:not([data-theme="light"]) a:has(> .only-light) { display: none; }
     :root[data-theme="light"] .plate:has(img.keep-dark) { background: #141413; border-color: #262624; }  /* no light version of the image */
     :root[data-theme="light"] .hl .k, :root[data-theme="light"] .hl .kn, :root[data-theme="light"] .hl .ow, :root[data-theme="light"] .hl .kc { color: #00795A; }
     :root[data-theme="light"] .hl .s, :root[data-theme="light"] .hl .s1, :root[data-theme="light"] .hl .s2, :root[data-theme="light"] .hl .sd, :root[data-theme="light"] .hl .sa, :root[data-theme="light"] .hl .si { color: #8A5A00; }
@@ -141,7 +143,6 @@ BLOG_CSS = """
     .footnote { font-size: 15px; color: var(--muted); margin-top: 40px; }
     .footnote hr { border: 0; border-top: 1px solid var(--line); margin-bottom: 16px; }
     .footnote-ref { text-decoration: none; padding: 0 2px; }
-    .footnote-backref { text-decoration: none; }
     .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
     .case { display: flex; gap: 24px; align-items: flex-start; margin: 0 0 30px; }
     .case figure.fig { flex: 0 0 280px; margin: 0; }
