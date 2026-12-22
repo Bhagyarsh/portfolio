@@ -22,7 +22,7 @@ tags: chess, machine learning
 ---
 ```
 
-`tags` is optional, and so are `updated: 2027-01-05`, `series: Name` (links the parts of a series) and `math: true` (formulas with `$...$`). Callouts are written `!!! note "Title"` with indented text below, footnotes `[^1]`. An image `x.svg` is for the dark theme; put `x.light.svg` next to it for the light one. Add `draft: true` to keep a post out of the build. Put an `og.png` (1200x630) in the folder for the link preview image, and an `og.light.png` for the list thumbnail in the light theme. Reading time, the contents list, share links and the rest are added by the build. Preview with:
+`tags` is optional, and so are `updated: 2027-01-05`, `series: Name` (links the parts of a series) and `math: true` (formulas with `$...$`). Callouts are written `!!! note "Title"` with indented text below, footnotes `[^1]`. An image `x.svg` is for the dark theme; put `x.light.svg` next to it for the light one. Add `draft: true` to keep a post out of the build. Put an `og.png` (1200x630) in the folder for the link preview image, and an `og.light.png` for the list thumbnail in the light theme. Smaller `thumb.webp` and `thumb.light.webp` (640x336) are used in lists instead when they exist. Reading time, the contents list, share links and the rest are added by the build. Preview with:
 
 ```
 uv run --with markdown --with pygments --with pymdown-extensions python build.py

@@ -214,16 +214,16 @@ def parse_post(folder):
     words = len(re.sub(r"<[^>]+>|```.*?```", " ", meta["body"], flags=re.S).split())
     meta["words"] = words
     meta["minutes"] = max(1, round(words / 220))
-    picture = folder / "og.png"   # also the thumbnail in lists
+    # the picture in lists: thumb.webp (640 wide) if there is one, else og.png; the .light twin is for the light theme
     meta["thumb"] = ""
-    if picture.is_file():
-        version = hashlib.sha256(picture.read_bytes()).hexdigest()[:8]
-        images = f'<img src="/blog/{folder.name}/og.png?v={version}" width="1200" height="630" alt="" loading="lazy">'
-        light = folder / "og.light.png"   # the same picture drawn for the light theme (lists only; link previews use og.png)
-        if light.is_file():
-            light_version = hashlib.sha256(light.read_bytes()).hexdigest()[:8]
-            images = (images.replace("<img", '<img class="only-dark"')
-                      + f'<img class="only-light" src="/blog/{folder.name}/og.light.png?v={light_version}" width="1200" height="630" alt="" loading="lazy">')
+    kind = "thumb{}.webp" if (folder / "thumb.webp").is_file() else "og{}.png"
+    if (folder / kind.format("")).is_file():
+        both = (folder / kind.format(".light")).is_file()
+        images = ""
+        for suffix, css in (("", ' class="only-dark"' if both else ""), (".light", ' class="only-light"'))[:2 if both else 1]:
+            name = kind.format(suffix)
+            version = hashlib.sha256((folder / name).read_bytes()).hexdigest()[:8]
+            images += f'<img{css} src="/blog/{folder.name}/{name}?v={version}" width="640" height="336" alt="" loading="lazy">'
         meta["thumb"] = f'<a class="thumb" href="/blog/{folder.name}/" tabindex="-1" aria-hidden="true">{images}</a>'
     if meta.get("updated"):
         datetime.strptime(meta["updated"], "%Y-%m-%d")  # fails the build on a bad date

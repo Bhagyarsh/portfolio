@@ -198,6 +198,9 @@ def share_image():
         source.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">'
                           + "\n".join(parts) + "</svg>", encoding="utf-8")
         subprocess.run(["rsvg-convert", "-w", "1200", "-h", "630", str(source), "-o", str(OUT / f"og{SUFFIX}.png")], check=True)
+    # a small copy for the lists on the site
+    from PIL import Image
+    Image.open(OUT / f"og{SUFFIX}.png").convert("RGB").resize((640, 336), Image.LANCZOS).save(OUT / f"thumb{SUFFIX}.webp", quality=85, method=6)
 
 
 def draw_board(ax, placement):
