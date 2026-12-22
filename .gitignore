@@ -5,3 +5,4 @@
 dist/
 graphify-out/
 CLAUDE.md
+__pycache__/

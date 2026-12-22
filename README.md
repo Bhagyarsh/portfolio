@@ -3,6 +3,7 @@
 Source for my personal site: a static home page plus a small blog.
 
 - `index.html` is the home page
+- `fonts/` holds the two typefaces (Open Font License), so no font service is called
 - `posts/<slug>/index.md` is one blog post; images and other files in that folder are copied next to it
 - the home page's Writing section is filled in at the `<!-- posts -->` marker with the three newest posts
 - `tools/chess_post_figures.py` redraws the figures of the chess post (dark colours, transparent background)

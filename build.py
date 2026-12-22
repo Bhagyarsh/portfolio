@@ -60,6 +60,7 @@ KATEX_HEAD = f"""  <link rel="stylesheet" href="{KATEX}/katex.min.css" integrity
     onload="renderMathInElement(document.body, {{delimiters: [{{left: '\\\\[', right: '\\\\]', display: true}}, {{left: '\\\\(', right: '\\\\)', display: false}}]}});"></script>
 """
 STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml", "_headers"]
+STATIC_DIRS = ["fonts"]
 
 BLOG_CSS = """
     /* blog */
@@ -163,6 +164,7 @@ BLOG_CSS = """
     .more .meta { margin-left: 8px; }
     #mentions li { overflow-wrap: anywhere; }
     #comments { margin: 0 0 30px; }
+    #comments:not(:has(.giscus-frame:not(.giscus-frame--loading)))::before { content: 'Loading comments…'; display: block; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
     .search { width: 100%; font: inherit; font-size: 16px; color: var(--strong); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin-bottom: 22px; }
     .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .search::placeholder { color: var(--muted); }
@@ -177,6 +179,13 @@ BLOG_CSS = """
       .post h2 { font-size: 21px; }
       figure.fig .plate { padding: 10px; overflow-x: auto; }
       figure.fig img.wide { max-width: none; width: 600px; }  /* charts stay readable; swipe sideways */
+    }
+    @media (max-width: 660px) {
+      figure.fig:has(img.wide) figcaption::before { content: 'Swipe the chart sideways to see all of it →'; display: block; font-family: var(--mono); font-size: 12px; margin-bottom: 6px; }
+    }
+    @media print {
+      #progress, .toc, .share, #comments, #mentions, .hl .copy { display: none; }
+      figure.fig { break-inside: avoid; }
     }
 """
 
@@ -222,7 +231,7 @@ def site_parts():
     css = re.search(r"<style>(.*?)</style>", source, re.S).group(1)
     header = re.search(r"<header>.*?</header>", source, re.S).group(0)
     footer = re.search(r"<footer>.*?</footer>", source, re.S).group(0)
-    fonts = re.search(r'(<link rel="preconnect" href="https://fonts.googleapis.com".*?rel="stylesheet" />)', source, re.S)
+    fonts = re.search(r"<!-- fonts -->(.*?)<!-- /fonts -->", source, re.S)
     if not fonts:
         fail("could not find the font links in index.html")
 
@@ -233,7 +242,7 @@ def site_parts():
     theme_body = re.search(r"<!-- theme:body -->(.*?)<!-- /theme:body -->", source, re.S)
     if not (theme_head and theme_body):
         fail("could not find the theme scripts in index.html")
-    return css, to_root(header), to_root(footer), fonts.group(1), theme_head.group(1).strip(), theme_body.group(1).strip()
+    return css, to_root(header), to_root(footer), fonts.group(1).strip(), theme_head.group(1).strip(), theme_body.group(1).strip()
 
 
 def page(parts, title, description, canonical, body, extra_head="", image=None, kind="website", script=""):
@@ -327,6 +336,8 @@ POST_SCRIPT = """<div id="progress"></div>
     bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + '%';
   }
   addEventListener('scroll', progress, { passive: true }); progress();
+  var toc = document.querySelector('.toc');
+  if (toc && matchMedia('(max-width: 720px)').matches) toc.open = false;
   function copier(button, getText, label) {
     button.addEventListener('click', function () {
       navigator.clipboard.writeText(getText()).then(function () {
@@ -436,6 +447,9 @@ def build():
         if not (ROOT / name).is_file():
             fail(f"missing {name}")
         shutil.copy2(ROOT / name, DIST / name)
+
+    for name in STATIC_DIRS:
+        shutil.copytree(ROOT / name, DIST / name)
 
     posts = []
     posts_dir = ROOT / "posts"
