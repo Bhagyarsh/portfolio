@@ -106,8 +106,10 @@
     }
 
     /* the terminal follows the theme: a soft see-through panel, lighter than the old near-black box */
-    :root { --term-bg: rgba(244, 243, 238, 0.045); --term-bar: rgba(244, 243, 238, 0.035); --term-line: #2E2E2B; --term-err: #E5786D; --term-dot: #3A3A37; }
-    :root[data-theme="light"] { --term-bg: rgba(17, 17, 16, 0.035); --term-bar: rgba(17, 17, 16, 0.03); --term-line: #DDDCD5; --term-err: #B3261E; --term-dot: #CFCEC7; }
+    :root { --term-bg: rgba(244, 243, 238, 0.045); --term-bar: rgba(244, 243, 238, 0.035); --term-line: #2E2E2B; --term-err: #E5786D; --term-shadow: none; }
+    /* light: like the macOS Terminal, a white window with a grey title bar and a soft shadow */
+    :root[data-theme="light"] { --term-bg: #FFFFFF; --term-bar: #ECECEA; --term-line: #D6D5D0; --term-err: #B3261E; --term-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 36px rgba(0, 0, 0, 0.13); }
+    :root[data-theme="light"] .term { --text: #1A1A19; --strong: #000; --muted: #62615B; }
     /* one of each themed picture is shown */
     :root[data-theme="light"] .only-dark, :root:not([data-theme="light"]) .only-light { display: none; }
 
@@ -185,7 +187,8 @@
     .term {
       background: var(--term-bg);
       border: 1px solid var(--term-line);
-      border-radius: 6px;
+      border-radius: 10px;
+      box-shadow: var(--term-shadow);
       font-family: var(--mono);
       font-size: 13px;
       line-height: 1.6;
@@ -204,7 +207,9 @@
       font-size: 12px;
       line-height: 1.5;
     }
-    .term-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--term-dot); }
+    .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: #FF5F57; }
+    .term-bar i:nth-child(2) { background: #FEBC2E; }
+    .term-bar i:nth-child(3) { background: #28C840; }
     .term-bar span { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
     /* a command you can click or tap instead of typing it */
     .tcmd { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 3px; }
@@ -227,7 +232,9 @@
     .tl.art svg { display: block; max-width: 100%; height: auto; fill: currentColor; shape-rendering: crispEdges; }
     .tl.art.name { color: var(--accent); }
     .tgap { height: 8px; }
-    .ps { color: var(--accent); white-space: nowrap; }
+    /* the mono font's own $ is tiny, so the prompt uses the main font */
+    .ps { color: var(--accent); font-family: var(--sans); font-size: 17px; font-weight: 600; line-height: 1; white-space: pre; }
+    .tl .ps { margin-right: 4px; }   /* same gap as on the typing line */
     .term-in {
       display: flex;
       align-items: center;
