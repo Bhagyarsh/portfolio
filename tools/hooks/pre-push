@@ -1,0 +1,17 @@
+#!/bin/sh
+# Before a push to main: build the commit being pushed and check it with Lighthouse.
+# Turn on once per clone:  ln -s ../../tools/hooks/pre-push .git/hooks/pre-push
+# Skip once:               git push --no-verify
+for tool in uv npx; do
+  command -v "$tool" >/dev/null || { echo "Lighthouse check skipped: $tool is not installed"; exit 0; }
+done
+while read -r _ sha remote_ref _; do
+  [ "$remote_ref" = refs/heads/main ] || continue
+  case "$sha" in *[!0]*) ;; *) continue ;; esac   # the branch is being deleted
+  work=$(mktemp -d) || exit 1
+  trap 'rm -rf "$work"' EXIT
+  echo "Lighthouse check of $(git rev-parse --short "$sha") (skip with --no-verify)"
+  git archive "$sha" | tar -x -C "$work" || exit 1
+  (cd "$work" && uv run -q --with markdown --with pygments --with pymdown-extensions python build.py) </dev/null || exit 1
+  python3 "$work/tools/lighthouse_check.py" "$work/dist" </dev/null || { echo "Push stopped by the Lighthouse check."; exit 1; }
+done

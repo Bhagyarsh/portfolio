@@ -42,6 +42,16 @@ To deploy by hand, after building:
 npx wrangler@3 pages deploy dist --project-name bhagyarsh --branch main
 ```
 
+## Lighthouse check before a push
+
+A git hook builds the commit being pushed to `main` and runs Lighthouse on the home page, the blog list and the newest post. The push stops if performance is below 90, or accessibility, best practices or SEO is below 95. It takes about a minute and needs `uv`, Node and Chrome. Turn it on once per clone:
+
+```
+ln -s ../../tools/hooks/pre-push .git/hooks/pre-push
+```
+
+Skip it once with `git push --no-verify`, or run it by hand on a built site with `python tools/lighthouse_check.py`.
+
 ## Components
 
 A file in `components/` (markup, style and script together) is added to the end of every built page. The floating up and down buttons are `components/jump-buttons.html`.
