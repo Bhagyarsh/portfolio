@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bhagyarsh Dhumal — Senior Software Engineer</title>
 
-  <meta name="description" content="Bhagyarsh Dhumal is a senior software engineer in India who builds LLM, RAG and backend systems in Python and Go. Open to senior and lead roles and to freelance projects." />
+  <meta name="description" content="Bhagyarsh Dhumal is a senior software engineer in India who takes products from idea to delivery: web, mobile, backend, AI and IoT. Open to senior and lead roles and to freelance projects." />
   <meta name="author" content="Bhagyarsh Dhumal" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://bhagyarsh.com" />
@@ -24,7 +24,7 @@
 
   <meta property="og:type"        content="website" />
   <meta property="og:title"       content="Bhagyarsh Dhumal — Senior Software Engineer" />
-  <meta property="og:description" content="Senior software engineer in India. LLM, RAG and backend systems in Python and Go. Open to roles and freelance projects." />
+  <meta property="og:description" content="Senior software engineer in India. From idea to delivery: web, mobile, backend, AI and IoT. Open to roles and freelance projects." />
   <meta property="og:url"         content="https://bhagyarsh.com" />
   <meta property="og:image"       content="https://bhagyarsh.com/og-image.png" />
   <meta property="og:image:width"  content="1200" />
@@ -35,7 +35,7 @@
 
   <meta name="twitter:card"        content="summary_large_image" />
   <meta name="twitter:title"       content="Bhagyarsh Dhumal — Senior Software Engineer" />
-  <meta name="twitter:description" content="Senior software engineer in India. LLM, RAG and backend systems in Python and Go. Open to roles and freelance projects." />
+  <meta name="twitter:description" content="Senior software engineer in India. From idea to delivery: web, mobile, backend, AI and IoT. Open to roles and freelance projects." />
   <meta name="twitter:image"       content="https://bhagyarsh.com/og-image.png" />
   <meta name="twitter:image:alt"   content="Bhagyarsh Dhumal, Senior Software Engineer" />
 
@@ -45,7 +45,7 @@
     "@type": "Person",
     "name": "Bhagyarsh Dhumal",
     "jobTitle": "Senior Software Engineer",
-    "description": "Senior software engineer building LLM, RAG and backend systems.",
+    "description": "Senior software engineer who takes products from idea to delivery across web, mobile, backend, AI and IoT.",
     "email": "bhagyarshdhumal@gmail.com",
     "url": "https://bhagyarsh.com",
     "image": "https://bhagyarsh.com/og-image.png",
@@ -178,7 +178,7 @@
       margin-bottom: 24px;
     }
     .intro p { margin-bottom: 18px; }
-    .intro .lead { font-size: 20px; line-height: 1.55; color: var(--strong); }
+    .intro .lead { font-size: 20px; line-height: 1.55; color: var(--strong); text-wrap: pretty; }
     .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 28px; font-size: 16px; }
     .links .primary { padding: 8px 18px; border-radius: 4px; background: var(--strong); color: var(--bg); font-weight: 500; text-decoration: none; }
     .links .primary:hover { background: var(--accent); color: var(--on-accent); }
@@ -381,9 +381,6 @@
     body.home .section { scroll-margin-top: 70px; }
     body.home .section h2 { font-size: 20px; font-weight: 600; color: var(--strong); line-height: 1.5; }
     body.home .section .body p, body.home .section .body li, body.home .section .body dd { max-width: 62ch; }
-    .results { list-style: none; margin: 0 0 22px; border-top: 1px solid var(--line); }
-    .results li { padding: 8px 0; border-bottom: 1px solid var(--line); }
-    .results strong { color: var(--strong); font-weight: 600; }
     .links + p { margin-top: 20px; }
     .project h3 a { text-decoration: none; }
     .project h3 a:hover { text-decoration: underline; }
@@ -440,13 +437,7 @@
   <div class="wrap intro">
     <div>
       <h1>Bhagyarsh Dhumal</h1>
-      <p class="lead">I'm a senior software engineer who builds AI and backend systems: LLM applications, RAG, agents, and the services and data pipelines underneath them.</p>
-      <ul class="results">
-        <li><strong>1,000+ people a month</strong> ask an analytics platform about company data in plain English</li>
-        <li>p99 latency cut from <strong>5 minutes to 30 seconds</strong></li>
-        <li>RAG accuracy raised from <strong>78% to 93%</strong></li>
-        <li>Lead a <strong>team of 10 engineers</strong></li>
-      </ul>
+      <p class="lead">I'm a senior software engineer who takes products from idea to delivery. I work across web and mobile apps, backend, AI and IoT, and I lead teams that build them.</p>
       <div class="links">
         <a class="primary" href="#book">Book a call</a>
         <a href="#contact">Email</a>
@@ -734,6 +725,37 @@
 '███   █   █  ███  █   █ █   █ █████';
 
   var COMMANDS = {
+    ship: function () {
+      return [
+        ['dim', 'from idea to delivery'],
+        [],
+        ['', '1  scope   what done looks like'],
+        ['', '2  design  data model and API'],
+        ['', '3  build   in small pieces'],
+        ['', '4  deploy  tests set up early'],
+        ['', '5  support fixes after launch'],
+        [],
+        ['acc', 'web, mobile, backend, AI, RAG, IoT'],
+        [],
+        ['dim', "type 'rag' for my RAG work", 'rag'],
+        ['dim', "type 'ask' for a SQL example", 'ask'],
+        ['dim', "type 'help' to see the commands", 'help']
+      ];
+    },
+    rag: function () {
+      return [
+        ['dim', 'answering from documents (RAG)'],
+        [],
+        ['', '1  ingest    with Temporal'],
+        ['', '2  index     in Pinecone'],
+        ['', '3  retrieve  several queries'],
+        ['', '             access-checked'],
+        ['', '4  rerank    with Cohere'],
+        ['', '5  check     golden questions'],
+        [],
+        ['dim', "type 'help' to see the commands", 'help']
+      ];
+    },
     ask: function () {
       return [
         ['dim', 'how a plain-English question gets answered'],
@@ -753,7 +775,7 @@
         ['art name', NAME],
         ['art', SURNAME],
         ['', 'senior software engineer, India'],
-        ['', 'LLM, RAG, agents and backend systems'],
+        ['', 'idea to delivery: web, mobile, backend, AI, RAG, IoT'],
         ['acc', 'open to new roles and freelance work'],
         [],
         ['dim', "type 'help' to see the commands", 'help']
@@ -761,6 +783,8 @@
     },
     help: function () {
       return [
+        ['', 'ship       from idea to delivery', 'ship'],
+        ['', 'rag        answers from documents', 'rag'],
         ['', 'ask        how a question becomes SQL', 'ask'],
         ['', 'whoami     who I am', 'whoami'],
         ['', 'skills     languages and tools', 'skills'],
@@ -932,13 +956,13 @@
   /* types a question once on load; the input is not focused so the page doesn't jump on phones */
   function boot() {
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var typed = 'ask "top region last month?"';
+    var typed = 'ship "your idea"';
     var target = echo('');
     row.style.visibility = 'hidden';
 
     function finish() {
       target.textContent = typed;
-      print(COMMANDS.ask());
+      print(COMMANDS.ship());
       out.scrollTop = 0;
       row.style.visibility = '';
     }
