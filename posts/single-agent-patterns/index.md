@@ -3,10 +3,10 @@ title: One agent, three ways: ReAct, plan-and-execute and reflection
 date: 2026-12-27
 tags: ai agents, llm, python
 series: Agent architectures
-description: Three ways to run a single AI agent, each in a few lines of plain Python, using the same task for all three.
+description: Three ways to run a single AI agent, in Python, Go, TypeScript and Rust, using the same task for all three.
 ---
 
-Before adding a second agent, it is worth knowing how far one can go. This post covers three ways to run a single agent.
+Before adding a second agent, see how far one can go.
 
 All three get the same job: **a small codebase has a failing test, and the agent has to make it pass.** It is a useful job because nobody has to judge the answer. The tests pass or they don't.
 

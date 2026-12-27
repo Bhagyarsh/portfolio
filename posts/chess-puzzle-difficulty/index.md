@@ -233,8 +233,6 @@ Part of this is expected. Very hard puzzles are rare, and a model that is unsure
 
 ## What this does not show
 
-I'd rather tell you the weak spots than have you find them.
-
 !!! warning "The biggest caveat"
     The model is told the answer. It sees the solution moves, and those were found by a chess engine. So it rates a puzzle whose answer is known. It does not solve anything.
 
