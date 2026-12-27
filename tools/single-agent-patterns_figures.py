@@ -1,0 +1,115 @@
+"""Figures for posts/single-agent-patterns/. Run: uv run --with pillow python tools/single-agent-patterns_figures.py
+
+Diagrams only; no measured numbers. The steps in the animations are a made-up example run.
+
+The three figures are animated with CSS inside the SVG. With reduced motion, or in a renderer
+without animation, they show the finished run as a still picture.
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/blog-images/scripts"))
+from figures import Timeline, figure, share
+
+OUT = ROOT / "posts" / "single-agent-patterns"
+
+
+def chip(c, x, y, w, label, strong=False):
+    c.rect(x, y, w, 28, "strong" if strong else "box", "accent" if strong else "rule", radius=5)
+    c.text(x + w / 2, y + 18, label, size=11.5)
+
+
+def react_boxes(c):
+    c.box(20, 40, 170, 60, "Model\npicks an action")
+    c.box(330, 40, 170, 60, "Tool\nread, edit, test", strong=True)
+    c.arrow((190, 58), (330, 58))
+    c.arrow((330, 84), (190, 84), dashed=True)
+    c.text(260, 49, "action", size=11.5, fill="note")
+    c.text(260, 101, "result", size=11.5, fill="note")
+    c.arrow((105, 100), (105, 150))
+    c.text(116, 130, "no action left", size=11.5, fill="note", anchor="start")
+    c.box(20, 150, 170, 44, "Answer")
+
+
+def react(c):
+    react_boxes(c)
+    t = Timeline(c, 9)
+    t.glow(20, 40, 170, 60, 0, 2, 4, 6)
+    t.glow(330, 40, 170, 60, 1, 3, 5)
+    t.glow(20, 150, 170, 44, 7)
+    for k in (1, 3, 5):
+        t.flow(k, (190, 58), (330, 58))
+    for k in (2, 4, 6):
+        t.flow(k, (330, 84), (190, 84))
+    t.flow(7, (105, 100), (105, 150))
+    c.text(20, 222, "history", size=11.5, fill="note", anchor="start")
+    history = ["task", "read the test", "1 test fails", "edit the code", "file saved",
+               "run the tests", "all pass", "answer"]
+    for i, label in enumerate(history):
+        t.show(lambda: chip(c, 20 + i % 4 * 122, 232 + i // 4 * 34, 114, label, strong=i == 7), i)
+    t.finish()
+
+
+def plan(c):
+    c.box(20, 30, 150, 60, "Planner\nwrites steps", strong=True)
+    c.box(210, 30, 150, 60, "Executor\ndoes one step")
+    c.box(400, 30, 120, 60, "Tests\npass?")
+    c.arrow((170, 60), (210, 60))
+    c.arrow((360, 60), (400, 60))
+    c.arrow((460, 90), (460, 132), (95, 132), (95, 90), dashed=True)
+    c.text(278, 150, "no: plan again with what was learned", size=11.5, fill="note")
+    t = Timeline(c, 10)
+    t.glow(20, 30, 150, 60, 0, 5)
+    t.glow(210, 30, 150, 60, 1, 2, 6)
+    t.glow(400, 30, 120, 60, 3, 7)
+    for k in (1, 6):
+        t.flow(k, (170, 60), (210, 60))
+    for k in (3, 7):
+        t.flow(k, (360, 60), (400, 60))
+    t.flow(4, (460, 90), (460, 132), (95, 132), (95, 90))
+    for label, first, last in (("plan 1: 2 steps", 0, 4), ("plan 2: 1 step", 5, 9)):
+        t.show(lambda: c.text(95, 20, label, size=11.5, fill="accent"), first, last, still=first > 0)
+    for label, first, last in (("fail", 3, 6), ("pass", 7, 9)):
+        t.show(lambda: c.text(460, 20, label, size=11.5, fill="accent", weight=700), first, last, still=first == 7)
+    c.text(20, 182, "notes", size=11.5, fill="note", anchor="start")
+    for i, (label, k) in enumerate((("read the test", 1), ("edit the code", 2), ("fix empty input", 6))):
+        t.show(lambda: chip(c, 20 + i * 170, 192, 160, label), k)
+    t.finish()
+
+
+def reflect(c):
+    c.box(20, 30, 170, 60, "Worker\nmakes a fix")
+    c.box(330, 30, 170, 60, "Critic\nsame model", strong=True)
+    c.arrow((190, 48), (330, 48))
+    c.arrow((330, 74), (190, 74), dashed=True)
+    c.text(260, 39, "attempt", size=11.5, fill="note")
+    c.text(260, 91, "what is wrong", size=11.5, fill="note")
+    t = Timeline(c, 8)
+    t.glow(20, 30, 170, 60, 0, 3)
+    t.glow(330, 30, 170, 60, 2)
+    for k in (1, 4):
+        t.flow(k, (190, 48), (330, 48))
+    t.flow(2, (330, 74), (190, 74))
+    for label, first, last in (("try 1", 0, 2), ("try 2", 3, 7)):
+        t.show(lambda: c.text(105, 20, label, size=11.5, fill="accent"), first, last, still=first > 0)
+    for label, first, last in (("tests fail", 1, 3), ("tests pass", 4, 7)):
+        t.show(lambda: c.text(415, 20, label, size=11.5, fill="accent", weight=700), first, last, still=first == 4)
+    c.text(20, 126, "feedback", size=11.5, fill="note", anchor="start")
+    t.show(lambda: chip(c, 90, 108, 200, "empty"), 0, 1, still=False)
+    t.show(lambda: chip(c, 90, 108, 200, "fails on an empty list"), 2)
+    t.finish()
+
+
+figure(OUT, "react", 520, 302, "A model picks an action, a tool runs it and returns the result. This repeats until the model answers.", react)
+figure(OUT, "plan", 540, 226, "A planner writes steps, an executor does them, and if tests fail the planner plans again.", plan)
+figure(OUT, "reflect", 520, 142, "A worker makes a fix, a critic says what is wrong, and the worker tries again.", reflect)
+
+
+def card(c):
+    c.text(80, 150, "Single-agent patterns", size=56, weight=700, anchor="start")
+    c.text(80, 215, "ReAct, plan-and-execute, reflection", size=34, fill="note", anchor="start")
+    c.place(80, 240, 1.45, react_boxes)
+
+
+share(OUT, card)

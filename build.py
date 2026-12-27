@@ -85,6 +85,7 @@ BLOG_CSS = """
     .post h2 { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--strong); margin: 44px 0 14px; }
     .post h3 { font-size: 18px; margin: 28px 0 10px; }
     .post p, .post ul, .post ol { margin-bottom: 18px; }
+    .post > p, .post > ul:not(.list), .post > ol, .post > .footnote, .post > .admonition > p, .post > details > p { max-width: 35em; text-wrap: pretty; }
     .post ul, .post ol { padding-left: 24px; }
     .post li { margin-bottom: 8px; }
     .post code { font-family: var(--mono); font-size: 14px; background: var(--panel); border: 1px solid var(--line); padding: 1px 5px; border-radius: 3px; }
@@ -96,7 +97,7 @@ BLOG_CSS = """
     figure.fig { margin: 30px 0 34px; }
     figure.fig .plate { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
     figure.fig img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
-    figure.fig figcaption { font-size: 14px; line-height: 1.55; color: var(--muted); margin-top: 10px; }
+    figure.fig figcaption { font-size: 14px; line-height: 1.55; color: var(--muted); margin-top: 10px; max-width: 38em; text-wrap: pretty; }
     .note { border-left: 2px solid var(--accent); padding: 2px 0 2px 16px; margin: 0 0 26px; }
     .post .list { list-style: none; padding-left: 0; }
     .list li { padding: 22px 0; border-top: 1px solid var(--line); margin: 0; display: flex; gap: 22px; align-items: flex-start; }
@@ -120,9 +121,80 @@ BLOG_CSS = """
     .post h2 .anchor, .post h3 .anchor { margin-left: 8px; color: var(--line); text-decoration: none; font-weight: 400; }
     .post h2:hover .anchor, .post h3:hover .anchor, .post .anchor:focus { color: var(--accent); }
     .post h2, .post h3 { scroll-margin-top: 20px; }
-    .hl { position: relative; }
+    /* Code is drawn as an editor window: one title bar, then numbered lines.
+       === "Python" blocks in a post become the tabs in that bar (up to 8). Tabs nested inside one
+       of them are listed as files in a sidebar. */
+    .hl, .post > .tabbed-set { --code: #141413; --chrome: #0B0B0A; position: relative; background: var(--code); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 26px; }
+    :root[data-theme="light"] .hl, :root[data-theme="light"] .post > .tabbed-set { --code: #FFFFFF; --chrome: #F1F0EB; }
+    .hl { overflow: hidden; }
+    .hl .filename, .tabbed-labels { height: 40px; background: var(--chrome); box-shadow: inset 0 -1px var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+    .hl .filename { display: flex; align-items: center; padding: 0 72px 0 14px; overflow: hidden; }
+    .hl .filename::before, .post > .tabbed-set::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #FF5F57; box-shadow: 16px 0 0 #FEBC2E, 32px 0 0 #28C840; }
+    .hl .filename::before { flex: none; margin-right: 50px; }
+    .post > .tabbed-set::before { position: absolute; top: 15px; left: 14px; z-index: 1; }
+    .tabbed-set > input { position: absolute; opacity: 0; pointer-events: none; }
+    .tabbed-labels { display: flex; overflow-x: auto; scrollbar-width: none; padding-left: 68px; margin-right: 68px; border-radius: 7px 0 0 0; }
+    .tabbed-set > .tabbed-labels::after { content: ''; flex: 1; }
+    .tabbed-labels > label { display: flex; align-items: center; flex: none; padding: 0 14px; cursor: pointer; border-right: 1px solid var(--line); }
+    .tabbed-labels > label:first-child { border-left: 1px solid var(--line); }
+    .tabbed-labels > label:hover { color: var(--strong); }
+    .post > .tabbed-set::after { content: ''; position: absolute; top: 0; right: 0; width: 68px; height: 40px; background: var(--chrome); box-shadow: inset 0 -1px var(--line); border-radius: 0 7px 0 0; }
+    .tabbed-block { display: none; }
+    /* inside tabs: the tab names the file, and Copy sits in the tab bar */
+    .post > .tabbed-set .hl { position: static; overflow: visible; border: 0; margin: 0; background: none; }
+    .post > .tabbed-set .hl .filename { display: none; }
+    .post > .tabbed-set .hl .copy { z-index: 1; }
+    .post .hl pre { background: none; border: 0; border-radius: 0; margin: 0; padding: 12px 18px 14px 0; tab-size: 4; }
+    .post .hl pre code { font-family: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; font-size: 12.5px; line-height: 1.7; }
+    .hl .linenos::before { content: attr(data-linenos); display: inline-block; width: 32px; margin-right: 14px; text-align: right; white-space: pre; color: var(--muted); user-select: none; }
+    .tabbed-set > input:nth-child(1):checked ~ .tabbed-content > .tabbed-block:nth-child(1) { display: block; }
+    .tabbed-set > input:nth-child(1):checked ~ .tabbed-labels > label:nth-child(1) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(1):focus-visible ~ .tabbed-labels > label:nth-child(1) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(2):checked ~ .tabbed-content > .tabbed-block:nth-child(2) { display: block; }
+    .tabbed-set > input:nth-child(2):checked ~ .tabbed-labels > label:nth-child(2) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(2):focus-visible ~ .tabbed-labels > label:nth-child(2) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(3):checked ~ .tabbed-content > .tabbed-block:nth-child(3) { display: block; }
+    .tabbed-set > input:nth-child(3):checked ~ .tabbed-labels > label:nth-child(3) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(3):focus-visible ~ .tabbed-labels > label:nth-child(3) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(4):checked ~ .tabbed-content > .tabbed-block:nth-child(4) { display: block; }
+    .tabbed-set > input:nth-child(4):checked ~ .tabbed-labels > label:nth-child(4) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(4):focus-visible ~ .tabbed-labels > label:nth-child(4) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(5):checked ~ .tabbed-content > .tabbed-block:nth-child(5) { display: block; }
+    .tabbed-set > input:nth-child(5):checked ~ .tabbed-labels > label:nth-child(5) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(5):focus-visible ~ .tabbed-labels > label:nth-child(5) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(6):checked ~ .tabbed-content > .tabbed-block:nth-child(6) { display: block; }
+    .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > label:nth-child(6) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(6):focus-visible ~ .tabbed-labels > label:nth-child(6) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(7):checked ~ .tabbed-content > .tabbed-block:nth-child(7) { display: block; }
+    .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > label:nth-child(7) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(7):focus-visible ~ .tabbed-labels > label:nth-child(7) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    .tabbed-set > input:nth-child(8):checked ~ .tabbed-content > .tabbed-block:nth-child(8) { display: block; }
+    .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > label:nth-child(8) { color: var(--strong); background: var(--tab-on, var(--code)); box-shadow: var(--tab-line, inset 0 2px var(--accent)); }
+    .tabbed-set > input:nth-child(8):focus-visible ~ .tabbed-labels > label:nth-child(8) { outline: 2px solid var(--accent); outline-offset: -4px; }
+    @media (max-width: 560px) {
+      .post > .tabbed-set::before { display: none; }
+      .tabbed-labels { padding-left: 0; }
+      .tabbed-labels > label:first-child { border-left: 0; }
+      .tabbed-labels > label { padding: 0 11px; }
+      .post .hl pre { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 14px; padding-right: 14px; tab-size: 2; }
+      .hl .linenos { display: none; }
+      .post > .tabbed-set .hl code > span[id^="__span"] { padding-left: 0; text-indent: 0; }
+    }
+    /* the file sidebar */
+    .post > .tabbed-set .tabbed-set { display: grid; grid-template-columns: 184px minmax(0, 1fr); --tab-on: color-mix(in srgb, var(--accent) 14%, transparent); --tab-line: none; }
+    .post > .tabbed-set .tabbed-set > .tabbed-labels { grid-area: 1 / 1; flex-direction: column; height: auto; margin: 0; padding: 8px 0; border-radius: 0 0 0 7px; box-shadow: inset -1px 0 var(--line); }
+    .post > .tabbed-set .tabbed-set > .tabbed-labels > label { height: 32px; border: 0; }
+    .post > .tabbed-set .tabbed-set > .tabbed-content { grid-area: 1 / 2; min-width: 0; }
+    .post > .tabbed-set .hl pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .post > .tabbed-set .hl code > span[id^="__span"] { display: block; padding-left: 46px; text-indent: -46px; }
+    .hl .linenos { text-indent: 0; }
+    @media (max-width: 560px) {
+      .post > .tabbed-set .tabbed-set { display: block; }
+      .post > .tabbed-set .tabbed-set > .tabbed-labels { flex-direction: row; padding: 4px; box-shadow: inset 0 -1px var(--line); border-radius: 0; }
+    }
     .hl .copy, .share button { font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 9px; cursor: pointer; }
     .hl .copy { position: absolute; top: 8px; right: 8px; }
+    .hl .copy::after { content: ''; position: absolute; inset: -10px -4px; }  /* 44px to touch */
     .hl .copy:hover, .share button:hover { color: var(--accent); border-color: var(--accent); }
     .hl .k, .hl .kn, .hl .ow, .hl .kc { color: #6FD3B5; }
     .hl .nf, .hl .nc { color: var(--strong); font-weight: 600; }
@@ -197,6 +269,11 @@ BLOG_CSS = """
     }
     @media print {
       #progress, .toc, .share, #comments, #mentions, .hl .copy { display: none; }
+      .hl, .post > .tabbed-set { --code: #fff; --chrome: #fff; }
+      .post > .tabbed-set::before, .post > .tabbed-set::after, .post .tabbed-labels { display: none; }
+      .post .tabbed-set, .post .tabbed-block { display: block !important; margin-inline: 0; }
+      .post > .tabbed-set .hl .filename { display: flex; }
+      .post .hl pre { white-space: pre-wrap; }
       figure.fig { break-inside: avoid; }
     }
 """
@@ -313,16 +390,23 @@ def page(parts, title, description, canonical, body, extra_head="", image=None, 
 def render_markdown(text, math=False):
     """Returns the HTML and the list of h2 headings as (id, title)."""
     md = markdown.Markdown(
-        extensions=["tables", "fenced_code", "codehilite", "toc", "admonition", "footnotes", "md_in_html"]
+        extensions=["tables", "pymdownx.superfences", "pymdownx.highlight", "pymdownx.tabbed", "toc", "admonition", "footnotes", "md_in_html"]
         + (["pymdownx.arithmatex"] if math else []),
         extension_configs={
             "pymdownx.arithmatex": {"generic": True},
-            "codehilite": {"css_class": "hl", "guess_lang": False},
+            "pymdownx.highlight": {"css_class": "hl", "guess_lang": False, "linenums": True,
+                                   "linenums_style": "pymdownx-inline", "auto_title": True,
+                                   "line_spans": "__span"},
+            "pymdownx.tabbed": {"alternate_style": True},
             "toc": {"permalink": "#", "permalink_class": "anchor", "permalink_title": "Link to this section"},
         },
         output_format="html",
     )
     content = md.convert(text)
+    # say what a group of tabs chooses between, for screen readers
+    content = re.sub(r'<div class="(tabbed-set[^"]*)"([^>]*)>(\s*(?:<input[^>]*>\s*)+<div class="tabbed-labels">(.*?)</div>)',
+                     lambda m: f'<div class="{m[1]}"{m[2]} role="group" aria-label="Choose: '
+                     + ", ".join(re.findall(r">([^<>]+)</label>", m[4])) + f'">{m[3]}', content, flags=re.S)
     return content, [(t["id"], t["name"]) for t in md.toc_tokens if t["level"] == 2]
 
 
@@ -377,7 +461,7 @@ POST_SCRIPT = """<div id="progress"></div>
   document.querySelectorAll('.hl').forEach(function (block) {
     var button = document.createElement('button');
     button.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
-    copier(button, function () { return block.querySelector('pre').innerText; }, 'Copy');
+    copier(button, function () { return block.querySelector('pre').textContent; }, 'Copy');
     block.appendChild(button);
   });
   var link = document.getElementById('copy-link');
