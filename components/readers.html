@@ -1,0 +1,27 @@
+<!-- Reader counts: fills every [data-readers="slug"]; on a post itself ([data-count]) it also logs the visit. -->
+<script>
+(function () {
+  var spots = document.querySelectorAll('[data-readers]');
+  if (!spots.length || !window.fetch) return;
+  function show(counts) {
+    spots.forEach(function (el) {
+      var n = counts[el.dataset.readers];
+      if (!n) return;
+      el.textContent = ' · ' + n.toLocaleString('en') + (n === 1 ? ' reader' : ' readers');
+      el.hidden = false;
+    });
+  }
+  function ask(query, options) {
+    return fetch('/api/views?' + query, options).then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
+  var post = document.querySelector('[data-readers][data-count]');
+  if (post) {  // every visit to a post is logged; only a browser's first one adds a reader
+    var slug = post.dataset.readers, key = 'read:' + slug, counted = true;
+    try { counted = !!localStorage.getItem(key); } catch (e) {}
+    ask('slug=' + slug + (counted ? '' : '&new=1'), { method: 'POST', body: document.referrer })
+      .then(function (c) { show(c); localStorage.setItem(key, '1'); }).catch(function () {});
+  } else {
+    ask('slugs=' + Array.from(spots, function (el) { return el.dataset.readers; }).join(',')).then(show).catch(function () {});
+  }
+})();
+</script>

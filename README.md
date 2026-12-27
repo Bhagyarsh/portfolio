@@ -42,6 +42,21 @@ To deploy by hand, after building:
 npx wrangler@3 pages deploy dist --project-name bhagyarsh --branch main
 ```
 
+## Reader counts
+
+Each post shows how many browsers have opened it. `functions/api/views.js` keeps one number per post in the D1 database `bhagyarsh-views` (tables in `schema.sql`, bound in `wrangler.toml`). It also logs every visit to a post in the `visits` table: time, IP address, country, region, city, network, browser, language and referrer. That is personal data: keep it private and delete what you no longer need. To look at it:
+
+```
+npx wrangler@4 d1 execute bhagyarsh-views --remote --command "SELECT country, count(*) FROM visits GROUP BY country ORDER BY 2 DESC"
+```
+
+To try it locally, after building:
+
+```
+npx wrangler@4 d1 execute bhagyarsh-views --local --file schema.sql
+npx wrangler@4 pages dev
+```
+
 ## Lighthouse check before a push
 
 A git hook builds the commit being pushed to `main` and runs Lighthouse on the home page, the blog list and every post, each as desktop and as mobile. The push stops if performance is below 90, or accessibility, best practices or SEO is below 95. It takes about 30 seconds per page and needs `uv`, Node and Chrome. Turn it on once per clone:

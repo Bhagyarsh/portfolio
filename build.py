@@ -259,6 +259,7 @@ def site_parts():
     theme_body = re.search(r"<!-- theme:body -->(.*?)<!-- /theme:body -->", source, re.S)
     if not (theme_head and theme_body):
         fail("could not find the theme scripts in index.html")
+    header = header.replace('href="#writing"', 'href="/blog/"')  # elsewhere, Writing is the blog itself
     return css, to_root(header), to_root(footer), fonts.group(1).strip(), theme_head.group(1).strip(), theme_body.group(1).strip()
 
 
@@ -338,7 +339,7 @@ def post_item(p):
         {p['thumb']}
         <div>
           <a class="title" href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>
-          <div class="meta">{p['pretty']} · {p['minutes']} min read <span class="tags">{tag_links(p)}</span></div>
+          <div class="meta">{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span> <span class="tags">{tag_links(p)}</span></div>
           <p>{html.escape(p['description'])}</p>
         </div>
       </li>"""
@@ -498,7 +499,7 @@ def build():
           {p['thumb']}
           <h3><a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a></h3>
           <p>{html.escape(p['description'])}</p>
-          <div class="meta">{p['pretty']} · {p['minutes']} min read</div>
+          <div class="meta">{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span></div>
         </div>"""
         for p in posts[:3]
     )
@@ -610,7 +611,7 @@ def build():
         body = f"""<div class="post-wrap">
   <div class="post-head">
     <h1>{html.escape(post['title'])}</h1>
-    <div class="byline">Bhagyarsh Dhumal · <time datetime="{post['date']}">{post['pretty']}</time>{changed} · {post['minutes']} min read<br><span class="tags">{tag_links(post)}</span></div>
+    <div class="byline">Bhagyarsh Dhumal · <time datetime="{post['date']}">{post['pretty']}</time>{changed} · {post['minutes']} min read<span data-readers="{post['slug']}" data-count hidden></span><br><span class="tags">{tag_links(post)}</span></div>
   </div>
   <article class="post">
 {series}{toc}{content}

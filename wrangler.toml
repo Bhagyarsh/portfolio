@@ -1,0 +1,8 @@
+name = "bhagyarsh"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bhagyarsh-views"
+database_id = "410b29ca-48e3-4aa2-8406-e2466b857b15"
