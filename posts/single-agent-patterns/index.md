@@ -3,7 +3,6 @@ title: One agent, three ways: ReAct, plan-and-execute and reflection
 date: 2026-12-27
 tags: ai agents, llm, python
 series: Agent architectures
-draft: true
 description: Three ways to run a single AI agent, each in a few lines of plain Python, using the same task for all three.
 ---
 
