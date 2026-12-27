@@ -466,13 +466,13 @@
 
         <div class="project">
           <h3><a href="https://tunnelwand.com" target="_blank" rel="noopener noreferrer">TunnelWand</a> <span class="status">in progress</span></h3>
-          <p>Browse the files on your desktop, control playback and stream media to your phone. There is a Rust media server on the desktop (Axum, SQLite), a Go auth service with social login, and an Android app in Kotlin and Jetpack Compose. The phone and desktop pair with a QR code and stream peer-to-peer over WebRTC, including screen sharing.</p>
-          <div class="flow" role="img" aria-label="The Android phone and the desktop media server are paired with a QR code and stream directly to each other over WebRTC">
+          <p>Watch the videos and play the music on your computer from your phone, over your local network. There is a Rust media server on the desktop (Tauri, Axum, SQLite), an Android app in Kotlin and Jetpack Compose, and an optional account service in Go. The phone and computer pair with a QR code and connect over HTTPS.</p>
+          <div class="flow" role="img" aria-label="The Android phone and the desktop media server are paired with a QR code and connect over HTTPS on your local network">
             <span><b>Phone</b>Android app</span>
-            <span class="link">← WebRTC, paired by QR →</span>
+            <span class="link">← HTTPS on your network, paired by QR →</span>
             <span><b>Desktop</b>Rust media server</span>
           </div>
-          <div class="meta">Rust, Go, Kotlin, Jetpack Compose, WebRTC · <a href="https://tunnelwand.com" target="_blank" rel="noopener noreferrer">tunnelwand.com</a></div>
+          <div class="meta">Rust, Go, Kotlin, Jetpack Compose, Tauri · <a href="https://tunnelwand.com" target="_blank" rel="noopener noreferrer">tunnelwand.com</a></div>
         </div>
 
         <div class="project">
@@ -806,7 +806,7 @@
     projects: function () {
       return [
         ['', 'TunnelWand   (in progress)  ', null, ['tunnelwand.com', 'https://tunnelwand.com']],
-        ['dim', '  Rust, Go, Kotlin, WebRTC'],
+        ['dim', '  Rust, Go, Kotlin, Tauri'],
         ['', 'Chess puzzle difficulty   (in progress)'],
         ['dim', '  Python, PyTorch, LightGBM'],
         ['', 'usim800'],
