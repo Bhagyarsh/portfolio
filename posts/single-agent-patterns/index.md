@@ -1429,6 +1429,15 @@ These are rules of thumb. I haven't measured them:
 | Plan-and-execute | Longer jobs with clear steps | A bad first plan |
 | Reflection | Jobs with a cheap way to check the answer | Extra cost for each retry |
 
+Autonomy is how much the model decides about what happens next. More of it handles jobs you couldn't write down in advance, and makes the cost harder to predict. The levels are rough, and calls are per job:
+
+| Pattern | Autonomy, calls |
+|---|---|
+| One-shot | None. One call |
+| ReAct | High. One per step, up to a limit |
+| Plan-and-execute | High. Planning, plus a loop for each step |
+| Reflection | Medium. An attempt and a review each round |
+
 [^react]: Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629).
 
 [^reflexion]: A related idea with memory across attempts is Shinn et al., [Reflexion](https://arxiv.org/abs/2303.11366).

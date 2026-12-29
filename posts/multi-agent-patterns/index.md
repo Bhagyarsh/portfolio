@@ -1711,6 +1711,16 @@ These are rules of thumb. I haven't measured them:
 | Group chat | Roles that need to discuss | Long, expensive chats |
 | Blackboard | Unknown order of steps | Hard to follow what happens |
 
+Autonomy is how much the models decide about what happens next. More of it handles jobs you couldn't write down in advance, and makes the cost harder to predict. The levels are rough, and calls are per job:
+
+| Pattern | Autonomy, calls |
+|---|---|
+| Handoff | High. Each agent's loop, up to a hop limit |
+| Orchestrator and workers | High. Split, a loop per worker, combine |
+| Generator and verifier | Medium. At least 2 per round |
+| Group chat | High. One or more per turn, over a growing chat |
+| Blackboard | Medium. One per specialist that runs |
+
 Start with one agent. Add a second only when you can see it fail at something the second one would fix.
 
 [^research]: Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system).

@@ -25,7 +25,7 @@ Most of the choice comes down to one question: **who decides what happens next?*
 
 Use these when you can write the steps down. [Full post, with code](../workflow-patterns/).
 
-| Pattern | What happens | Fits |
+| Pattern | What happens | Use when |
 |---|---|---|
 | [Chaining](../workflow-patterns/#chaining-one-step-feeds-the-next) | Each step feeds the next | Fixed stages |
 | [Routing](../workflow-patterns/#routing-pick-one-path) | A label picks one path | Different kinds of input |
@@ -35,7 +35,7 @@ Use these when you can write the steps down. [Full post, with code](../workflow-
 
 Use these when the next step depends on what the last one found. [Full post, with code](../single-agent-patterns/).
 
-| Pattern | What happens | Fits |
+| Pattern | What happens | Use when |
 |---|---|---|
 | [ReAct](../single-agent-patterns/#react-act-look-repeat) | Act, look at the result, repeat | Short jobs that change as you go |
 | [Plan-and-execute](../single-agent-patterns/#plan-and-execute-think-first) | Plan the steps, then carry them out | Longer jobs with clear steps |
@@ -45,7 +45,7 @@ Use these when the next step depends on what the last one found. [Full post, wit
 
 Use these when you can name what one agent gets wrong that a second would fix. [Full post, with code](../multi-agent-patterns/).
 
-| Pattern | What happens | Fits |
+| Pattern | What happens | Use when |
 |---|---|---|
 | [Handoff](../multi-agent-patterns/#handoff-pass-the-job-on) | One agent passes the job to another | Different kinds of request |
 | [Orchestrator and workers](../multi-agent-patterns/#orchestrator-and-workers-split-the-work) | One splits the job, others do the parts | Independent things to look into |
@@ -53,11 +53,32 @@ Use these when you can name what one agent gets wrong that a second would fix. [
 | [Group chat](../multi-agent-patterns/#group-chat-everyone-talks) | Agents share one conversation | Roles that need to discuss |
 | [Blackboard](../multi-agent-patterns/#blackboard-share-facts-not-messages) | Agents add to shared facts | Order not known in advance |
 
+## Autonomy, cost and drawbacks
+
+Autonomy is how much the model decides about what happens next. More of it lets a pattern handle jobs you couldn't write down in advance, and makes the cost and the path harder to predict.
+
+| Pattern | Autonomy, calls | Drawback |
+|---|---|---|
+| One-shot | None. One call | No second chance |
+| Chaining | Low. One per step | An early mistake carries through |
+| Routing | Low. 1 to label, plus the chosen path | A wrong label |
+| Parallel steps | Low. One per branch | Every branch costs, even when one would do |
+| ReAct | High. One per step, up to a limit | Can wander, and the history grows |
+| Plan-and-execute | High. Planning, plus a loop for each step | A bad first plan |
+| Reflection | Medium. An attempt and a review each round | It may repeat its own blind spot |
+| Handoff | High. Each agent's loop, up to a hop limit | Passing back and forth |
+| Orchestrator and workers | High. Split, a loop per worker, combine | Parts that overlap or go missing |
+| Generator and verifier | Medium. At least 2 per round | It can reject good work or accept bad |
+| Group chat | High. One or more per turn, over a growing chat | Long, expensive chats |
+| Blackboard | Medium. One per specialist that runs | Hard to follow what happened |
+
+The levels are my own rough grouping. The actual cost depends on your model, prompts and step limits.
+
 ## They combine
 
 These are building blocks. A workflow can call an agent in one of its steps, and an agent can use a workflow as a tool. There is [a short example of mixing them](../workflow-patterns/#mixing-them).
 
-The "fits" column is a rule of thumb, not a measured result.
+The "use when" column is a rule of thumb, not a measured result.
 
 ## Add-ons
 

@@ -574,6 +574,8 @@ A first call only labels the input. Code then sends it to the handler for that l
 
 It suits inputs of clearly different kinds, and lets easy ones go to a cheaper model. The weak point is the router: a wrong label sends the job to the wrong place, so always keep a default.
 
+What if one input needs two handlers, such as a message asking for a refund and a new address? Don't write a path for every pair: with 10 kinds that is 10 single paths and 45 pairs. Let the router return a list of labels, run each matching handler and combine the results, which is routing followed by [parallel steps](#parallel-steps-run-together-then-combine). Run them one after another when the order matters. If what to do about the second request depends on what you find while handling the first, and you can't plan for that, use [an agent](../single-agent-patterns/).
+
 ## Parallel steps: run together, then combine
 
 Several calls run at the same time and code combines the answers. There are two common uses. **Splitting** gives each call a different question, such as bugs, security and tests. **Voting** asks the same question several times and takes the most common answer.
@@ -1137,6 +1139,14 @@ These are rules of thumb. I haven't measured them:
 | Chaining | Fixed stages in a fixed order | An early mistake carries through |
 | Routing | Clearly different kinds of input | A wrong label |
 | Parallel steps | Independent checks, or a second opinion | Cost grows with each call |
+
+Autonomy is how much the model decides about what happens next. In all three it is low, because your code picks the steps. The levels are rough, and calls are per job:
+
+| Pattern | Autonomy, calls |
+|---|---|
+| Chaining | Low. One per step |
+| Routing | Low. 1 to label, plus the chosen path |
+| Parallel steps | Low. One per branch |
 
 If you can't write the steps down in advance, that is the sign to use [an agent](../single-agent-patterns/) instead.
 
