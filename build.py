@@ -72,7 +72,7 @@ KATEX_SCRIPT = """<script>
     });
   });
 </script>""".replace("KATEX_URL", KATEX)
-STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml", "_headers"]
+STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml", "_headers", "BingSiteAuth.xml"]
 STATIC_DIRS = ["fonts"]
 
 BLOG_CSS = """
