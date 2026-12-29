@@ -1,5 +1,5 @@
 ---
-title: One agent, three ways: ReAct, plan-and-execute and reflection
+title: ReAct vs plan-and-execute vs reflection, with code
 date: 2026-12-27
 tags: ai agents, llm, python
 series: Agent architectures
