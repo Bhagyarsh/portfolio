@@ -21,7 +21,10 @@ jobs:
     name: Build and check
     runs-on: ubuntu-latest
     steps:
+      # full history, so the build can date the homepage in sitemap.xml
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:

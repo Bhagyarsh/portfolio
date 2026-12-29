@@ -38,6 +38,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import sys
 import urllib.parse
 from datetime import datetime, timezone
@@ -551,6 +552,20 @@ def add_components():
             path.write_text(before + components + tag + after, encoding="utf-8")
 
 
+def last_changed(path):
+    """Date of the last commit that touched path, or None if the git history can't tell."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+    try:
+        # a shallow clone would report the newest commit for every file
+        if git("rev-parse", "--is-shallow-repository") == "true":
+            return None
+        return git("log", "-1", "--format=%cs", "--", path) or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def build():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -816,6 +831,9 @@ def build():
     sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
     urls = [f"  <url>\n    <loc>{SITE}/blog/</loc>\n  </url>"] if posts else []
     urls += [f"  <url>\n    <loc>{p['url']}</loc>\n    <lastmod>{p.get('updated') or p['date']}</lastmod>\n  </url>" for p in posts]
+    home = f"<loc>{SITE}/</loc>"
+    if changed := last_changed("index.html"):
+        sitemap = sitemap.replace(home, f"{home}\n    <lastmod>{changed}</lastmod>")
     (DIST / "sitemap.xml").write_text(sitemap.replace("</urlset>", "\n".join(urls) + "\n</urlset>"), encoding="utf-8")
 
     add_components()
