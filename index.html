@@ -272,6 +272,9 @@
       caret-color: transparent;
     }
     /* the block cursor is always there, focused or not */
+    .tghost { margin-left: -8px; color: var(--muted); white-space: pre; }
+    /* while a suggestion shows, a thin cursor sits between what is typed and the grey rest */
+    .term-in.hinting .tcur { width: 2px; margin-right: 0; }
     .tcur { flex: none; width: 0.6em; height: 1.25em; margin-left: -6px; background: var(--accent); }
     @media (prefers-reduced-motion: no-preference) { .tcur { animation: tcur 1.1s steps(1) infinite; } }
     @keyframes tcur { 50% { opacity: 0; } }
@@ -371,7 +374,7 @@
       .section .wrap { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 40px; padding-bottom: 48px; }
       dl.rows, dl.wide { grid-template-columns: minmax(0, 1fr); gap: 2px; }
       dl.rows dd { margin-bottom: 14px; }
-      .term-in input { font-size: 16px; }
+      .term-in input, .tghost { font-size: 16px; }
       footer a { margin-left: 0; margin-right: 20px; }
       /* only the row of links stays stuck to the top */
       body.home header { top: -58px; }
@@ -473,6 +476,7 @@
         <span class="ps">$</span>
         <input id="term-input" type="text" aria-label="Terminal command" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <span class="tcur" aria-hidden="true"></span>
+        <span class="tghost" id="term-ghost" aria-hidden="true"></span>
       </div>
     </div>
   </div>
@@ -727,7 +731,8 @@
   </div>
 </footer>
 
-<script>
+<script type="application/json" id="post-list"><!-- post-list --></script>
+  <script>
 (function () {
   var out   = document.getElementById('term-out');
   var row   = document.getElementById('term-in');
@@ -748,6 +753,7 @@
 '█  █  █   █ █   █ █   █ █   █ █\n' +
 '███   █   █  ███  █   █ █   █ █████';
 
+  var LIFE_W = 40, LIFE_H = 16;
   var COMMANDS = {
     ship: function () {
       return [
@@ -794,6 +800,29 @@
         ['dim', "type 'help' to see the commands", 'help']
       ];
     },
+    blog: function () {
+      var posts = JSON.parse(document.getElementById('post-list').textContent);
+      return posts.map(function (p) { return ['', '- ', null, p]; }).concat([
+        [],
+        ['', '', null, ['all posts and search', '/blog/']],
+        ['dim', "type 'help' to see the commands", 'help']
+      ]);
+    },
+    life: function () {
+      var rows = [];
+      for (var y = 0; y < LIFE_H; y++) {
+        var r = '';
+        for (var x = 0; x < LIFE_W; x++) r += Math.random() < 0.3 ? '#' : ' ';
+        rows.push(r);
+      }
+      return [
+        ['dim', "conway's game of life. any command stops it"],
+        [],
+        ['art life', rows.join('\n')],
+        [],
+        ['dim', "type 'life' again for a new start", 'life']
+      ];
+    },
     whoami: function () {
       return [
         ['art name', NAME],
@@ -810,11 +839,13 @@
         ['', 'ship       from idea to delivery', 'ship'],
         ['', 'rag        answers from documents', 'rag'],
         ['', 'ask        how a question becomes SQL', 'ask'],
+        ['', 'blog       posts I have written', 'blog'],
         ['', 'whoami     who I am', 'whoami'],
         ['', 'skills     languages and tools', 'skills'],
         ['', 'projects   what I am building', 'projects'],
         ['', 'contact    how to reach me', 'contact'],
         ['', 'resume     download my resume', 'resume'],
+        ['', 'life       a game of life, animated', 'life'],
         ['', 'clear      clear the screen', 'clear']
       ];
     },
@@ -936,14 +967,45 @@
     gap();
   }
 
+  // Conway's Game of Life on a grid that wraps at the edges
+  var lifeTimer;
+  function step(rows) {
+    return rows.map(function (r, y) {
+      var next = '';
+      for (var x = 0; x < LIFE_W; x++) {
+        var n = 0;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          if ((dy || dx) && rows[(y + dy + LIFE_H) % LIFE_H][(x + dx + LIFE_W) % LIFE_W] === '#') n++;
+        }
+        next += n === 3 || (n === 2 && r[x] === '#') ? '#' : ' ';
+      }
+      return next;
+    });
+  }
+
+  function live(el, frame) {
+    var rows = frame.split('\n'), left = 200;
+    // no movement for people who asked for none: they keep the first picture
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    lifeTimer = setInterval(function () {
+      rows = step(rows);
+      el.replaceChildren(art(rows.join('\n')));
+      if (!--left || !el.isConnected) clearInterval(lifeTimer);
+    }, 160);
+  }
+
   function run(raw) {
+    clearInterval(lifeTimer);
     var key = raw.trim().toLowerCase().replace(/[()]/g, '');
     echo(raw);
-    key = { ls: 'help', '?': 'help', 'cat resume': 'resume' }[key] || key.split(' ')[0];
+    key = { ls: 'help', '?': 'help', 'cat resume': 'resume', blogs: 'blog', posts: 'blog', writing: 'blog' }[key] || key.split(' ')[0];
     if (key === 'clear') { out.innerHTML = ''; return; }
     if (key === '') return;
     if (Object.prototype.hasOwnProperty.call(COMMANDS, key)) {
-      print(COMMANDS[key]());
+      var lines = COMMANDS[key]();
+      print(lines);
+      var boards = out.querySelectorAll('.life');
+      if (key === 'life') live(boards[boards.length - 1], lines[2][1]);
     } else {
       line('err', 'command not found: ' + raw.trim());
       line('dim', "type 'help' to see the commands", 'help');
@@ -952,9 +1014,39 @@
     out.scrollTop = out.scrollHeight;
   }
 
-  function fit() { input.style.width = input.value.length ? input.value.length + 'ch' : '1px'; }
+  function matches(typed) {
+    return Object.keys(COMMANDS).concat('clear').filter(function (c) { return c.indexOf(typed) === 0; }).sort();
+  }
+
+  function fit() {
+    input.style.width = input.value.length ? input.value.length + 'ch' : '1px';
+    var typed = input.value.toLowerCase(), first = typed.trim() && matches(typed)[0];
+    ghost.textContent = first ? first.slice(typed.length) : '';
+    input.parentNode.classList.toggle('hinting', !!ghost.textContent);
+  }
   input.addEventListener('input', fit);
   input.addEventListener('keyup', fit);
+  var ghost = document.getElementById('term-ghost');
+
+  function complete() {
+    var typed = input.value.trim().toLowerCase();
+    var found = matches(typed);
+    if (!found.length) return false;
+    var common = found.reduce(function (a, c) {
+      while (c.indexOf(a) !== 0) a = a.slice(0, -1);
+      return a;
+    });
+    if (found.length > 1 && common === typed) {   // nothing more to fill in: list the choices
+      echo(input.value);
+      line('', found.join('   '));
+      gap();
+      out.scrollTop = out.scrollHeight;
+    }
+    input.value = common;
+    fit();
+    return true;
+  }
+
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {
       var val = input.value;
@@ -962,6 +1054,9 @@
       histIdx = -1;
       input.value = '';
       run(val);
+    } else if (e.key === 'Tab' && !e.shiftKey && input.value.trim()) {
+      // completes like a shell. With nothing typed, or no match, Tab moves focus as usual
+      if (complete()) e.preventDefault();
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (histIdx < history.length - 1) histIdx++;

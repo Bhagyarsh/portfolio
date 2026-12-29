@@ -610,7 +610,11 @@ def build():
         </div>"""
         for p in posts[:3]
     )
-    (DIST / "index.html").write_text(home.replace("<!-- posts -->", listing), encoding="utf-8")
+    # and the terminal's `blog` command gets every post
+    if "<!-- post-list -->" not in home:
+        fail("index.html has no <!-- post-list --> marker")
+    every = json.dumps([[p["title"], f"/blog/{p['slug']}/"] for p in posts]).replace("<", "\\u003c")
+    (DIST / "index.html").write_text(home.replace("<!-- posts -->", listing).replace("<!-- post-list -->", every), encoding="utf-8")
     parts = site_parts()
 
     for post in posts:
