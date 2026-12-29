@@ -113,14 +113,14 @@ BLOG_CSS = """
     .list p { margin: 0; }
     .byline a { color: var(--muted); }
     .byline a:hover { color: var(--accent); }
-    .tags a { margin-right: 10px; white-space: nowrap; }
+    .tags a { display: inline-block; padding: 3px 0; margin-right: 10px; white-space: nowrap; }
     .toc { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 30px; font-size: 15px; }
     .toc summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 13px; }
     .toc ol { margin: 10px 0 2px; padding-left: 22px; }
     .toc li { margin-bottom: 4px; }
     .toc a { text-decoration: none; }
     .toc a:hover { color: var(--accent); }
-    .post h2 .anchor, .post h3 .anchor { margin-left: 8px; color: var(--line); text-decoration: none; font-weight: 400; }
+    .post h2 .anchor, .post h3 .anchor { margin-left: 8px; color: var(--muted); text-decoration: none; font-weight: 400; }
     .post h2:hover .anchor, .post h3:hover .anchor, .post .anchor:focus { color: var(--accent); }
     .post h2, .post h3 { scroll-margin-top: 20px; }
     /* Code is drawn as an editor window: one title bar, then numbered lines.
@@ -207,7 +207,7 @@ BLOG_CSS = """
     figure.fig a { display: block; cursor: zoom-in; }
     .post-end { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 26px; }
     .share { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-family: var(--mono); font-size: 13px; color: var(--muted); margin-bottom: 30px; }
-    .share a { color: var(--text); }
+    .share a { display: inline-block; min-width: 24px; padding: 2px 0; text-align: center; color: var(--text); }
     .about { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; margin-bottom: 30px; }
     .about p { margin: 0 0 8px; }
     .about p:last-child { margin: 0; }

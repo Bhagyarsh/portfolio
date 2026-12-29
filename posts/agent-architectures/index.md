@@ -17,7 +17,7 @@ Most of the choice comes down to one question: **who decides what happens next?*
 
 ## How to choose
 
-<figure class="fig"><div class="plate"><img class="wide" src="choose.svg" width="640" height="400" alt="Three questions in order. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents." loading="lazy"></div><figcaption>Ask in this order, and stop at the first yes.</figcaption></figure>
+<figure class="fig"><div class="plate"><img src="choose.svg" width="360" height="368" alt="Three questions in order. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents." loading="lazy"></div><figcaption>Ask in this order, and stop at the first yes.</figcaption></figure>
 
 "Do the job" means often enough for your purpose. You only know that by trying it on real cases, so [measure before you move down](../single-agent-patterns/#how-to-measure-them).
 
