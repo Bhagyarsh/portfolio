@@ -42,20 +42,37 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": "https://bhagyarsh.com/#person",
-    "name": "Bhagyarsh Dhumal",
-    "jobTitle": "Senior Software Developer",
-    "description": "Senior software developer who takes products from idea to delivery across web, mobile, backend, AI and IoT.",
-    "email": "bhagyarshdhumal@gmail.com",
-    "url": "https://bhagyarsh.com",
-    "image": "https://bhagyarsh.com/og-image.png",
-    "address": { "@type": "PostalAddress", "addressCountry": "IN" },
-    "sameAs": [
-      "https://github.com/bhagyarsh",
-      "https://in.linkedin.com/in/bhagyarsh"
-    ],
-    "knowsAbout": ["RAG", "AI agents", "NL-to-SQL", "Python", "Go", "Rust", "Kotlin", "TypeScript", "PostgreSQL", "Kubernetes"]
+    "@type": "ProfilePage",
+    "mainEntity": {
+      "@type": "Person",
+      "@id": "https://bhagyarsh.com/#person",
+      "name": "Bhagyarsh Dhumal",
+      "jobTitle": "Senior Software Developer",
+      "description": "Senior software developer who takes products from idea to delivery across web, mobile, backend, AI and IoT.",
+      "email": "bhagyarshdhumal@gmail.com",
+      "url": "https://bhagyarsh.com",
+      "image": "https://bhagyarsh.com/og-image.png",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "IN"
+      },
+      "sameAs": [
+        "https://github.com/bhagyarsh",
+        "https://in.linkedin.com/in/bhagyarsh"
+      ],
+      "knowsAbout": [
+        "RAG",
+        "AI agents",
+        "NL-to-SQL",
+        "Python",
+        "Go",
+        "Rust",
+        "Kotlin",
+        "TypeScript",
+        "PostgreSQL",
+        "Kubernetes"
+      ]
+    }
   }
   </script>
 
@@ -477,7 +494,7 @@
         </div>
 
         <div class="project">
-          <h3><a href="https://github.com/Bhagyarsh/chess-puzzle-difficulty" target="_blank" rel="noopener noreferrer">Chess puzzle difficulty</a> <span class="status">in progress</span></h3>
+          <h3><a href="https://github.com/Bhagyarsh/chess-puzzle-difficulty" target="_blank" rel="noopener noreferrer">Chess puzzle difficulty</a></h3>
           <p>Predicting the rating of Lichess puzzles from the position and solution, across 6.2 million puzzles. I'm comparing gradient-boosted trees, PyTorch models and a graph neural network. On a held-out set the error is down from 458 rating points (guessing the mean) to 158.</p>
           <div class="bars" role="img" aria-label="Rating error: 458 points when guessing the mean, 158 with the model">
             <div><span>Guess the mean</span><i></i><span>458</span></div>
@@ -814,7 +831,7 @@
       return [
         ['', 'TunnelWand   (in progress)'],
         ['dim', '  Rust, Go, Kotlin, Tauri'],
-        ['', 'Chess puzzle difficulty   (in progress)'],
+        ['', 'Chess puzzle difficulty'],
         ['dim', '  Python, PyTorch, LightGBM'],
         ['', 'usim800'],
         ['dim', '  Python driver for SIM800 GSM modems'],
