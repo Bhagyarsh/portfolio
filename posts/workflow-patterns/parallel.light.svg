@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" aria-label="Three reviewers look at one change at the same time, and code combines their answers."><defs><marker id="head-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8F8E87"/></marker></defs>
+<style>@media (prefers-reduced-motion: no-preference){@keyframes s0-0{0%{opacity:1}20.00%{opacity:0}}.s0-0{animation:s0-0 7s step-end infinite}@keyframes s1-1{0%{opacity:0}20.00%{opacity:1}40.00%{opacity:0}}.s1-1{animation:s1-1 7s step-end infinite}@keyframes s2-2{0%{opacity:0}40.00%{opacity:1}60.00%{opacity:0}}.s2-2{animation:s2-2 7s step-end infinite}@keyframes s3-3{0%{opacity:0}60.00%{opacity:1}80.00%{opacity:0}}.s3-3{animation:s3-3 7s step-end infinite}@keyframes s4-4{0%{opacity:0}80.00%{opacity:1}}.s4-4{animation:s4-4 7s step-end infinite}@keyframes flow{to{stroke-dashoffset:-24}}.flow{animation:flow .8s linear infinite}}</style>
+<rect x="195" y="20" width="170" height="44" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="280" y="46.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">One change</text>
+<rect x="20" y="120" width="170" height="56" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="105" y="144.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Reviewer</text>
+<text x="105" y="161.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">bugs</text>
+<polyline points="280,64 280,92 105,92 105,120" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="105,176 105,204 280,204 280,232" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="195" y="120" width="170" height="56" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="280" y="144.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Reviewer</text>
+<text x="280" y="161.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">security</text>
+<polyline points="280,64 280,92 280,92 280,120" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="280,176 280,204 280,204 280,232" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="370" y="120" width="170" height="56" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="455" y="144.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Reviewer</text>
+<text x="455" y="161.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">tests</text>
+<polyline points="280,64 280,92 455,92 455,120" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="455,176 455,204 280,204 280,232" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="195" y="232" width="170" height="56" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="280" y="256.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Code combines</text>
+<text x="280" y="273.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">the answers</text>
+<g class="s0-0" opacity="0">
+<rect x="195" y="20" width="170" height="44" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="280,64 280,92 105,92 105,120" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="20" y="120" width="170" height="56" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s3-3" opacity="0">
+<polyline class="flow" points="105,176 105,204 280,204 280,232" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="280,64 280,92 280,92 280,120" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="195" y="120" width="170" height="56" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s3-3" opacity="0">
+<polyline class="flow" points="280,176 280,204 280,204 280,232" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="280,64 280,92 455,92 455,120" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="370" y="120" width="170" height="56" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s3-3" opacity="0">
+<polyline class="flow" points="455,176 455,204 280,204 280,232" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s4-4" opacity="0">
+<rect x="195" y="232" width="170" height="56" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+</svg>
