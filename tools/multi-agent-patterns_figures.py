@@ -1,0 +1,180 @@
+"""Figures for posts/multi-agent-patterns/. Run: uv run --with pillow python tools/multi-agent-patterns_figures.py
+
+Diagrams only; no measured numbers. The steps in the animations are a made-up example run.
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / ".agents/skills/blog-images/scripts"))
+from figures import Timeline, figure, share
+
+OUT = ROOT / "posts" / "multi-agent-patterns"
+
+
+def note(c, x, y, label):
+    c.text(x, y, label, size=11.5, fill="note")
+
+
+def overview(c):
+    def panel(i, x, y, title, line):
+        c.parts.append(f'<rect x="{x}" y="{y}" width="270" height="176" rx="8" fill="none" stroke="{c.c["rule"]}"/>')
+        c.text(x + 14, y + 24, f"{i}. {title}" if i else title, size=13.5, weight=700, anchor="start")
+        c.text(x + 135, y + 165, line, size=11.5, fill="note")
+
+    def b(x, y, w, label, strong=False):
+        c.box(x, y, w, 34, label, strong=strong)
+
+    panel(0, 10, 10, "One agent: start here", "one loop, its own tools")
+    b(40, 76, 80, "Model", True)
+    b(170, 76, 80, "Tools")
+    c.arrow((120, 86), (170, 86))
+    c.arrow((170, 100), (120, 100), dashed=True)
+
+    panel(1, 290, 10, "Handoff", "one passes the job on")
+    for k, label in enumerate("ABC"):
+        b(305 + k * 90, 76, 60, label, k == 1)
+    c.arrow((365, 93), (395, 93))
+    c.arrow((455, 93), (485, 93), dashed=True)
+
+    panel(2, 10, 190, "Orchestrator and workers", "split, work side by side, combine")
+    b(90, 226, 110, "Orchestrator", True)
+    for x in (30, 115, 200):
+        b(x, 294, 60, "Worker")
+        c.arrow((145, 260), (145, 277), (x + 30, 277), (x + 30, 294))
+
+    panel(3, 290, 190, "Generator and verifier", "retry until no problems")
+    b(305, 256, 100, "Generator")
+    b(445, 256, 100, "Verifier", True)
+    c.arrow((405, 266), (445, 266))
+    c.arrow((445, 280), (405, 280), dashed=True)
+
+    panel(4, 10, 370, "Group chat", "a manager picks who speaks")
+    b(100, 402, 90, "Manager", True)
+    for x in (30, 115, 200):
+        b(x, 444, 60, "Agent")
+        c.arrow((145, 436), (x + 30, 444))
+    b(30, 486, 230, "Shared chat")
+
+    panel(5, 290, 370, "Blackboard", "agents add shared facts")
+    b(375, 442, 100, "Facts", True)
+    b(305, 402, 80, "Agent")
+    b(465, 402, 80, "Agent")
+    b(385, 488, 80, "Agent")
+    c.arrow((345, 436), (345, 459), (375, 459))
+    c.arrow((505, 436), (505, 459), (475, 459))
+    c.arrow((425, 488), (425, 476))
+
+
+def handoff(c):
+    xs = (20, 215, 410)
+    for x, label in zip(xs, ("Triage\nreads the failure", "Code fixer\nedits the code", "Test fixer\nedits the test")):
+        c.box(x, 30, 140, 60, label, strong=x == 215)
+    c.arrow((160, 60), (215, 60))
+    c.arrow((355, 60), (410, 60), dashed=True)
+    note(c, 187, 52, "bug")
+    note(c, 382, 52, "if not")
+    t = Timeline(c, 4)
+    t.glow(20, 30, 140, 60, 0)
+    t.flow(1, (160, 60), (215, 60))
+    t.glow(215, 30, 140, 60, 2)
+    t.finish()
+
+
+def orchestrator_boxes(c):
+    c.box(195, 20, 170, 56, "Orchestrator\nsplits the job", strong=True)
+    for x, label in ((20, "Worker\nreads the parser"), (195, "Worker\nreads the tests"), (370, "Worker\nreads the history")):
+        c.box(x, 130, 170, 56, label)
+    c.box(195, 240, 170, 56, "Orchestrator\ncombines", strong=True)
+    for x in (105, 280, 455):
+        c.arrow((280, 76), (280, 103), (x, 103), (x, 130))
+        c.arrow((x, 186), (x, 213), (280, 213), (280, 240))
+
+
+def orchestrator(c):
+    orchestrator_boxes(c)
+    t = Timeline(c, 5)
+    t.glow(195, 20, 170, 56, 0)
+    for x in (105, 280, 455):
+        t.flow(1, (280, 76), (280, 103), (x, 103), (x, 130))
+        t.glow(x - 85, 130, 170, 56, 2)
+        t.flow(3, (x, 186), (x, 213), (280, 213), (280, 240))
+    t.glow(195, 240, 170, 56, 4)
+    t.finish()
+
+
+def verifier(c):
+    c.box(20, 30, 170, 60, "Generator\nwrites the fix")
+    c.box(330, 30, 170, 60, "Verifier\nfresh context", strong=True)
+    c.arrow((190, 48), (330, 48))
+    c.arrow((330, 74), (190, 74), dashed=True)
+    note(c, 260, 39, "the change")
+    note(c, 260, 91, "problems")
+    c.arrow((415, 90), (415, 130))
+    note(c, 448, 114, "none")
+    c.box(330, 130, 170, 40, "Done")
+    t = Timeline(c, 7)
+    t.glow(20, 30, 170, 60, 0, 3)
+    t.flow(1, (190, 48), (330, 48))
+    t.glow(330, 30, 170, 60, 2, 5)
+    t.flow(2, (330, 74), (190, 74))
+    t.flow(4, (190, 48), (330, 48))
+    t.flow(5, (415, 90), (415, 130))
+    t.glow(330, 130, 170, 40, 6)
+    t.finish()
+
+
+def group(c):
+    c.box(195, 20, 170, 50, "Manager\npicks who speaks", strong=True)
+    agents = ((20, "Coder"), (195, "Tester"), (370, "Reviewer"))
+    for x, label in agents:
+        c.box(x, 120, 170, 44, label)
+        c.arrow((x + 85, 164), (x + 85, 210), dashed=True)
+    for x in (105, 280, 455):
+        c.arrow((280, 70), (280, 95), (x, 95), (x, 120))
+    c.box(20, 210, 520, 40, "Shared chat: everyone reads all of it")
+    t = Timeline(c, 7)
+    for i, (x, _) in enumerate(agents):
+        t.glow(195, 20, 170, 50, 2 * i)
+        t.glow(x, 120, 170, 44, 2 * i + 1)
+        t.flow(2 * i + 1, (x + 85, 164), (x + 85, 210))
+    t.finish()
+
+
+def blackboard(c):
+    c.box(195, 110, 170, 60, "Blackboard\nshared facts", strong=True)
+    spots = ((20, 20, "Log reader\nadds the error"), (370, 20, "Code searcher\nadds the cause"),
+             (195, 220, "Fixer\nadds the fix"))
+    for x, y, label in spots:
+        c.box(x, y, 170, 56, label)
+    c.arrow((190, 48), (240, 48), (240, 110))
+    c.arrow((370, 48), (320, 48), (320, 110))
+    c.arrow((280, 220), (280, 170))
+    t = Timeline(c, 7)
+    paths = (((190, 48), (240, 48), (240, 110)), ((370, 48), (320, 48), (320, 110)), ((280, 220), (280, 170)))
+    for i, ((x, y, _), path) in enumerate(zip(spots, paths)):
+        t.glow(x, y, 170, 56, 2 * i)
+        t.flow(2 * i + 1, *path)
+        t.glow(195, 110, 170, 60, 2 * i + 1)
+    t.finish()
+
+
+figure(OUT, "overview", 662, 640, "Six panels: one agent, then five multi-agent patterns. Handoff, orchestrator and workers, generator and verifier, group chat, and blackboard.", lambda c: c.place(0, 0, 1.16, overview))
+figure(OUT, "handoff", 570, 112, "A triage agent reads the failure and passes the job to a code fixer, which can pass it on to a test fixer.", handoff)
+figure(OUT, "orchestrator", 560, 312, "An orchestrator splits the job between three workers that run side by side, then combines what they found.", orchestrator)
+figure(OUT, "verifier", 520, 184, "A generator writes a fix, a separate verifier returns problems, and the work is done when there are none.", verifier)
+figure(OUT, "group", 560, 264, "A manager picks which agent speaks next, and every agent writes to one shared chat.", group)
+figure(OUT, "blackboard", 560, 292, "Three specialists each add what they know to a shared blackboard when they are able to.", blackboard)
+
+
+def card(c):
+    # few, large things: the list thumbnail is only about 210px wide
+    c.text(80, 150, "Multi-agent", size=112, weight=700, anchor="start")
+    c.box(80, 240, 330, 120, "Handoff", strong=True, size=56)
+    c.box(435, 240, 330, 120, "Workers", strong=False, size=56)
+    c.box(790, 240, 330, 120, "Verifier", strong=False, size=56)
+    c.box(80, 380, 330, 120, "Chat", strong=False, size=56)
+    c.box(435, 380, 330, 120, "Board", strong=False, size=56)
+
+
+share(OUT, card)

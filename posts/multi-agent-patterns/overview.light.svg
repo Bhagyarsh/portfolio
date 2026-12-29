@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 662 640" width="662" height="640" role="img" aria-label="Six panels: one agent, then five multi-agent patterns. Handoff, orchestrator and workers, generator and verifier, group chat, and blackboard."><defs><marker id="head-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8F8E87"/></marker></defs>
+<g transform="translate(0 0) scale(1.16)">
+<rect x="10" y="10" width="270" height="176" rx="8" fill="none" stroke="#B9B7AF"/>
+<text x="24" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1E1E1C" text-anchor="start" font-weight="700">One agent: start here</text>
+<text x="145" y="175" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">one loop, its own tools</text>
+<rect x="40" y="76" width="80" height="34" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="80" y="97.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Model</text>
+<rect x="170" y="76" width="80" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="210" y="97.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Tools</text>
+<polyline points="120,86 170,86" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="170,100 120,100" fill="none" stroke="#8F8E87" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#head-mute)"/>
+<rect x="290" y="10" width="270" height="176" rx="8" fill="none" stroke="#B9B7AF"/>
+<text x="304" y="34" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1E1E1C" text-anchor="start" font-weight="700">1. Handoff</text>
+<text x="425" y="175" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">one passes the job on</text>
+<rect x="305" y="76" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="335" y="97.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">A</text>
+<rect x="395" y="76" width="60" height="34" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="425" y="97.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">B</text>
+<rect x="485" y="76" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="515" y="97.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">C</text>
+<polyline points="365,93 395,93" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="455,93 485,93" fill="none" stroke="#8F8E87" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#head-mute)"/>
+<rect x="10" y="190" width="270" height="176" rx="8" fill="none" stroke="#B9B7AF"/>
+<text x="24" y="214" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1E1E1C" text-anchor="start" font-weight="700">2. Orchestrator and workers</text>
+<text x="145" y="355" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">split, work side by side, combine</text>
+<rect x="90" y="226" width="110" height="34" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="145" y="247.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Orchestrator</text>
+<rect x="30" y="294" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="60" y="315.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Worker</text>
+<polyline points="145,260 145,277 60,277 60,294" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="115" y="294" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="145" y="315.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Worker</text>
+<polyline points="145,260 145,277 145,277 145,294" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="200" y="294" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="230" y="315.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Worker</text>
+<polyline points="145,260 145,277 230,277 230,294" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="290" y="190" width="270" height="176" rx="8" fill="none" stroke="#B9B7AF"/>
+<text x="304" y="214" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1E1E1C" text-anchor="start" font-weight="700">3. Generator and verifier</text>
+<text x="425" y="355" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">retry until no problems</text>
+<rect x="305" y="256" width="100" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="355" y="277.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Generator</text>
+<rect x="445" y="256" width="100" height="34" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="495" y="277.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Verifier</text>
+<polyline points="405,266 445,266" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="445,280 405,280" fill="none" stroke="#8F8E87" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#head-mute)"/>
+<rect x="10" y="370" width="270" height="176" rx="8" fill="none" stroke="#B9B7AF"/>
+<text x="24" y="394" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1E1E1C" text-anchor="start" font-weight="700">4. Group chat</text>
+<text x="145" y="535" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">a manager picks who speaks</text>
+<rect x="100" y="402" width="90" height="34" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="145" y="423.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Manager</text>
+<rect x="30" y="444" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="60" y="465.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Agent</text>
+<polyline points="145,436 60,444" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="115" y="444" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="145" y="465.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Agent</text>
+<polyline points="145,436 145,444" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="200" y="444" width="60" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="230" y="465.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Agent</text>
+<polyline points="145,436 230,444" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<rect x="30" y="486" width="230" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="145" y="507.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Shared chat</text>
+<rect x="290" y="370" width="270" height="176" rx="8" fill="none" stroke="#B9B7AF"/>
+<text x="304" y="394" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1E1E1C" text-anchor="start" font-weight="700">5. Blackboard</text>
+<text x="425" y="535" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">agents add shared facts</text>
+<rect x="375" y="442" width="100" height="34" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="425" y="463.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Facts</text>
+<rect x="305" y="402" width="80" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="345" y="423.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Agent</text>
+<rect x="465" y="402" width="80" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="505" y="423.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Agent</text>
+<rect x="385" y="488" width="80" height="34" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="425" y="509.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Agent</text>
+<polyline points="345,436 345,459 375,459" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="505,436 505,459 475,459" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="425,488 425,476" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+</g>
+</svg>

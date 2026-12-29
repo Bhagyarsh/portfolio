@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 184" width="520" height="184" role="img" aria-label="A generator writes a fix, a separate verifier returns problems, and the work is done when there are none."><defs><marker id="head-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8F8E87"/></marker></defs>
+<style>@media (prefers-reduced-motion: no-preference){@keyframes s0-0{0%{opacity:1}14.29%{opacity:0}}.s0-0{animation:s0-0 9.8s step-end infinite}@keyframes s3-3{0%{opacity:0}42.86%{opacity:1}57.14%{opacity:0}}.s3-3{animation:s3-3 9.8s step-end infinite}@keyframes s1-1{0%{opacity:0}14.29%{opacity:1}28.57%{opacity:0}}.s1-1{animation:s1-1 9.8s step-end infinite}@keyframes s2-2{0%{opacity:0}28.57%{opacity:1}42.86%{opacity:0}}.s2-2{animation:s2-2 9.8s step-end infinite}@keyframes s5-5{0%{opacity:0}71.43%{opacity:1}85.71%{opacity:0}}.s5-5{animation:s5-5 9.8s step-end infinite}@keyframes s4-4{0%{opacity:0}57.14%{opacity:1}71.43%{opacity:0}}.s4-4{animation:s4-4 9.8s step-end infinite}@keyframes s6-6{0%{opacity:0}85.71%{opacity:1}}.s6-6{animation:s6-6 9.8s step-end infinite}@keyframes flow{to{stroke-dashoffset:-24}}.flow{animation:flow .8s linear infinite}}</style>
+<rect x="20" y="30" width="170" height="60" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="105" y="56.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Generator</text>
+<text x="105" y="73.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">writes the fix</text>
+<rect x="330" y="30" width="170" height="60" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
+<text x="415" y="56.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Verifier</text>
+<text x="415" y="73.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">fresh context</text>
+<polyline points="190,48 330,48" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="330,74 190,74" fill="none" stroke="#8F8E87" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#head-mute)"/>
+<text x="260" y="39" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">the change</text>
+<text x="260" y="91" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">problems</text>
+<polyline points="415,90 415,130" fill="none" stroke="#8F8E87" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<text x="448" y="114" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#5F5E58" text-anchor="middle" font-weight="400">none</text>
+<rect x="330" y="130" width="170" height="40" rx="6" fill="#FFFFFF" stroke="#8F8E87"/>
+<text x="415" y="154.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Done</text>
+<g class="s0-0" opacity="0">
+<rect x="20" y="30" width="170" height="60" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s3-3" opacity="0">
+<rect x="20" y="30" width="170" height="60" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="190,48 330,48" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="330" y="30" width="170" height="60" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s5-5" opacity="0">
+<rect x="330" y="30" width="170" height="60" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s2-2" opacity="0">
+<polyline class="flow" points="330,74 190,74" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s4-4" opacity="0">
+<polyline class="flow" points="190,48 330,48" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s5-5" opacity="0">
+<polyline class="flow" points="415,90 415,130" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s6-6" opacity="0">
+<rect x="330" y="130" width="170" height="40" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+</svg>

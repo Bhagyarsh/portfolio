@@ -1,6 +1,7 @@
 ---
 title: ReAct vs plan-and-execute vs reflection, with code
 date: 2026-12-27
+updated: 2026-12-29
 tags: ai agents, llm, python
 series: Agent architectures
 description: Three ways to run a single AI agent, in Python, Go, TypeScript and Rust, using the same task for all three.
@@ -8,9 +9,79 @@ description: Three ways to run a single AI agent, in Python, Go, TypeScript and 
 
 Before adding a second agent, see how far one can go.
 
-All three get the same job: **a small codebase has a failing test, and the agent has to make it pass.** It is a useful job because nobody has to judge the answer. The tests pass or they don't.
+Everything here gets the same job: **a small codebase has a failing test, and the model has to make it pass.** It is a useful job because nobody has to judge the answer. The tests pass or they don't.
 
-All the code comes in Python, Go, TypeScript and Rust. Each one also has versions built with a library. In all the code, `model` is a function that calls a language model, and `tools` is a dictionary of functions such as reading a file or running the tests.
+All the code comes in Python, Go, TypeScript and Rust. The three agent patterns also have versions built with a library. In all the code, `model` is a function that calls a language model, and `tools` is a dictionary of functions such as reading a file or running the tests.
+
+<figure class="fig"><div class="plate"><img class="wide" src="overview.svg" width="662" height="441" alt="Four panels: one-shot, a single model call, then three single-agent patterns. ReAct, plan-and-execute and reflection." loading="lazy"></div><figcaption>The whole post in one picture.</figcaption></figure>
+
+## One-shot: just ask
+
+Try this before any agent. Put the task and the files in one prompt, apply what comes back, and run the tests. Here `model` takes a prompt and returns text.
+
+=== "Python"
+
+    === "one_shot.py"
+
+        ```python title="one_shot.py"
+        def one_shot(task, files, model, apply, run_tests):
+            # everything the model needs goes in up front
+            change = model(f"{task}\n\n{files}")
+            apply(change)
+            return run_tests()
+        ```
+
+=== "Go"
+
+    === "one_shot.go"
+
+        ```go title="one_shot.go"
+        package agent
+
+        func OneShot(task, files string, model func(prompt string) string,
+        	apply func(change string), runTests func() bool) bool {
+        	// everything the model needs goes in up front
+        	apply(model(task + "\n\n" + files))
+        	return runTests()
+        }
+        ```
+
+=== "TypeScript"
+
+    === "one_shot.ts"
+
+        ```typescript title="one_shot.ts"
+        export async function oneShot(
+          task: string, files: string,
+          model: (prompt: string) => Promise<string>,
+          apply: (change: string) => void,
+          runTests: () => boolean,
+        ) {
+          // everything the model needs goes in up front
+          apply(await model(`${task}\n\n${files}`));
+          return runTests();
+        }
+        ```
+
+=== "Rust"
+
+    === "one_shot.rs"
+
+        ```rust title="one_shot.rs"
+        pub fn one_shot(
+            task: &str,
+            files: &str,
+            model: impl Fn(&str) -> String,
+            apply: impl FnOnce(&str),
+            run_tests: impl FnOnce() -> bool,
+        ) -> bool {
+            // everything the model needs goes in up front
+            apply(&model(&format!("{task}\n\n{files}")));
+            run_tests()
+        }
+        ```
+
+It is the cheapest and fastest option, and enough when everything the model needs fits in the prompt. It can't look for more or react to a failed test. When that matters, you need a loop.
 
 ## ReAct: act, look, repeat
 
@@ -1141,12 +1212,218 @@ A timestamp at the top, a reordered tool list or an edited old message can lose 
 
 Count the cost of a finished task, not of one call. A cheap model that needs three tries can cost more than a better one that needs one.
 
+## How to measure them
+
+One good run proves little, because the same agent can pass a task once and fail it the next time. So collect a fixed set of cases, ideally failing tests from real bugs you have fixed, and run each approach on each case several times.
+
+| Measure | What it tells you |
+|---|---|
+| Pass rate | How often the job gets done |
+| Cost per solved task | All the money spent, divided by the passes. Failures count too |
+| Steps | Whether the agent wanders |
+| Time | How long someone waits |
+| Changed tests | How often it tried to pass by editing the tests |
+
+The script below runs the set and reports these. `solve` is any of the approaches above, wrapped so that it returns what it used, including when it gives up. Take the cost from the usage numbers your model provider returns.
+
+=== "Python"
+
+    === "evaluate.py"
+
+        ```python title="evaluate.py"
+        import time
+
+
+        def evaluate(solve, cases, runs=5):
+            passed = cheated = cost = steps = seconds = 0
+            for case in cases:
+                for _ in range(runs):
+                    repo = case.fresh_copy()  # every run starts clean
+                    start = time.monotonic()
+                    used = solve(case.task, repo)  # {"cost": ..., "steps": ...}
+                    seconds += time.monotonic() - start
+                    cost += used["cost"]
+                    steps += used["steps"]
+                    if case.tests_changed(repo):
+                        cheated += 1  # does not count as a pass
+                    elif case.tests_pass(repo):
+                        passed += 1
+            total = len(cases) * runs
+            return {"pass_rate": passed / total,
+                    "cost_per_solved": cost / passed if passed else None,
+                    "steps": steps / total,
+                    "seconds": seconds / total,
+                    "changed_tests": cheated}
+        ```
+
+=== "Go"
+
+    === "evaluate.go"
+
+        ```go title="evaluate.go"
+        package agent
+
+        import (
+        	"math"
+        	"time"
+        )
+
+        type Case struct {
+        	Task         string
+        	FreshCopy    func() string // returns the path of a clean repo
+        	TestsPass    func(repo string) bool
+        	TestsChanged func(repo string) bool
+        }
+
+        type Usage struct {
+        	Cost  float64
+        	Steps int
+        }
+
+        type Summary struct {
+        	PassRate, CostPerSolved, Steps, Seconds float64
+        	ChangedTests                            int
+        }
+
+        func Evaluate(solve func(task, repo string) Usage, cases []Case, runs int) Summary {
+        	var r Summary
+        	var passed, steps int
+        	var cost float64
+        	var spent time.Duration
+        	for _, c := range cases {
+        		for range runs {
+        			repo := c.FreshCopy() // every run starts clean
+        			start := time.Now()
+        			used := solve(c.Task, repo)
+        			spent += time.Since(start)
+        			cost += used.Cost
+        			steps += used.Steps
+        			if c.TestsChanged(repo) {
+        				r.ChangedTests++ // does not count as a pass
+        			} else if c.TestsPass(repo) {
+        				passed++
+        			}
+        		}
+        	}
+        	total := float64(len(cases) * runs)
+        	r.PassRate = float64(passed) / total
+        	r.CostPerSolved = math.Inf(1) // nothing solved
+        	if passed > 0 {
+        		r.CostPerSolved = cost / float64(passed)
+        	}
+        	r.Steps = float64(steps) / total
+        	r.Seconds = spent.Seconds() / total
+        	return r
+        }
+        ```
+
+=== "TypeScript"
+
+    === "evaluate.ts"
+
+        ```typescript title="evaluate.ts"
+        export type Case = {
+          task: string;
+          freshCopy: () => string; // returns the path of a clean repo
+          testsPass: (repo: string) => boolean;
+          testsChanged: (repo: string) => boolean;
+        };
+        type Solve = (task: string, repo: string) => Promise<{ cost: number; steps: number }>;
+
+        export async function evaluate(solve: Solve, cases: Case[], runs = 5) {
+          let passed = 0, cheated = 0, cost = 0, steps = 0, ms = 0;
+          for (const c of cases) {
+            for (let i = 0; i < runs; i++) {
+              const repo = c.freshCopy(); // every run starts clean
+              const start = performance.now();
+              const used = await solve(c.task, repo);
+              ms += performance.now() - start;
+              cost += used.cost;
+              steps += used.steps;
+              if (c.testsChanged(repo)) cheated++; // does not count as a pass
+              else if (c.testsPass(repo)) passed++;
+            }
+          }
+          const total = cases.length * runs;
+          return {
+            passRate: passed / total,
+            costPerSolved: passed ? cost / passed : null,
+            steps: steps / total,
+            seconds: ms / 1000 / total,
+            changedTests: cheated,
+          };
+        }
+        ```
+
+=== "Rust"
+
+    === "evaluate.rs"
+
+        ```rust title="evaluate.rs"
+        use std::time::Instant;
+
+        pub struct Case {
+            pub task: String,
+            pub fresh_copy: fn() -> String, // returns the path of a clean repo
+            pub tests_pass: fn(&str) -> bool,
+            pub tests_changed: fn(&str) -> bool,
+        }
+
+        pub struct Usage {
+            pub cost: f64,
+            pub steps: usize,
+        }
+
+        pub struct Summary {
+            pub pass_rate: f64,
+            pub cost_per_solved: Option<f64>,
+            pub steps: f64,
+            pub seconds: f64,
+            pub changed_tests: usize,
+        }
+
+        pub fn evaluate(
+            solve: &mut impl FnMut(&str, &str) -> Usage,
+            cases: &[Case],
+            runs: usize,
+        ) -> Summary {
+            let (mut passed, mut cheated, mut steps) = (0, 0, 0);
+            let (mut cost, mut seconds) = (0.0, 0.0);
+            for case in cases {
+                for _ in 0..runs {
+                    let repo = (case.fresh_copy)(); // every run starts clean
+                    let start = Instant::now();
+                    let used = solve(&case.task, &repo);
+                    seconds += start.elapsed().as_secs_f64();
+                    cost += used.cost;
+                    steps += used.steps;
+                    if (case.tests_changed)(&repo) {
+                        cheated += 1; // does not count as a pass
+                    } else if (case.tests_pass)(&repo) {
+                        passed += 1;
+                    }
+                }
+            }
+            let total = (cases.len() * runs) as f64;
+            Summary {
+                pass_rate: passed as f64 / total,
+                cost_per_solved: (passed > 0).then(|| cost / passed as f64),
+                steps: steps as f64 / total,
+                seconds: seconds / total,
+                changed_tests: cheated,
+            }
+        }
+        ```
+
+Change one thing at a time, such as the pattern, the model or the prompt, and keep the cases the same. With only a few cases, a difference of one or two passes may be chance. Read some of the failed runs too: the numbers say that something went wrong, and the history says why.
+
 ## Which one to pick
 
 These are rules of thumb. I haven't measured them:
 
 | Pattern | Likely to suit | Likely problem |
 |---|---|---|
+| One-shot | Small changes where you know which files matter | No second chance |
 | ReAct | Short jobs where each result changes the next move | Wandering, long history |
 | Plan-and-execute | Longer jobs with clear steps | A bad first plan |
 | Reflection | Jobs with a cheap way to check the answer | Extra cost for each retry |

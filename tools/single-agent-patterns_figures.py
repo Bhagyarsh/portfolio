@@ -20,6 +20,43 @@ def chip(c, x, y, w, label, strong=False):
     c.text(x + w / 2, y + 18, label, size=11.5)
 
 
+def overview(c):
+    def panel(i, x, y, title, line):
+        c.parts.append(f'<rect x="{x}" y="{y}" width="270" height="176" rx="8" fill="none" stroke="{c.c["rule"]}"/>')
+        c.text(x + 14, y + 24, f"{i}. {title}" if i else title, size=13.5, weight=700, anchor="start")
+        c.text(x + 135, y + 165, line, size=11.5, fill="note")
+
+    def b(x, y, w, label, strong=False):
+        c.box(x, y, w, 34, label, strong=strong)
+
+    panel(0, 10, 10, "One-shot: start here", "one call, no loop")
+    b(30, 80, 62, "Task")
+    b(114, 80, 62, "Model", True)
+    b(198, 80, 62, "Answer")
+    c.arrow((92, 97), (114, 97))
+    c.arrow((176, 97), (198, 97))
+
+    panel(1, 290, 10, "ReAct", "act, look, repeat")
+    b(310, 80, 90, "Model", True)
+    b(450, 80, 90, "Tool")
+    c.arrow((400, 90), (450, 90))
+    c.arrow((450, 104), (400, 104), dashed=True)
+
+    panel(2, 10, 194, "Plan-and-execute", "plan again if tests fail")
+    b(25, 264, 68, "Plan", True)
+    b(111, 264, 68, "Execute")
+    b(197, 264, 68, "Test")
+    c.arrow((93, 281), (111, 281))
+    c.arrow((179, 281), (197, 281))
+    c.arrow((231, 298), (231, 325), (59, 325), (59, 298), dashed=True)
+
+    panel(3, 290, 194, "Reflection", "try, criticise, retry")
+    b(310, 264, 90, "Worker")
+    b(450, 264, 90, "Critic", True)
+    c.arrow((400, 274), (450, 274))
+    c.arrow((450, 288), (400, 288), dashed=True)
+
+
 def react_boxes(c):
     c.box(20, 40, 170, 60, "Model\npicks an action")
     c.box(330, 40, 170, 60, "Tool\nread, edit, test", strong=True)
@@ -101,15 +138,18 @@ def reflect(c):
     t.finish()
 
 
+figure(OUT, "overview", 662, 441, "Four panels: one-shot, a single model call, then three single-agent patterns. ReAct, plan-and-execute and reflection.", lambda c: c.place(0, 0, 1.16, overview))
 figure(OUT, "react", 520, 302, "A model picks an action, a tool runs it and returns the result. This repeats until the model answers.", react)
 figure(OUT, "plan", 540, 226, "A planner writes steps, an executor does them, and if tests fail the planner plans again.", plan)
 figure(OUT, "reflect", 520, 142, "A worker makes a fix, a critic says what is wrong, and the worker tries again.", reflect)
 
 
 def card(c):
-    c.text(80, 150, "Single-agent patterns", size=56, weight=700, anchor="start")
-    c.text(80, 215, "ReAct, plan-and-execute, reflection", size=34, fill="note", anchor="start")
-    c.place(80, 240, 1.45, react_boxes)
+    # few, large things: the list thumbnail is only about 210px wide
+    c.text(80, 150, "Single-agent", size=112, weight=700, anchor="start")
+    c.box(80, 240, 330, 220, "ReAct", strong=True, size=56)
+    c.box(435, 240, 330, 220, "Plan", strong=False, size=56)
+    c.box(790, 240, 330, 220, "Reflect", strong=False, size=56)
 
 
 share(OUT, card)
