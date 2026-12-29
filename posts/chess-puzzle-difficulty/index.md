@@ -3,6 +3,8 @@ title: Predicting chess puzzle difficulty from 6.2 million Lichess puzzles
 date: 2026-12-21
 tags: chess, machine learning, python
 math: true
+seo_title: Predicting chess puzzle difficulty from 6.2M Lichess puzzles
+seo_description: Can a model rate a Lichess puzzle before anyone plays it? Guessing the average misses by 458 rating points; my best model misses by 158.
 description: I trained models to guess a Lichess puzzle's rating just by looking at the puzzle. Always guessing the average misses by 458 rating points. My best model misses by 158. Here is how it works, what it taught me about puzzles, and where it still fails.
 ---
 

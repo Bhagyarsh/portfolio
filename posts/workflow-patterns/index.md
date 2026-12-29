@@ -4,6 +4,7 @@ date: 2026-12-29
 tags: ai agents, llm, python
 series: Agent architectures
 part: 2
+seo_title: Workflow patterns with code: chaining, routing, parallel
 description: Three ways to arrange model calls when you know the steps in advance (chaining, routing and parallel steps), in Python, Go, TypeScript and Rust.
 ---
 

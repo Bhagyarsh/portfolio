@@ -342,6 +342,13 @@ def site_parts():
     return css, to_root(header), to_root(footer), fonts.group(1).strip(), theme_head.group(1).strip(), theme_body.group(1).strip()
 
 
+def search_title(post):
+    """The <title>: seo_title if set, with the name only when it fits in about 60 characters."""
+    title = post.get("seo_title") or post["title"]
+    named = f"{title} — Bhagyarsh Dhumal"
+    return named if len(named) <= 60 else title
+
+
 def page(parts, title, description, canonical, body, extra_head="", image=None, kind="website", script=""):
     css, header, footer, fonts, theme_head, theme_body = parts
     return f"""<!DOCTYPE html>
@@ -633,8 +640,7 @@ def build():
         ld = (
             '  <script type="application/ld+json">\n'
             + json.dumps(
-                {
-                    "@context": "https://schema.org",
+                {"@context": "https://schema.org", "@graph": [{
                     "@type": "BlogPosting",
                     "headline": post["title"],
                     "description": post["description"],
@@ -643,9 +649,16 @@ def build():
                     "image": image,
                     "wordCount": post["words"],
                     "keywords": ", ".join(post["tags"]),
-                    "author": {"@type": "Person", "name": "Bhagyarsh Dhumal", "url": SITE},
+                    "author": {"@type": "Person", "@id": f"{SITE}/#person", "name": "Bhagyarsh Dhumal", "url": f"{SITE}/"},
                     "mainEntityOfPage": url,
-                },
+                }, {
+                    "@type": "BreadcrumbList",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": i, "name": name, "item": item}
+                        for i, (name, item) in enumerate(
+                            [("Home", f"{SITE}/"), ("Writing", f"{SITE}/blog/"), (post["title"], url)], 1)
+                    ],
+                }]},
                 indent=2,
             )
             + "\n  </script>\n"
@@ -733,7 +746,7 @@ def build():
   </article>
 </div>"""
         (out / "index.html").write_text(
-            page(parts, f"{post['title']} — Bhagyarsh Dhumal", post["description"], url, body, ld,
+            page(parts, search_title(post), post.get("seo_description") or post["description"], url, body, ld,
                  image=image, kind="article", script=POST_SCRIPT + ("\n" + KATEX_SCRIPT if math else "")),
             encoding="utf-8",
         )
@@ -757,8 +770,10 @@ def build():
     </ul>
   </div>
 </div>"""
+        robots = '<meta name="robots" content="noindex, follow" />\n  ' if len(tagged) < 3 else ""
         (folder / "index.html").write_text(
-            page(parts, f"Posts tagged {tag} — Bhagyarsh Dhumal", f"Posts tagged {tag}.", f"{SITE}/blog/tags/{slugify(tag)}/", tag_body),
+            page(parts, f"Posts tagged {tag} — Bhagyarsh Dhumal", f"Posts by Bhagyarsh Dhumal tagged {tag}, newest first.",
+                 f"{SITE}/blog/tags/{slugify(tag)}/", tag_body).replace('<meta name="author"', robots + '<meta name="author"'),
             encoding="utf-8",
         )
 
@@ -830,7 +845,8 @@ def build():
 
     # sitemap
     sitemap = (DIST / "sitemap.xml").read_text(encoding="utf-8")
-    urls = [f"  <url>\n    <loc>{SITE}/blog/</loc>\n  </url>"] if posts else []
+    newest = max((p.get("updated") or p["date"] for p in posts), default="")
+    urls = [f"  <url>\n    <loc>{SITE}/blog/</loc>\n    <lastmod>{newest}</lastmod>\n  </url>"] if posts else []
     urls += [f"  <url>\n    <loc>{p['url']}</loc>\n    <lastmod>{p.get('updated') or p['date']}</lastmod>\n  </url>" for p in posts]
     home = f"<loc>{SITE}/</loc>"
     if changed := last_changed("index.html"):

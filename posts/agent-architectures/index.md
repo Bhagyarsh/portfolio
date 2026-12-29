@@ -4,6 +4,7 @@ date: 2026-12-29
 tags: ai agents, llm
 series: Agent architectures
 part: 1
+seo_title: AI agent architectures: workflow, single or multi-agent?
 description: A short map of eleven ways to arrange model calls and agents, and how to choose between workflows, a single agent and several agents.
 ---
 

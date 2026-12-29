@@ -4,6 +4,8 @@ date: 2026-12-29
 tags: ai agents, llm, python
 series: Agent architectures
 part: 4
+seo_title: Multi-agent patterns with code: handoff to blackboard
+seo_description: Five multi-agent patterns with code in Python, Go, TypeScript and Rust: handoff, orchestrator-workers, generator-verifier, group chat, blackboard.
 description: Five ways to make AI agents work together (handoff, orchestrator and workers, generator and verifier, group chat, blackboard), in Python, Go, TypeScript and Rust.
 ---
 
