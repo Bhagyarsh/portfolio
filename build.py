@@ -721,7 +721,7 @@ def build():
       <a href="https://news.ycombinator.com/submitlink?u={quoted(url, safe='')}&amp;t={share_text}" target="_blank" rel="noopener noreferrer">Hacker News</a>
       <button type="button" id="copy-link">Copy link</button></div>
     <div class="about">
-      <p><strong>Bhagyarsh Dhumal</strong> is a senior software engineer working on LLM, RAG and backend systems.</p>
+      <p><strong>Bhagyarsh Dhumal</strong> is a senior software developer working on LLM, RAG and backend systems.</p>
       <p>Found a mistake, or want to work together? <a href="/#contact">Email me</a> or <a href="/#book">book a call</a>. New posts are in the <a href="/blog/feed.xml">RSS feed</a>.</p>
     </div>
 {more}    <div class="more" id="mentions" data-url="{url}" hidden>
