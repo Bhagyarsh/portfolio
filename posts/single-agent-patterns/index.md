@@ -4,6 +4,7 @@ date: 2026-12-27
 updated: 2026-12-29
 tags: ai agents, llm, python
 series: Agent architectures
+part: 3
 description: Three ways to run a single AI agent, in Python, Go, TypeScript and Rust, using the same task for all three.
 ---
 

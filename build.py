@@ -19,6 +19,7 @@ Post front matter (first lines of index.md):
     tags: chess, machine learning     (optional; each tag gets a page under /blog/tags/)
     updated: 2027-01-05               (optional; shown next to the date)
     series: Chess puzzles             (optional; posts with the same series are linked as parts, oldest first)
+    part: 2                           (optional; sets the place in a series; unnumbered posts follow, by date)
     math: true                        (optional; turns on formulas: $x^2$ inline, $$...$$ on its own line)
     draft: true                       (optional; draft posts are skipped)
     ---
@@ -651,10 +652,10 @@ def build():
             + f'  <meta property="article:published_time" content="{post["date"]}" />\n'
         )
 
-        # the other parts of the same series, oldest first
+        # the other parts of the same series, by part number, then oldest first
         series = ""
         if post.get("series"):
-            parts_of = sorted((p for p in posts if p.get("series") == post["series"]), key=lambda p: p["when"])
+            parts_of = sorted((p for p in posts if p.get("series") == post["series"]), key=lambda p: (int(p.get("part", 99)), p["when"]))
             if len(parts_of) > 1:
                 rows = "\n".join(
                     f"        <li>{html.escape(p['title'])} (this post)</li>" if p is post

@@ -1,0 +1,75 @@
+---
+title: AI agent architectures: workflow, single agent or multi-agent?
+date: 2026-12-29
+tags: ai agents, llm
+series: Agent architectures
+part: 1
+description: A short map of eleven ways to arrange model calls and agents, and how to choose between workflows, a single agent and several agents.
+---
+
+Most of the choice comes down to one question: **who decides what happens next?** This series has eleven patterns, and this page is the map. Start with the simplest thing that could work, and add more only when it fails.[^effective]
+
+| Type | Who decides the next step |
+|---|---|
+| Workflow | Your code. The steps are fixed in advance |
+| Single agent | The model, one step at a time |
+| Multi-agent | Several agents, which share or pass on the work |
+
+## How to choose
+
+<figure class="fig"><div class="plate"><img class="wide" src="choose.svg" width="640" height="400" alt="Three questions in order. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents." loading="lazy"></div><figcaption>Ask in this order, and stop at the first yes.</figcaption></figure>
+
+"Do the job" means often enough for your purpose. You only know that by trying it on real cases, so [measure before you move down](../single-agent-patterns/#how-to-measure-them).
+
+## Workflows: your code decides
+
+Use these when you can write the steps down. [Full post, with code](../workflow-patterns/).
+
+| Pattern | What happens | Fits |
+|---|---|---|
+| [Chaining](../workflow-patterns/#chaining-one-step-feeds-the-next) | Each step feeds the next | Fixed stages |
+| [Routing](../workflow-patterns/#routing-pick-one-path) | A label picks one path | Different kinds of input |
+| [Parallel steps](../workflow-patterns/#parallel-steps-run-together-then-combine) | Calls run together and are combined | Independent checks |
+
+## Single agent: the model decides
+
+Use these when the next step depends on what the last one found. [Full post, with code](../single-agent-patterns/).
+
+| Pattern | What happens | Fits |
+|---|---|---|
+| [ReAct](../single-agent-patterns/#react-act-look-repeat) | Act, look at the result, repeat | Short jobs that change as you go |
+| [Plan-and-execute](../single-agent-patterns/#plan-and-execute-think-first) | Plan the steps, then carry them out | Longer jobs with clear steps |
+| [Reflection](../single-agent-patterns/#reflection-try-criticise-retry) | Try, criticise, retry | Answers you can check |
+
+## Multi-agent: agents share the work
+
+Use these when you can name what one agent gets wrong that a second would fix. [Full post, with code](../multi-agent-patterns/).
+
+| Pattern | What happens | Fits |
+|---|---|---|
+| [Handoff](../multi-agent-patterns/#handoff-pass-the-job-on) | One agent passes the job to another | Different kinds of request |
+| [Orchestrator and workers](../multi-agent-patterns/#orchestrator-and-workers-split-the-work) | One splits the job, others do the parts | Independent things to look into |
+| [Generator and verifier](../multi-agent-patterns/#generator-and-verifier-a-second-pair-of-eyes) | One writes, another checks | Work that can be checked |
+| [Group chat](../multi-agent-patterns/#group-chat-everyone-talks) | Agents share one conversation | Roles that need to discuss |
+| [Blackboard](../multi-agent-patterns/#blackboard-share-facts-not-messages) | Agents add to shared facts | Order not known in advance |
+
+## They combine
+
+These are building blocks. A workflow can call an agent in one of its steps, and an agent can use a workflow as a tool. There is [a short example of mixing them](../workflow-patterns/#mixing-them).
+
+The "fits" column is a rule of thumb, not a measured result.
+
+## Add-ons
+
+These work with any of the patterns. They don't change who decides the next step.
+
+| Add-on | What it does | Add it when |
+|---|---|---|
+| Evaluation | Measures whether it works | Always, from the start |
+| Safety | Limits what an agent can touch and spend | It runs code or changes things |
+| Human approval | A person checks before it acts | A mistake is hard to undo |
+| Memory | Keeps facts between runs | It keeps relearning the same things |
+
+For evaluation, there is [a script and a list of what to measure](../single-agent-patterns/#how-to-measure-them).
+
+[^effective]: Anthropic makes the same point about starting simple in [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents).

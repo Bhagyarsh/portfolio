@@ -3,6 +3,7 @@ title: Workflow patterns with code: chaining, routing and parallel steps
 date: 2026-12-29
 tags: ai agents, llm, python
 series: Agent architectures
+part: 2
 description: Three ways to arrange model calls when you know the steps in advance (chaining, routing and parallel steps), in Python, Go, TypeScript and Rust.
 ---
 
@@ -888,7 +889,7 @@ Several calls run at the same time and code combines the answers. There are two 
 
 The `majority` function is for voting. It works on short answers such as "yes" or "no", not on long text, and a tie has to be broken somehow, so use an odd number of voters. Eino's parallel block needs at least two workers.
 
-This differs from the [orchestrator](../multi-agent-patterns/#orchestrator-and-workers-split-the-work) in part 2 of this series, where a model decides the parts at run time. Here you decide them in advance.
+This differs from the [orchestrator](../multi-agent-patterns/#orchestrator-and-workers-split-the-work) in the multi-agent post, where a model decides the parts at run time. Here you decide them in advance.
 
 One more workflow, a generator with a verifier, is covered in the [multi-agent post](../multi-agent-patterns/#generator-and-verifier-a-second-pair-of-eyes).
 
@@ -908,7 +909,7 @@ For a short chain, a plain loop is easier to read than a graph. A graph starts t
 
 ## Mixing them
 
-A workflow can be the outer path, and each step can be a single model call, one agent or several. Here the router from above picks how much to spend on a failing test. `one_shot` and `react` come from [part 1](../single-agent-patterns/), and `orchestrate` from the [multi-agent post](../multi-agent-patterns/).
+A workflow can be the outer path, and each step can be a single model call, one agent or several. Here the router from above picks how much to spend on a failing test. `one_shot` and `react` come from the [single-agent post](../single-agent-patterns/), and `orchestrate` from the [multi-agent post](../multi-agent-patterns/).
 
 ```python title="mixing.py"
 def solve(task, classify):
@@ -928,7 +929,7 @@ The easy jobs stay cheap, and only the hard ones pay for more agents. It works t
 
 Collect a fixed set of failing tests, ideally from real bugs, and run each case several times, because results vary between runs. Look at the pass rate, the cost per solved task, the time, and whether a "pass" came from changing the tests. Start with one-shot as the baseline.
 
-The script below is the same one as in [part 1](../single-agent-patterns/#how-to-measure-them). `solve` is any pattern from this post, wrapped so that it returns the cost and the number of model calls it used.
+The script below is the same one as in the [single-agent post](../single-agent-patterns/#how-to-measure-them). `solve` is any pattern from this post, wrapped so that it returns the cost and the number of model calls it used.
 
 === "Python"
 

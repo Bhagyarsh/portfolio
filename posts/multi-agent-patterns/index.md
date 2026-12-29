@@ -3,12 +3,13 @@ title: Multi-agent patterns with code: handoff, orchestrator and more
 date: 2026-12-29
 tags: ai agents, llm, python
 series: Agent architectures
+part: 4
 description: Five ways to make AI agents work together (handoff, orchestrator and workers, generator and verifier, group chat, blackboard), in Python, Go, TypeScript and Rust.
 ---
 
 [One agent goes a long way](../single-agent-patterns/). This part is about what to try when it doesn't.
 
-The job is the same as last time: **a small codebase has a failing test, and it has to pass.** Here an *agent* is one model loop with its own instructions and tools, such as the ReAct loop from part 1. In the code it is an ordinary function, so each pattern is only the part that connects them.
+The job is the same as in the single-agent post: **a small codebase has a failing test, and it has to pass.** Here an *agent* is one model loop with its own instructions and tools, such as its ReAct loop. In the code it is an ordinary function, so each pattern is only the part that connects them.
 
 <figure class="fig"><div class="plate"><img class="wide" src="overview.svg" width="662" height="640" alt="Six panels: one agent, then five multi-agent patterns. Handoff, orchestrator and workers, generator and verifier, group chat, and blackboard." loading="lazy"></div><figcaption>The whole post in one picture.</figcaption></figure>
 
@@ -1009,7 +1010,7 @@ One agent writes the fix. Another checks it, and sends back problems until there
         }
         ```
 
-It looks like reflection from part 1. The difference is that the verifier starts fresh, with its own instructions and tools, so it is less likely to accept the generator's reasoning. Give it something real to check with, such as running the tests and reading the diff. A test can also be made to pass by weakening it, which is worth checking for.
+It looks like reflection in a single agent. The difference is that the verifier starts fresh, with its own instructions and tools, so it is less likely to accept the generator's reasoning. Give it something real to check with, such as running the tests and reading the diff. A test can also be made to pass by weakening it, which is worth checking for.
 
 ## Group chat: everyone talks
 
@@ -1684,7 +1685,7 @@ It suits jobs where the order isn't known in advance, and adding a specialist do
 
 ## Is the second agent worth it?
 
-Run your cases with one agent first. That is the baseline. Then run the multi-agent version on the same cases, with the same model, using the [script from part 1](../single-agent-patterns/#how-to-measure-them). Count the cost of every agent. Keep the extra ones only if they solve more cases, or solve as many for less money or time.
+Run your cases with one agent first. That is the baseline. Then run the multi-agent version on the same cases, with the same model, using the [script from the single-agent post](../single-agent-patterns/#how-to-measure-them). Count the cost of every agent. Keep the extra ones only if they solve more cases, or solve as many for less money or time.
 
 When it does worse, read the runs and look for the usual failure of that pattern:
 
