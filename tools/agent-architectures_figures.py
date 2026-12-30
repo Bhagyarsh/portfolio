@@ -13,7 +13,8 @@ OUT = ROOT / "posts" / "agent-architectures"
 
 
 def choose(c):
-    rows = (("Does one model call\ndo the job?", "One-shot\njust ask"),
+    rows = (("Can rules or a trained\nmodel do it?", "No LLM\nrules, ML or DL"),
+            ("Does one LLM call\ndo the job?", "One-shot\njust ask"),
             ("Do you know the\nsteps in advance?", "Workflow\nyour code decides"),
             ("Can one agent\ndo the job?", "Single agent\nthe model decides"),
             (None, "Multi-agent\nagents share the work"))
@@ -31,7 +32,7 @@ def choose(c):
 
 
 # narrow enough to read on a phone without swiping
-figure(OUT, "choose", 360, 368, "Three questions in order. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents.", choose)
+figure(OUT, "choose", 360, 468, "Four questions in order. If rules or a trained model can do the job, you don't need an LLM. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents.", choose)
 
 
 def card(c):

@@ -4,6 +4,7 @@ date: 2026-12-29
 tags: ai agents, llm
 series: Agent architectures
 part: 1
+updated: 2026-12-30
 seo_title: AI agent architectures: workflow, single or multi-agent?
 description: A short map of eleven ways to arrange model calls and agents, and how to choose between workflows, a single agent and several agents.
 ---
@@ -18,9 +19,31 @@ Most of the choice comes down to one question: **who decides what happens next?*
 
 ## How to choose
 
-<figure class="fig"><div class="plate"><img src="choose.svg" width="360" height="368" alt="Three questions in order. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents." loading="lazy"></div><figcaption>Ask in this order, and stop at the first yes.</figcaption></figure>
+<figure class="fig"><div class="plate"><img src="choose.svg" width="360" height="468" alt="Four questions in order. If rules or a trained model can do the job, you don't need an LLM. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents." loading="lazy"></div><figcaption>Ask in this order, and stop at the first yes.</figcaption></figure>
 
 "Do the job" means often enough for your purpose. You only know that by trying it on real cases, so [measure before you move down](../single-agent-patterns/#how-to-measure-them).
+
+## Do you need an LLM at all?
+
+Ask this before picking a pattern. An LLM costs money on every call and can answer differently each time, so use something simpler when it does the job.
+
+| Tool | Use it when | For example |
+|---|---|---|
+| Rules | You can write down the logic | Checking that an invoice total matches its lines |
+| Classic ML | You have labelled rows and want a number or a label | Predicting which customers may leave |
+| Deep learning | The input is images, sound or other raw data, and you have many examples | Spotting defects in product photos |
+| LLM | The input is free text that rules can't cover, or you have to write text back | Answering questions from documents |
+
+Consider them in this order, and move to the next only for a reason you can point to:
+
+1. **Start with rules.** Move on when the list of exceptions keeps growing, or you can't say what the rule is.
+2. **Try classic ML** if you have past examples with the right answers. Move on when useful signals are hard to turn into columns, as with images or audio.
+3. **Use deep learning** when the model has to learn those signals from raw data. It needs more data and compute.
+4. **Use an LLM** when the job is language: varied wording, documents, or writing a reply. It also helps for a first version when you have no labelled data yet.
+
+This is a rule of thumb, not a strict ladder. A text task can go straight to an LLM, and move to a small trained model later if cost or speed becomes a problem.
+
+I didn't use an LLM to [predict chess puzzle difficulty](../chess-puzzle-difficulty/). Boosted trees and graph networks learned it from millions of rated puzzles. These can also sit inside an agent: a rule checks the model's output, or a small model picks the route.
 
 ## Workflows: your code decides
 
