@@ -56,6 +56,20 @@ This is a rule of thumb, not a strict ladder. A text task can go straight to an 
 
 I didn't use an LLM to [predict chess puzzle difficulty](../chess-puzzle-difficulty/). Boosted trees and graph networks learned it from millions of rated puzzles. These can also sit inside an agent: a rule checks the model's output, or a small model picks the route.
 
+## Prompt, RAG or fine-tuning?
+
+If you do need an LLM, there are three ways to make it fit your job. Start with the prompt, and add the others for the problem they solve.
+
+| Approach | Use it when | Cost | Watch out for |
+|---|---|---|---|
+| Better prompt | The model knows enough but answers the wrong way | Lowest | A long prompt is paid for on every call |
+| RAG | It lacks facts: your documents, or data that changes | A search index, plus longer prompts | A bad search gives a bad answer |
+| Fine-tuning | It has the facts but won't keep a format, tone or task, even with examples | Training data and training runs | Retraining when the job changes |
+
+RAG (retrieval-augmented generation) searches your own material and puts what it finds in the prompt. Fine-tuning trains a model further on your examples. In short: **RAG for what the model should know, fine-tuning for how it should behave.** You can use both.
+
+Before changing anything, collect some real questions with the answers you expect. Then you can tell whether a change [made it better](../single-agent-patterns/#how-to-measure-them).
+
 ## Workflows: your code decides
 
 Use these when you can write the steps down. [Full post, with code](../workflow-patterns/).
