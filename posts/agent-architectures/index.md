@@ -34,6 +34,17 @@ Ask this before picking a pattern. An LLM costs money on every call and can answ
 | Deep learning | The input is images, sound or other raw data, and you have many examples | Spotting defects in product photos |
 | LLM | The input is free text that rules can't cover, or you have to write text back | Answering questions from documents |
 
+On cost, speed and predictability they compare roughly like this:
+
+| Tool | Cost to run | Speed | Predictability |
+|---|---|---|---|
+| Rules | Near zero | Fastest | Same answer every time, and you can see why |
+| Classic ML | Very low | Fast | Same answer for the same input, sometimes wrong |
+| Deep learning | Low to medium, often a GPU | Fast to medium | Same answer for the same input, hard to explain |
+| LLM | Highest, paid per token or in GPUs | Slowest, often seconds | Can differ between runs |
+
+These are typical cases, not measurements. A large model you train yourself can cost more than a small LLM, and building or training has its own cost.
+
 Consider them in this order, and move to the next only for a reason you can point to:
 
 1. **Start with rules.** Move on when the list of exceptions keeps growing, or you can't say what the rule is.
