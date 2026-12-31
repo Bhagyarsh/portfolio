@@ -123,6 +123,11 @@ BLOG_CSS = """
     .post h2 .anchor, .post h3 .anchor { margin-left: 8px; color: var(--muted); text-decoration: none; font-weight: 400; }
     .post h2:hover .anchor, .post h3:hover .anchor, .post .anchor:focus { color: var(--accent); }
     .post h2, .post h3 { scroll-margin-top: 20px; }
+    .post .anchor { display: inline-block; min-width: 28px; text-align: center; }
+    .case figure.answer, .case:has(.reveal[open]) figure.ask { display: none; }
+    .case:has(.reveal[open]) figure.answer { display: block; }
+    .skips { font-size: 15px; color: var(--muted); }
+    .reveal summary { cursor: pointer; font-family: var(--mono); font-size: 13px; color: var(--muted); padding: 8px 0; }
     /* Code is drawn as an editor window: one title bar, then numbered lines.
        === "Python" blocks in a post become the tabs in that bar (up to 8). Tabs nested inside one
        of them are listed as files in a sidebar. */
@@ -183,7 +188,7 @@ BLOG_CSS = """
       .post > .tabbed-set .hl code > span[id^="__span"] { padding-left: 0; text-indent: 0; }
     }
     /* the file sidebar */
-    .post > .tabbed-set .tabbed-set { display: grid; grid-template-columns: 184px minmax(0, 1fr); --tab-on: color-mix(in srgb, var(--accent) 14%, transparent); --tab-line: none; }
+    .post > .tabbed-set .tabbed-set { display: grid; grid-template-columns: minmax(184px, max-content) minmax(0, 1fr); --tab-on: color-mix(in srgb, var(--accent) 14%, transparent); --tab-line: none; }
     .post > .tabbed-set .tabbed-set > .tabbed-labels { grid-area: 1 / 1; flex-direction: column; height: auto; margin: 0; padding: 8px 0; border-radius: 0 0 0 7px; box-shadow: inset -1px 0 var(--line); }
     .post > .tabbed-set .tabbed-set > .tabbed-labels > label { height: 32px; border: 0; }
     .post > .tabbed-set .tabbed-set > .tabbed-content { grid-area: 1 / 2; min-width: 0; }
@@ -250,7 +255,7 @@ BLOG_CSS = """
     .more .meta { margin-left: 8px; }
     #mentions li { overflow-wrap: anywhere; }
     #comments { margin: 0 0 30px; }
-    #comments:not(:has(.giscus-frame:not(.giscus-frame--loading)))::before { content: 'Loading comments…'; display: block; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+    #comments:not(.failed):not(:has(.giscus-frame:not(.giscus-frame--loading)))::before { content: 'Loading comments…'; display: block; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--muted); }
     .search { width: 100%; font: inherit; font-size: 16px; color: var(--strong); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin-bottom: 22px; }
     .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .search::placeholder { color: var(--muted); }
@@ -260,7 +265,8 @@ BLOG_CSS = """
       .case { flex-direction: column; gap: 12px; }
       .case figure.fig { flex: none; width: 100%; max-width: 320px; }
       .post table { display: block; overflow-x: auto; }
-      .thumb { flex: none; width: 100%; }
+      .thumb { display: none; }
+      .tags a { padding: 9px 0; }
       .post-head h1 { font-size: 29px; }
       .post h2 { font-size: 21px; }
       figure.fig .plate { padding: 10px; overflow-x: auto; }
@@ -434,12 +440,29 @@ def tag_links(post):
     return "".join(f'<a href="/blog/tags/{slugify(t)}/">#{html.escape(t)}</a>' for t in post["tags"])
 
 
+def series_order(posts):
+    """The same posts, with each series together in part order where its newest post would be."""
+    out = []
+    for post in posts:
+        if post in out:
+            continue
+        if not post.get("series"):
+            out.append(post)
+            continue
+        parts_of = sorted((p for p in posts if p.get("series") == post["series"]), key=lambda p: (int(p.get("part", 99)), p["when"]))
+        if len(parts_of) > 1:
+            for n, p in enumerate(parts_of, 1):
+                p.setdefault("part_label", f"Part {n} of {len(parts_of)} · ")  # set once, from the full list
+        out += parts_of
+    return out
+
+
 def post_item(p):
     return f"""      <li data-slug="{p['slug']}">
         {p['thumb']}
         <div>
           <a class="title" href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>
-          <div class="meta">{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span> <span class="tags">{tag_links(p)}</span></div>
+          <div class="meta">{p.get('part_label', '')}{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span> <span class="tags">{tag_links(p)}</span></div>
           <p>{html.escape(p['description'])}</p>
         </div>
       </li>"""
@@ -483,6 +506,33 @@ POST_SCRIPT = """<div id="progress"></div>
   var link = document.getElementById('copy-link');
   if (link) copier(link, function () { return location.href.split('#')[0]; }, 'Copy link');
 
+  // choosing a language in one code block chooses it in all of them, and is remembered
+  var sets = [].slice.call(document.querySelectorAll('.post > .tabbed-set'));
+  function choose(name, from) {
+    sets.forEach(function (set) {
+      if (set === from) return;
+      set.querySelectorAll(':scope > .tabbed-labels > label').forEach(function (label) {
+        if (label.textContent === name) document.getElementById(label.htmlFor).checked = true;
+      });
+    });
+  }
+  sets.forEach(function (set) {
+    set.querySelectorAll(':scope > input').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var name = set.querySelector('label[for="' + input.id + '"]').textContent, top = set.getBoundingClientRect().top;
+        choose(name, set);
+        window.scrollBy(0, set.getBoundingClientRect().top - top);  // blocks above may have changed height
+        try { localStorage.setItem('lang', name); } catch (e) {}
+      });
+    });
+  });
+  try { var saved = localStorage.getItem('lang'); if (saved) choose(saved); } catch (e) {}
+
+  // anything that scrolls sideways can be focused and scrolled with the keyboard
+  document.querySelectorAll('.post .plate, .post table').forEach(function (el) {
+    if (el.scrollWidth > el.clientWidth + 2) { el.tabIndex = 0; el.setAttribute('aria-label', 'Scrolls sideways'); }
+  });
+
   // comments (giscus), in the page's current theme
   var comments = document.getElementById('comments');
   if (comments) whenNear([comments], function () {
@@ -494,6 +544,14 @@ POST_SCRIPT = """<div id="progress"></div>
       theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark' };
     for (var key in settings) g.setAttribute('data-' + key, settings[key]);
     comments.appendChild(g);
+    setTimeout(function () {
+      if (comments.querySelector('.giscus-frame:not(.giscus-frame--loading)')) return;
+      var note = document.createElement('p'), a = document.createElement('a');
+      a.href = 'https://github.com/' + comments.dataset.repo + '/discussions'; a.textContent = 'See them on GitHub';
+      note.append("Comments didn't load. ", a, '.');
+      comments.replaceChildren(note);
+      comments.classList.add('failed');
+    }, 15000);
   });
 
   // webmentions: other sites that linked to this post; nothing is shown when there are none
@@ -530,12 +588,19 @@ SEARCH_SCRIPT = """<script>
       li.hidden = !ok; if (ok) shown++;
     });
     none.hidden = shown > 0;
+    count.textContent = terms.length ? shown + (shown === 1 ? ' post' : ' posts') : '';
+    history.replaceState(null, '', terms.length ? '?q=' + encodeURIComponent(input.value) : location.pathname);
   }
-  input.addEventListener('focus', function () {
+  var count = document.getElementById('match-count');
+  document.getElementById('clear-search').addEventListener('click', function () { input.value = ''; run(); input.focus(); });
+  function load() {
     if (index) return;
     fetch('/blog/search.json').then(function (r) { return r.json(); }).then(function (d) { index = d; run(); }).catch(function () {});
-  }, { once: true });
+  }
+  input.addEventListener('focus', load, { once: true });
   input.addEventListener('input', run);
+  var asked = new URLSearchParams(location.search).get('q');
+  if (asked) { input.value = asked; run(); load(); }
 </script>"""
 
 
@@ -616,6 +681,7 @@ def build():
                 continue
             posts.append(post)
     posts.sort(key=lambda p: p["when"], reverse=True)
+    listed = series_order(posts)
 
     # the home page lists the newest posts where it has the <!-- posts --> marker
     home = (DIST / "index.html").read_text(encoding="utf-8")
@@ -628,12 +694,12 @@ def build():
           <p>{html.escape(p['description'])}</p>
           <div class="meta">{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span></div>
         </div>"""
-        for p in posts[:3]
+        for p in listed[:3]
     )
     # and the terminal's `blog` command gets every post
     if "<!-- post-list -->" not in home:
         fail("index.html has no <!-- post-list --> marker")
-    every = json.dumps([[p["title"], f"/blog/{p['slug']}/"] for p in posts]).replace("<", "\\u003c")
+    every = json.dumps([[p["title"], f"/blog/{p['slug']}/"] for p in listed]).replace("<", "\\u003c")
     (DIST / "index.html").write_text(home.replace("<!-- posts -->", listing).replace("<!-- post-list -->", every), encoding="utf-8")
     parts = site_parts()
 
@@ -714,7 +780,7 @@ def build():
             rows = "\n".join(f'        <li><a href="/blog/{p["slug"]}/">{html.escape(p["title"])}</a><span class="meta">{p["minutes"]} min</span></li>'
                              for p in related)
             more = f"""    <div class="more">
-      <h2>Related posts</h2>
+      <h2>More posts</h2>
       <ul>
 {rows}
       </ul>
@@ -727,7 +793,7 @@ def build():
         toc = ""
         if len(headings) >= 3:
             rows = "\n".join(f'        <li><a href="#{i}">{html.escape(html.unescape(name))}</a></li>' for i, name in headings)
-            toc = f"""    <details class="toc" open>
+            toc = f"""    <details class="toc">
       <summary>On this page</summary>
       <ol>
 {rows}
@@ -742,9 +808,15 @@ def build():
         newer = posts[number - 1] if number > 0 else None
         older = posts[number + 1] if number + 1 < len(posts) else None
         nearby = ""
+        words = ("Older", "Newer")
+        if post.get("series") and len(parts_of) > 1:
+            at = parts_of.index(post)
+            older = parts_of[at - 1] if at else None
+            newer = parts_of[at + 1] if at + 1 < len(parts_of) else None
+            words = ("Previous part", "Next part")
         if newer or older:
-            left = f'<div><span>Older</span><a href="/blog/{older["slug"]}/">{html.escape(older["title"])}</a></div>' if older else "<div></div>"
-            right = f'<div><span>Newer</span><a href="/blog/{newer["slug"]}/">{html.escape(newer["title"])}</a></div>' if newer else "<div></div>"
+            left = f'<div><span>{words[0]}</span><a href="/blog/{older["slug"]}/">{html.escape(older["title"])}</a></div>' if older else "<div></div>"
+            right = f'<div><span>{words[1]}</span><a href="/blog/{newer["slug"]}/">{html.escape(newer["title"])}</a></div>' if newer else "<div></div>"
             nearby = f'    <div class="nearby">{left}{right}</div>\n'
         body = f"""<div class="post-wrap">
   <div class="post-head">
@@ -784,7 +856,7 @@ def build():
     for tag, tagged in tags.items():
         folder = DIST / "blog" / "tags" / slugify(tag)
         folder.mkdir(parents=True)
-        rows = "\n".join(post_item(p) for p in tagged)
+        rows = "\n".join(post_item(p) for p in series_order(tagged))
         tag_body = f"""<div class="post-wrap">
   <div class="post-head"><h1>#{html.escape(tag)}</h1>
     <div class="byline"><a href="/blog/">All posts</a></div>
@@ -814,7 +886,7 @@ def build():
     )
 
     # blog index
-    items = "\n".join(post_item(p) for p in posts)
+    items = "\n".join(post_item(p) for p in listed)
     empty = "" if posts else "<p>Nothing here yet.</p>"
     index_body = f"""<div class="post-wrap">
   <div class="post-head"><h1>Writing</h1>
@@ -822,10 +894,11 @@ def build():
   </div>
   <div class="post">
     <input class="search" id="search" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off">
+    <p class="meta" id="match-count" role="status"></p>
     <ul class="list">
 {items}
     </ul>
-    <p id="no-match" hidden>No posts match.</p>
+    <p id="no-match" hidden>No posts match. <button type="button" id="clear-search">Clear search</button></p>
 {empty}
   </div>
 </div>"""

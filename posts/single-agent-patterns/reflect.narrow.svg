@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 292" width="340" height="292" role="img" aria-label="A worker makes a fix, a critic says what is wrong, and the worker tries again."><defs><marker id="head-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A8983"/></marker></defs>
+<style>@media (prefers-reduced-motion: no-preference){@keyframes s0-0{0%{opacity:1}12.50%{opacity:0}}.s0-0{animation:s0-0 11.2s step-end 2}@keyframes s3-3{0%{opacity:0}37.50%{opacity:1}50.00%{opacity:0}}.s3-3{animation:s3-3 11.2s step-end 2}@keyframes s2-2{0%{opacity:0}25.00%{opacity:1}37.50%{opacity:0}}.s2-2{animation:s2-2 11.2s step-end 2}@keyframes s1-1{0%{opacity:0}12.50%{opacity:1}25.00%{opacity:0}}.s1-1{animation:s1-1 11.2s step-end 2}@keyframes s4-4{0%{opacity:0}50.00%{opacity:1}62.50%{opacity:0}}.s4-4{animation:s4-4 11.2s step-end 2}@keyframes s0-2{0%{opacity:1}37.50%{opacity:0}}.s0-2{animation:s0-2 11.2s step-end 2}@keyframes s3-7{0%{opacity:0}37.50%{opacity:1}}.s3-7{animation:s3-7 11.2s step-end 2}@keyframes s1-3{0%{opacity:0}12.50%{opacity:1}50.00%{opacity:0}}.s1-3{animation:s1-3 11.2s step-end 2}@keyframes s4-7{0%{opacity:0}50.00%{opacity:1}}.s4-7{animation:s4-7 11.2s step-end 2}@keyframes s0-1{0%{opacity:1}25.00%{opacity:0}}.s0-1{animation:s0-1 11.2s step-end 2}@keyframes s2-7{0%{opacity:0}25.00%{opacity:1}}.s2-7{animation:s2-7 11.2s step-end 2}@keyframes flow{to{stroke-dashoffset:-24}}.flow{animation:flow .8s linear 28}}</style>
+<rect x="70" y="30" width="200" height="60" rx="6" fill="#1F1F1D" stroke="#8A8983"/>
+<text x="170" y="56.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#E8E6E1" text-anchor="middle" font-weight="400">Worker</text>
+<text x="170" y="73.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#E8E6E1" text-anchor="middle" font-weight="400">makes a fix</text>
+<rect x="70" y="140" width="200" height="60" rx="6" fill="#0F3D31" stroke="#00C896"/>
+<text x="170" y="166.23" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#E8E6E1" text-anchor="middle" font-weight="400">Critic</text>
+<text x="170" y="183.13" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#E8E6E1" text-anchor="middle" font-weight="400">same model</text>
+<polyline points="120,90 120,140" fill="none" stroke="#8A8983" stroke-width="1.3" marker-end="url(#head-mute)"/>
+<polyline points="220,140 220,90" fill="none" stroke="#8A8983" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#head-mute)"/>
+<text x="112" y="119" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#9A9993" text-anchor="end" font-weight="400">attempt</text>
+<text x="228" y="119" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#9A9993" text-anchor="start" font-weight="400">what is wrong</text>
+<g class="s0-0" opacity="0">
+<rect x="70" y="30" width="200" height="60" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s3-3" opacity="0">
+<rect x="70" y="30" width="200" height="60" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="70" y="140" width="200" height="60" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="120,90 120,140" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s4-4" opacity="0">
+<polyline class="flow" points="120,90 120,140" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<polyline class="flow" points="220,140 220,90" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s0-2" opacity="0">
+<text x="170" y="20" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#00C896" text-anchor="middle" font-weight="400">try 1</text>
+</g>
+<g class="s3-7">
+<text x="170" y="20" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#00C896" text-anchor="middle" font-weight="400">try 2</text>
+</g>
+<g class="s1-3" opacity="0">
+<text x="170" y="220" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#00C896" text-anchor="middle" font-weight="700">tests fail</text>
+</g>
+<g class="s4-7">
+<text x="170" y="220" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#00C896" text-anchor="middle" font-weight="700">tests pass</text>
+</g>
+<text x="70" y="248" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#9A9993" text-anchor="start" font-weight="400">feedback</text>
+<g class="s0-1" opacity="0">
+<rect x="70" y="258" width="200" height="28" rx="5" fill="#1F1F1D" stroke="#4A4A46"/>
+<text x="170" y="276" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#E8E6E1" text-anchor="middle" font-weight="400">empty</text>
+</g>
+<g class="s2-7">
+<rect x="70" y="258" width="200" height="28" rx="5" fill="#1F1F1D" stroke="#4A4A46"/>
+<text x="170" y="276" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#E8E6E1" text-anchor="middle" font-weight="400">fails on an empty list</text>
+</g>
+</svg>

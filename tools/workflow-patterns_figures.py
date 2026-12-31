@@ -118,6 +118,98 @@ figure(OUT, "parallel", 560, 300, "Three reviewers look at one change at the sam
 figure(OUT, "graph", 500, 216, "A graph with three steps: write a fix, run tests, and either loop back or end.", graph)
 
 
+def overview_narrow(c):
+    """The same panels as overview, one under the other and a little larger."""
+    overview(c)
+    starts = [i for i, part in enumerate(c.parts) if 'width="270" height="176"' in part]
+    stacked = []
+    for k, (a, b) in enumerate(zip(starts, starts[1:] + [len(c.parts)])):
+        x, y = (float(c.parts[a].split(f'{key}="')[1].split('"')[0]) for key in ("x", "y"))
+        stacked += [f'<g transform="translate({8 - 1.2 * x:g} {8 + k * 222 - 1.2 * y:g}) scale(1.2)">', *c.parts[a:b], "</g>"]
+    c.parts[:] = stacked
+
+
+def chain_narrow(c):
+    for y, label in ((10, "Find\nthe cause"), (130, "Write\nthe fix"), (250, "Explain\nthe change")):
+        c.box(20, y, 200, 60, label)
+    for y in (70, 190):
+        c.arrow((120, y), (120, y + 60))
+        c.text(112, y + 34, "check", size=12, fill="note", anchor="end")
+    c.arrow((122, 100), (200, 100), dashed=True)
+    c.text(208, 104, "fails: stop here", size=12, fill="note", anchor="start")
+    t = Timeline(c, 6)
+    t.glow(20, 10, 200, 60, 0)
+    t.flow(1, (120, 70), (120, 130))
+    t.glow(20, 130, 200, 60, 2)
+    t.flow(3, (120, 190), (120, 250))
+    t.glow(20, 250, 200, 60, 4)
+    t.finish()
+
+
+def fan_out(y):
+    """From the box at the top, down the left side, into the box whose top is y."""
+    return (70, 38), (30, 38), (30, y + 28), (70, y + 28)
+
+
+def fan_in(y, end):
+    """Out of the box whose top is y, down the right side, into the box whose top is end."""
+    return (270, y + 28), (310, y + 28), (310, end + 28), (270, end + 28)
+
+
+def routing_narrow(c):
+    c.box(70, 10, 200, 56, "Router\nlabels the failure", strong=True)
+    for y, label in ((96, "Code fixer\nwrong result"), (172, "Test fixer\noutdated test"), (248, "Ask a person\nanything else")):
+        c.box(70, y, 200, 56, label)
+        c.arrow(*fan_out(y))
+    t = Timeline(c, 4)
+    t.glow(70, 10, 200, 56, 0)
+    t.flow(1, *fan_out(96))
+    t.glow(70, 96, 200, 56, 2)
+    t.finish()
+
+
+def parallel_narrow(c):
+    spots = ((96, "Reviewer\nbugs"), (172, "Reviewer\nsecurity"), (248, "Reviewer\ntests"))
+    c.box(70, 10, 200, 56, "One change")
+    for y, label in spots:
+        c.box(70, y, 200, 56, label)
+        c.arrow(*fan_out(y))
+        c.arrow(*fan_in(y, 338))
+    c.box(70, 338, 200, 56, "Code combines\nthe answers", strong=True)
+    t = Timeline(c, 5)
+    t.glow(70, 10, 200, 56, 0)
+    for y, _ in spots:
+        t.flow(1, *fan_out(y))
+        t.glow(70, y, 200, 56, 2)
+        t.flow(3, *fan_in(y, 338))
+    t.glow(70, 338, 200, 56, 4)
+    t.finish()
+
+
+def graph_narrow(c):
+    c.box(120, 10, 130, 44, "Start")
+    c.box(120, 94, 130, 44, "Write fix", strong=True)
+    c.box(120, 194, 130, 44, "Run tests")
+    c.box(120, 294, 130, 44, "End")
+    c.arrow((185, 54), (185, 94))
+    c.arrow((185, 138), (185, 194))
+    c.arrow((185, 238), (185, 294))
+    c.arrow((120, 216), (102, 216), (102, 116), (120, 116), dashed=True)
+    c.text(94, 162, "fail: edge", size=12, fill="note", anchor="end")
+    c.text(94, 178, "back, a loop", size=12, fill="note", anchor="end")
+    c.text(196, 270, "pass", size=12, fill="note", anchor="start")
+    c.text(258, 120, "node: a step", size=12, fill="note", anchor="start")
+    c.text(196, 170, "edge", size=12, fill="note", anchor="start")
+    c.text(170, 366, "State: the data each step reads and updates", size=12, fill="note")
+
+
+figure(OUT, "overview.narrow", 340, 894, "Four panels: one-shot, then three workflow patterns. Chaining, routing and parallel steps.", overview_narrow)
+figure(OUT, "chain.narrow", 340, 320, "Three steps run in order with a check between them, and the chain stops when a check fails.", chain_narrow)
+figure(OUT, "routing.narrow", 340, 314, "A router labels the failure and sends it to one of three handlers.", routing_narrow)
+figure(OUT, "parallel.narrow", 340, 404, "Three reviewers look at one change at the same time, and code combines their answers.", parallel_narrow)
+figure(OUT, "graph.narrow", 340, 378, "A graph with three steps: write a fix, run tests, and either loop back or end.", graph_narrow)
+
+
 def card(c):
     # few, large things: the list thumbnail is only about 210px wide
     c.text(80, 150, "Workflows", size=112, weight=700, anchor="start")

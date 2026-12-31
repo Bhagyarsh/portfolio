@@ -210,6 +210,122 @@ figure(OUT, "separate", 360, 284, "Untrusted text goes to a reader agent that ca
 figure(OUT, "story", 360, 210, "An orchestrator starts two workers and a verifier. All share one run id, and the log records each agent, which one started it and what passed between them.", story)
 
 
+def overview_narrow(c):
+    """The same panels as overview, one under the other and a little larger."""
+    overview(c)
+    starts = [i for i, part in enumerate(c.parts) if 'width="270" height="176"' in part]
+    stacked = []
+    for k, (a, b) in enumerate(zip(starts, starts[1:] + [len(c.parts)])):
+        x, y = (float(c.parts[a].split(f'{key}="')[1].split('"')[0]) for key in ("x", "y"))
+        stacked += [f'<g transform="translate({8 - 1.2 * x:g} {8 + k * 222 - 1.2 * y:g}) scale(1.2)">', *c.parts[a:b], "</g>"]
+    c.parts[:] = stacked
+
+
+def handoff_narrow(c):
+    for y, label in zip((10, 110, 210), ("Triage\nreads the failure", "Code fixer\nedits the code", "Test fixer\nedits the test")):
+        c.box(70, y, 200, 60, label, strong=y == 110)
+    c.arrow((170, 70), (170, 110))
+    c.arrow((170, 170), (170, 210), dashed=True)
+    c.text(182, 94, "bug", size=12, fill="note", anchor="start")
+    c.text(182, 194, "if not", size=12, fill="note", anchor="start")
+    t = Timeline(c, 4)
+    t.glow(70, 10, 200, 60, 0)
+    t.flow(1, (170, 70), (170, 110))
+    t.glow(70, 110, 200, 60, 2)
+    t.finish()
+
+
+def fan_out(y):
+    """From the box at the top, down the left side, into the box whose top is y."""
+    return (70, 38), (30, 38), (30, y + 28), (70, y + 28)
+
+
+def fan_in(y, end):
+    """Out of the box whose top is y, down the right side, into the box whose top is end."""
+    return (270, y + 28), (310, y + 28), (310, end + 28), (270, end + 28)
+
+
+def orchestrator_narrow(c):
+    c.box(70, 10, 200, 56, "Orchestrator\nsplits the job", strong=True)
+    ys = (96, 172, 248)
+    for y, label in zip(ys, ("Worker\nreads the parser", "Worker\nreads the tests", "Worker\nreads the history")):
+        c.box(70, y, 200, 56, label)
+    c.box(70, 338, 200, 56, "Orchestrator\ncombines", strong=True)
+    for y in ys:
+        c.arrow(*fan_out(y))
+        c.arrow(*fan_in(y, 338))
+    t = Timeline(c, 5)
+    t.glow(70, 10, 200, 56, 0)
+    for y in ys:
+        t.flow(1, *fan_out(y))
+        t.glow(70, y, 200, 56, 2)
+        t.flow(3, *fan_in(y, 338))
+    t.glow(70, 338, 200, 56, 4)
+    t.finish()
+
+
+def verifier_narrow(c):
+    c.box(70, 10, 200, 60, "Generator\nwrites the fix")
+    c.box(70, 120, 200, 60, "Verifier\nfresh context", strong=True)
+    c.arrow((120, 70), (120, 120))
+    c.arrow((220, 120), (220, 70), dashed=True)
+    c.text(112, 99, "the change", size=12, fill="note", anchor="end")
+    c.text(228, 99, "problems", size=12, fill="note", anchor="start")
+    c.arrow((170, 180), (170, 220))
+    c.text(182, 204, "none", size=12, fill="note", anchor="start")
+    c.box(70, 220, 200, 40, "Done")
+    t = Timeline(c, 7)
+    t.glow(70, 10, 200, 60, 0, 3)
+    t.flow(1, (120, 70), (120, 120))
+    t.glow(70, 120, 200, 60, 2, 5)
+    t.flow(2, (220, 120), (220, 70))
+    t.flow(4, (120, 70), (120, 120))
+    t.flow(5, (170, 180), (170, 220))
+    t.glow(70, 220, 200, 40, 6)
+    t.finish()
+
+
+def group_narrow(c):
+    c.box(70, 10, 200, 56, "Manager\npicks who speaks", strong=True)
+    agents = ((96, "Coder"), (172, "Tester"), (248, "Reviewer"))
+    for y, label in agents:
+        c.box(70, y, 200, 56, label)
+        c.arrow(*fan_out(y))
+        c.arrow((270, y + 28), (310, y + 28), (310, 338), dashed=True)
+    c.box(20, 338, 310, 56, "Shared chat:\neveryone reads all of it")
+    t = Timeline(c, 7)
+    for i, (y, _) in enumerate(agents):
+        t.glow(70, 10, 200, 56, 2 * i)
+        t.glow(70, y, 200, 56, 2 * i + 1)
+        t.flow(2 * i + 1, (270, y + 28), (310, y + 28), (310, 338))
+    t.finish()
+
+
+def blackboard_narrow(c):
+    spots = ((8, 10, "Log reader\nadds the error"), (182, 10, "Code searcher\nadds the cause"),
+             (95, 214, "Fixer\nadds the fix"))
+    c.box(70, 110, 200, 60, "Blackboard\nshared facts", strong=True)
+    for x, y, label in spots:
+        c.box(x, y, 150, 56, label)
+    paths = (((100, 66), (100, 110)), ((240, 66), (240, 110)), ((170, 214), (170, 170)))
+    for path in paths:
+        c.arrow(*path)
+    t = Timeline(c, 7)
+    for i, ((x, y, _), path) in enumerate(zip(spots, paths)):
+        t.glow(x, y, 150, 56, 2 * i)
+        t.flow(2 * i + 1, *path)
+        t.glow(70, 110, 200, 60, 2 * i + 1)
+    t.finish()
+
+
+figure(OUT, "overview.narrow", 340, 1338, "Six panels: one agent, then five multi-agent patterns. Handoff, orchestrator and workers, generator and verifier, group chat, and blackboard.", overview_narrow)
+figure(OUT, "handoff.narrow", 340, 280, "A triage agent reads the failure and passes the job to a code fixer, which can pass it on to a test fixer.", handoff_narrow)
+figure(OUT, "orchestrator.narrow", 340, 404, "An orchestrator splits the job between three workers that run side by side, then combines what they found.", orchestrator_narrow)
+figure(OUT, "verifier.narrow", 340, 270, "A generator writes a fix, a separate verifier returns problems, and the work is done when there are none.", verifier_narrow)
+figure(OUT, "group.narrow", 340, 404, "A manager picks which agent speaks next, and every agent writes to one shared chat.", group_narrow)
+figure(OUT, "blackboard.narrow", 340, 280, "Three specialists each add what they know to a shared blackboard when they are able to.", blackboard_narrow)
+
+
 def card(c):
     # few, large things: the list thumbnail is only about 210px wide
     c.text(80, 150, "Multi-agent", size=112, weight=700, anchor="start")

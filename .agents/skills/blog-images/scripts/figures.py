@@ -109,9 +109,10 @@ class Timeline:
 
     def finish(self):
         total = self.steps * STEP
-        css = "".join(f"@keyframes {n}{{{f}}}.{n}{{animation:{n} {total:g}s step-end infinite}}"
+        css = "".join(f"@keyframes {n}{{{f}}}.{n}{{animation:{n} {total:g}s step-end 2}}"
                       for n, f in self.rules.items())
-        css += "@keyframes flow{to{stroke-dashoffset:-24}}.flow{animation:flow .8s linear infinite}"
+        # twice through, then the still picture; the dashes keep moving for as long as that takes
+        css += f"@keyframes flow{{to{{stroke-dashoffset:-24}}}}.flow{{animation:flow .8s linear {2 * total / .8:g}}}"
         self.c.parts.insert(0, f"<style>@media (prefers-reduced-motion: no-preference){{{css}}}</style>")
 
 

@@ -367,7 +367,7 @@
       .site-name { align-self: flex-start; padding: 8px 0; }
       nav { flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: 14px; }
       nav a { padding: 10px 0; }
-      nav a[href$="#book"] { display: none; }  /* the page has its own "Book a call" button */
+      .wide-only { display: none; }
       .theme-toggle { position: absolute; top: 18px; right: 20px; min-height: 36px; padding: 4px 12px; }
       h1 { font-size: 32px; }
       .intro .lead { font-size: 18px; }
@@ -379,13 +379,19 @@
       /* only the row of links stays stuck to the top */
       body.home header { top: -58px; }
       body.home header .wrap { padding-top: 14px; padding-bottom: 6px; }
-      body.home nav a[href$="#book"] { display: inline; }
-      body.home .wide-only { display: none; }
       body.home .section { scroll-margin-top: 46px; }
       body.home .jump { display: none; }   /* they covered the terminal and the page's own buttons */
       .cal-box, .cal-note { display: none; }
       .cal-btn { display: inline-block; }
+      .with-thumb .thumb { display: none; }
     }
+    /* newest posts as rows, like the blog list */
+    @media (min-width: 721px) {
+      .project.with-thumb { display: grid; grid-template-columns: 160px minmax(0, 1fr); column-gap: 20px; align-content: start; }
+      .project.with-thumb > .thumb { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
+      .project.with-thumb > :not(.thumb) { grid-column: 2; }
+    }
+    .proof { color: var(--strong); }
 
 
     /* F20 */
@@ -398,7 +404,7 @@
     /* home page only */
     body.home header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
     body.home header .wrap { padding-top: 18px; padding-bottom: 18px; }
-    body.home nav a[aria-current] { color: var(--strong); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
+    nav a[aria-current] { color: var(--strong); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
     body.home .section { scroll-margin-top: 70px; }
     body.home .section h2 { font-size: 20px; font-weight: 600; color: var(--strong); line-height: 1.5; }
     body.home .section .body p, body.home .section .body li, body.home .section .body dd { max-width: 62ch; }
@@ -459,6 +465,7 @@
     <div>
       <h1>Bhagyarsh Dhumal</h1>
       <p class="lead">I'm a senior software developer who takes products from idea to delivery. I work across web and mobile apps, backend, AI and IoT, and I lead teams that build them.</p>
+      <p class="proof">Recently: RAG accuracy up from 78% to 93%, and p99 latency down from 5 minutes to 30 seconds.</p>
       <div class="links">
         <a class="primary" href="#book">Book a call</a>
         <a href="#contact">Email</a>
@@ -790,8 +797,10 @@
       return [
         ['dim', 'how a plain-English question gets answered'],
         [],
-        ['', '1  find the right tables   schema retrieval'],
-        ['', '2  show similar examples   few-shot'],
+        ['', '1  find the right tables'],
+        ['dim', '   schema retrieval'],
+        ['', '2  show similar examples'],
+        ['dim', '   few-shot'],
         ['', '3  write the SQL'],
         ['acc', "   SELECT region, SUM(amount) AS total\n   FROM sales_view\n   WHERE month = 'last month'\n   GROUP BY region\n   ORDER BY total DESC LIMIT 1;"],
         ['', '4  check it, run read-only, fix errors'],
@@ -834,6 +843,12 @@
         ['dim', "type 'help' to see the commands", 'help']
       ];
     },
+    book: function () {
+      return [
+        ['', '', null, ['book a call', '#book']],
+        ['dim', "type 'help' to see the commands", 'help']
+      ];
+    },
     help: function () {
       return [
         ['', 'ship       from idea to delivery', 'ship'],
@@ -844,6 +859,7 @@
         ['', 'skills     languages and tools', 'skills'],
         ['', 'projects   what I am building', 'projects'],
         ['', 'contact    how to reach me', 'contact'],
+        ['', 'book       book a call', 'book'],
         ['', 'resume     download my resume', 'resume'],
         ['', 'life       a game of life, animated', 'life'],
         ['', 'clear      clear the screen', 'clear']
@@ -1115,6 +1131,16 @@
   }
   window.addEventListener('scroll', mark, { passive: true });
   mark();
+  var header = document.querySelector('header'), nav = header.querySelector('nav');
+  function fit() {
+    var phone = matchMedia('(max-width: 720px)').matches;
+    header.style.top = phone ? -(nav.offsetTop - 8) + 'px' : '';
+    var stuck = header.offsetHeight + (parseFloat(header.style.top) || 0);
+    document.querySelectorAll('main section').forEach(function (s) { s.style.scrollMarginTop = stuck + 2 + 'px'; });
+  }
+  window.addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  fit();
   window.addEventListener('beforeprint', function () {
     document.querySelectorAll('details').forEach(function (d) { d.open = true; });
   });

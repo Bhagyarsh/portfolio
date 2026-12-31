@@ -95,6 +95,7 @@ Check every step of each animated file, dark and light:
 
 Name only the dark file; the build adds the light one. `width` and `height` match the SVG.
 Add `class="wide"` for figures over about 500px: phones then scroll them sideways instead of shrinking the text.
+A figure wider than 380px needs a `.narrow` version (`x.narrow.svg`, about 340 wide, drawn stacked); phones show it instead.
 
 ## Before finishing
 

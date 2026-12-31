@@ -16,9 +16,13 @@ That means a brand-new puzzle has no rating you can trust. So I asked a simple q
 
 The short answer is yes, roughly. If you always guess the average rating, you miss by about 458 points. My best model misses by about 158.
 
+<p class="skips">Skip to: <a href="#five-puzzles-five-guesses">five real puzzles</a> · <a href="#what-makes-a-puzzle-hard">what makes a puzzle hard</a></p>
+
 <figure class="fig"><div class="plate"><img class="wide" src="error.svg" width="640" height="190" alt="A rating scale from 800 to 2000 with a puzzle rated 1377. A wide grey band from 919 to 1835 shows an average miss of 458. A narrow green band from 1219 to 1535 shows an average miss of 158." loading="lazy"></div><figcaption>What those two numbers look like for a puzzle rated 1377. These are average misses, so some guesses land closer and some further away.</figcaption></figure>
 
 158 points is still a real gap. It is the difference between a puzzle that feels comfortable and one that makes you think. But it is close enough to sort new puzzles into easy, medium and hard. I check that claim further down.
+
+People find this hard too. In a 2014 study by Hristova, Guid and Bratko, 12 strong players ranked 12 chess puzzles by difficulty.[^hristova] They often got the order wrong, and the stronger players did no better. It is a small study, so take it as a hint. I read about it in [NDpatzer's article](https://lichess.org/@/NDpatzer/blog/science-of-chess-can-you-tell-an-easy-puzzle-from-a-tough-one/Yc5V0Qta).
 
 ## What the model gets to see
 
@@ -113,7 +117,7 @@ At the end I didn't pick one winner. I let all the models vote and took a weight
 
 ## How well did each one do?
 
-<figure class="fig"><div class="plate"><img class="wide" src="models.svg" width="640" height="424" alt="Bar chart of the average miss in rating points for each model, from 457.8 for always guessing the average down to 158.2 for the final average." loading="lazy"></div><figcaption>The average miss for each model on the test puzzles. Shorter bars are better.</figcaption></figure>
+<figure class="fig"><div class="plate"><img class="wide" src="models.svg" width="640" height="424" alt="Bar chart of the average miss in rating points: always guess the average 457.8, ridge regression 258.7, random forest 225.0, CatBoost 196.5, XGBoost 189.0, LightGBM 63 leaves 188.2, LightGBM 255 leaves 179.2, board network 172.8, graph network 169.0, average without a graph network 165.6, average with a graph network 161.4, final average 158.2." loading="lazy"></div><figcaption>The average miss for each model on the test puzzles. Shorter bars are better.</figcaption></figure>
 
 Reading the chart from the top:
 
@@ -125,13 +129,15 @@ Reading the chart from the top:
 
 The graph network came out as the best single model. Seeing who attacks and defends whom seems to help.
 
-Then came the locked-away group. I scored the final model on those 622,647 puzzles exactly once, with every setting fixed beforehand. It got 158.2 again. If the model had only been lucky on the test group, this is where it would have shown. (I hadn't saved some of the networks, so I had to train those again with the same settings first.)
+Then came the locked-away group. I scored the final model on the 622,647 puzzles I had kept aside, a different group from the test group, exactly once, with every setting fixed beforehand. It got 158.2 again. If the model had only been lucky on the test group, this is where it would have shown. (I hadn't saved some of the networks, so I had to train those again with the same settings first.)
 
 I also trained three of the models again with different random starting points, to see how much luck was involved. The scores moved by a tenth of a point or less.
 
 ## A closer look at the score
 
-One number is not enough to judge a model, so here are a few more, all on the 622,233 test puzzles.
+One number is not enough to judge a model, so here are a few more, all on the 622,233 test puzzles. The baseline here guesses the median rating instead of the average, so it reads 455.7 rather than 457.8.
+
+Some names used here and in the chart above: ridge regression is a simple straight-line model. Random forest, CatBoost, XGBoost and LightGBM are all tree models, and "leaves" is how detailed each tree may be. RMSE punishes big misses more, R² is the share of the spread explained, and Spearman measures how well the order matches.
 
 | Measure | Always guess the median | Tree model | Graph network | Final model |
 |---|---|---|---|---|
@@ -163,36 +169,51 @@ The model picks the right group for 81.6% of puzzles. Always answering "medium" 
 
 Averages hide a lot, so here are five real test puzzles with the model's guess next to the real rating. I picked them by rule, not by eye. I only looked at puzzles with a reliable rating and at least 5,000 plays. From those I took the most-played easy and hard puzzles the model got within 10 points, the most-played one with a typical miss, and the single worst miss in each direction.
 
-Each board is shown from the solver's side, and the arrow is the first move of the solution.
+Each board is shown from the solver's side. Before you open an answer, guess the rating yourself. In the answer, the arrow is the first move of the solution.
 
-<div class="case"><figure class="fig"><div class="plate"><img src="case-GYr9p.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black queen going from e4 to e1." loading="lazy"></div></figure><div class="case-text">
+<div class="case"><figure class="fig ask"><div class="plate"><img src="case-GYr9p-ask.svg" width="300" height="304" alt="Chess position, Black to move." loading="lazy"></div></figure><figure class="fig answer"><div class="plate"><img src="case-GYr9p.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black queen going from e4 to e1." loading="lazy"></div></figure><div class="case-text">
 <h3>1. An easy one, guessed right</h3>
+<p class="nums">Black to move</p>
+<details class="reveal"><summary>Show the answer and the guess</summary>
 <p class="nums">Real 981 · guessed 972 · off by 9 · <a href="https://lichess.org/training/GYr9p">GYr9p</a></p>
 <p>Black plays Qe1 and it is checkmate. One move, a check, and the game is over. Every signal the model has says "easy": the shortest possible solution, a forcing move, mate at the end.</p>
+</details>
 </div></div>
 
-<div class="case"><figure class="fig"><div class="plate"><img src="case-copFe.svg" width="300" height="304" alt="Chess position from White's side. An arrow shows the white rook going from f1 to f8." loading="lazy"></div></figure><div class="case-text">
+<div class="case"><figure class="fig ask"><div class="plate"><img src="case-copFe-ask.svg" width="300" height="304" alt="Chess position, White to move." loading="lazy"></div></figure><figure class="fig answer"><div class="plate"><img src="case-copFe.svg" width="300" height="304" alt="Chess position from White's side. An arrow shows the white rook going from f1 to f8." loading="lazy"></div></figure><div class="case-text">
 <h3>2. A hard one, guessed right</h3>
+<p class="nums">White to move</p>
+<details class="reveal"><summary>Show the answer and the guess</summary>
 <p class="nums">Real 2236 · guessed 2233 · off by 3 · <a href="https://lichess.org/training/copFe">copFe</a></p>
 <p>White mates in four: Rf8+, then Ra8+ giving up the rook, then Qc8+ and Qxb7. The model sees a four-move solution with a sacrifice in the middle, and both of those push the guess up. The tree model alone said 2086 and the graph network 2387. The average of the models landed almost exactly on the real rating, which is partly luck.</p>
+</details>
 </div></div>
 
-<div class="case"><figure class="fig"><div class="plate"><img src="case-6UdaZ.svg" width="300" height="304" alt="Chess position from White's side. An arrow shows the white knight going from h5 to f6." loading="lazy"></div></figure><div class="case-text">
+<div class="case"><figure class="fig ask"><div class="plate"><img src="case-6UdaZ-ask.svg" width="300" height="304" alt="Chess position, White to move." loading="lazy"></div></figure><figure class="fig answer"><div class="plate"><img src="case-6UdaZ.svg" width="300" height="304" alt="Chess position from White's side. An arrow shows the white knight going from h5 to f6." loading="lazy"></div></figure><div class="case-text">
 <h3>3. A typical miss</h3>
+<p class="nums">White to move</p>
+<details class="reveal"><summary>Show the answer and the guess</summary>
 <p class="nums">Real 1585 · guessed 1474 · off by 111 · <a href="https://lichess.org/training/6UdaZ">6UdaZ</a></p>
 <p>White mates in two with Nf6+ and Rd7. The model reads two checks and a forced reply, so it guesses a little low. People find it somewhat harder than that. This is what a normal error looks like: right neighbourhood, wrong house, and nothing in my 202 numbers explains the gap.</p>
+</details>
 </div></div>
 
-<div class="case"><figure class="fig"><div class="plate"><img src="case-nJl6s.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black king going from e4 to d3." loading="lazy"></div></figure><div class="case-text">
+<div class="case"><figure class="fig ask"><div class="plate"><img src="case-nJl6s-ask.svg" width="300" height="304" alt="Chess position, Black to move." loading="lazy"></div></figure><figure class="fig answer"><div class="plate"><img src="case-nJl6s.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black king going from e4 to d3." loading="lazy"></div></figure><div class="case-text">
 <h3>4. Guessed far too hard</h3>
+<p class="nums">Black to move</p>
+<details class="reveal"><summary>Show the answer and the guess</summary>
 <p class="nums">Real 1132 · guessed 2096 · off by 964 · <a href="https://lichess.org/training/nJl6s">nJl6s</a></p>
 <p>Black walks the king in with Kd3 and later Kd2 to escort the passed pawn. To the model this looks difficult: three moves, two of them quiet, and the opponent has up to 21 replies. Those are exactly the signals that usually mean "hard". To a person it is the natural plan, so most people get it right. The model counts quiet moves. It cannot tell an obvious quiet move from a hidden one.</p>
+</details>
 </div></div>
 
-<div class="case"><figure class="fig"><div class="plate"><img src="case-S9a1R.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black pawn on b4 capturing the white rook on c3." loading="lazy"></div></figure><div class="case-text">
+<div class="case"><figure class="fig ask"><div class="plate"><img src="case-S9a1R-ask.svg" width="300" height="304" alt="Chess position, Black to move." loading="lazy"></div></figure><figure class="fig answer"><div class="plate"><img src="case-S9a1R.svg" width="300" height="304" alt="Chess position from Black's side. An arrow shows the black pawn on b4 capturing the white rook on c3." loading="lazy"></div></figure><div class="case-text">
 <h3>5. Guessed far too easy</h3>
+<p class="nums">Black to move</p>
+<details class="reveal"><summary>Show the answer and the guess</summary>
 <p class="nums">Real 2320 · guessed 1102 · off by 1,218 · <a href="https://lichess.org/training/S9a1R">S9a1R</a></p>
 <p>This is the worst miss of the group. The solution starts by taking a rook with a pawn, then wins a bishop too. The model sees a capture that wins material on every move and calls it easy. Yet people fail it often enough to rate it 2320. My guess is that many prefer to keep the two connected pawns with b3 and never take the rook, but that is a guess. The data shows what the right moves are, not which wrong ones people play. The tree model and the graph network were both wrong here by about the same amount, so averaging did not help.</p>
+</details>
 </div></div>
 
 Cases 4 and 5 fail for the same reason. The model knows what the solution looks like. It does not know what the solver was tempted by, beyond a few simple counts.
@@ -204,6 +225,8 @@ A model that guesses well is nice. I also wanted to know *why* a puzzle is hard.
 One way to find out is to take information away from the model and watch how much worse it gets. If hiding something hurts a lot, that thing mattered.
 
 <figure class="fig"><div class="plate"><img class="wide" src="removal.svg" width="620" height="244" alt="Bar chart of how much the average miss rises when groups of features are removed: look-ahead 1.0, tempting wrong moves 8.5, later moves 12.9, later and tempting moves 21.8, everything after the first move hidden but length kept 27.1, everything after the first move hidden 43.7." loading="lazy"></div><figcaption>How much the average miss grows when one kind of information is hidden. Longer bars mean that information mattered more.</figcaption></figure>
+
+These bars come from the XGBoost model. The two "after move 1 hidden" bars differ in one thing: whether the model is still told how many moves the solution has. "Look-ahead" means the check for a threat of mate or of winning material.
 
 Three things stood out.
 
@@ -244,6 +267,12 @@ Part of this is expected. Very hard puzzles are rare, and a model that is unsure
 - **Other people have done better.** Published results use different test puzzles, so I can't compare directly. But going by the numbers in their papers, the winner of a 2025 competition on this task is probably well ahead of me.
 
 
+## Three things to take away
+
+- A model can guess a new puzzle's rating to within about 158 points, against 458 for guessing the average.
+- In this model, a short puzzle is hard when the wrong move looks right. A long one is hard because you have to see the whole line.
+- It cannot tell an obvious quiet move from a hidden one, and it is weakest on puzzles rated 2000 and up.
+
 ## What it cost to run
 
 Everything ran on one laptop-class GPU, an 8 GB RTX 4060, with 62 GB of RAM and 20 CPU threads. Training times come from the training logs. Prediction speeds I measured afterwards on the same machine.
@@ -274,3 +303,4 @@ The code, every result file and the steps to run it are in the [repository](http
 [^glicko]: Lichess uses the [Glicko-2](http://www.glicko.net/glicko/glicko2.pdf) system. Besides the rating it keeps a "rating deviation", which says how sure the rating is. I call a puzzle's rating reliable when that deviation is at most 90 and the puzzle has been played at least 100 times.
 
 [^mae]: For $n$ test puzzles with real ratings $y_i$ and guesses $\hat{y}_i$, it is $\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat{y}_i \rvert$.
+[^hristova]: D. Hristova, M. Guid and I. Bratko, "Assessing the difficulty of chess tactical positions", International Journal on Advances in Intelligent Systems, 7(3), 728-738, 2014.

@@ -5,6 +5,7 @@
     .jump button { display: grid; place-items: center; width: 40px; height: 40px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
     .jump button:hover { color: var(--accent); border-color: var(--accent); }
     .jump button[hidden] { display: grid; visibility: hidden; opacity: 0; }  /* fades out instead of vanishing */
+    @media (max-width: 720px) { .jump #jump-down { display: none; } }  /* less to cover the text on phones */
     @media print { .jump { display: none; } }
 </style>
 <div class="jump">
@@ -15,8 +16,13 @@
 (function () {
   // each button shows only when there is somewhere to go in that direction
   var up = document.getElementById('jump-up'), down = document.getElementById('jump-down'), page = document.documentElement;
+  var last = window.scrollY;
   function update() {
-    up.hidden = window.scrollY < 300;
+    // on phones the top button shows only while scrolling back up
+    var y = window.scrollY, phone = window.matchMedia('(max-width: 720px)').matches;
+    var back = y < last || (y === last && !up.hidden);
+    last = y;
+    up.hidden = y < 300 || (phone && !back);
     down.hidden = page.scrollHeight - window.innerHeight - window.scrollY < 300;
   }
   up.addEventListener('click', function () { window.scrollTo(0, 0); });

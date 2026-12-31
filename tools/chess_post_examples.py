@@ -28,7 +28,7 @@ PUZZLES = {
 GLYPH = dict(zip("KQRBNPkqrbnp", "♔♕♖♗♘♙♚♛♜♝♞♟"))
 
 
-def draw(name, fen, moves):
+def draw(name, fen, moves, arrow=True):
     board = chess.Board(fen)
     line = [chess.Move.from_uci(u) for u in moves.split()]
     board.push(line[0])
@@ -48,9 +48,10 @@ def draw(name, fen, moves):
         ax.text(x + 0.5, y + 0.47, GLYPH[piece.symbol()], ha="center", va="center", fontsize=21,
                 color=base.PIECE, zorder=3)
     start, end = at(line[1].from_square), at(line[1].to_square)
-    ax.annotate("", xy=(end[0] + 0.5, end[1] + 0.5), xytext=(start[0] + 0.5, start[1] + 0.5), zorder=4,
+    if arrow:
+        ax.annotate("", xy=(end[0] + 0.5, end[1] + 0.5), xytext=(start[0] + 0.5, start[1] + 0.5), zorder=4,
                 arrowprops={"arrowstyle": "-|>", "color": base.DEFEND, "lw": 2.4, "shrinkA": 9, "shrinkB": 2,
-                            "mutation_scale": 14})
+                                "mutation_scale": 14})
     files, ranks = list("abcdefgh"), [str(i) for i in range(1, 9)]
     ax.set(xlim=(0, 8), ylim=(0, 8), aspect="equal")
     ax.set_xticks([i + 0.5 for i in range(8)], files[::-1] if flip else files)
@@ -58,7 +59,7 @@ def draw(name, fen, moves):
     ax.tick_params(length=0, labelsize=8)
     for side in ax.spines.values():
         side.set_visible(False)
-    base.save(fig, f"case-{name}")
+    base.save(fig, f"case-{name}" if arrow else f"case-{name}-ask")
 
 
 if __name__ == "__main__":
@@ -66,3 +67,4 @@ if __name__ == "__main__":
         base.use(theme)
         for name, (fen, moves) in PUZZLES.items():
             draw(name, fen, moves)
+            draw(name, fen, moves, arrow=False)

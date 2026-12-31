@@ -15,9 +15,9 @@ from figures import Timeline, figure, share
 OUT = ROOT / "posts" / "single-agent-patterns"
 
 
-def chip(c, x, y, w, label, strong=False):
+def chip(c, x, y, w, label, strong=False, size=11.5):
     c.rect(x, y, w, 28, "strong" if strong else "box", "accent" if strong else "rule", radius=5)
-    c.text(x + w / 2, y + 18, label, size=11.5)
+    c.text(x + w / 2, y + 18, label, size=size)
 
 
 def overview(c):
@@ -207,6 +207,101 @@ def trace(c):
 figure(OUT, "gate", 360, 250, "The model asks for a tool call and your code checks it. Safe calls inside the project run, actions that can't be undone wait for a person, and anything outside the project or touching tests is refused.", gate)
 figure(OUT, "errors", 360, 170, "The model calls a tool and gets back the result or the error. When the step, time or money limit is reached, stop and record why.", errors)
 figure(OUT, "trace", 360, 244, "An example trace of one run: each model call and tool call is a line with its step number, and the last line says the run ran out of steps.", trace)
+
+
+def overview_narrow(c):
+    """The same panels as overview, one under the other and a little larger."""
+    overview(c)
+    starts = [i for i, part in enumerate(c.parts) if 'width="270" height="176"' in part]
+    stacked = []
+    for k, (a, b) in enumerate(zip(starts, starts[1:] + [len(c.parts)])):
+        x, y = (float(c.parts[a].split(f'{key}="')[1].split('"')[0]) for key in ("x", "y"))
+        stacked += [f'<g transform="translate({8 - 1.2 * x:g} {8 + k * 222 - 1.2 * y:g}) scale(1.2)">', *c.parts[a:b], "</g>"]
+    c.parts[:] = stacked
+
+
+def react_narrow(c):
+    c.box(6, 40, 130, 60, "Model\npicks an action")
+    c.box(204, 40, 130, 60, "Tool\nread, edit, test", strong=True)
+    c.arrow((136, 58), (204, 58))
+    c.arrow((204, 84), (136, 84), dashed=True)
+    c.text(170, 49, "action", size=12, fill="note")
+    c.text(170, 101, "result", size=12, fill="note")
+    c.arrow((71, 100), (71, 150))
+    c.text(82, 130, "no action left", size=12, fill="note", anchor="start")
+    c.box(6, 150, 130, 44, "Answer")
+    t = Timeline(c, 9)
+    t.glow(6, 40, 130, 60, 0, 2, 4, 6)
+    t.glow(204, 40, 130, 60, 1, 3, 5)
+    t.glow(6, 150, 130, 44, 7)
+    for k in (1, 3, 5):
+        t.flow(k, (136, 58), (204, 58))
+    for k in (2, 4, 6):
+        t.flow(k, (204, 84), (136, 84))
+    t.flow(7, (71, 100), (71, 150))
+    c.text(6, 222, "history", size=12, fill="note", anchor="start")
+    history = ["task", "read the test", "1 test fails", "edit the code", "file saved",
+               "run the tests", "all pass", "answer"]
+    for i, label in enumerate(history):   # read left to right, then down
+        t.show(lambda: chip(c, 6 + i % 2 * 168, 232 + i // 2 * 34, 160, label, strong=i == 7, size=12), i)
+    t.finish()
+
+
+def plan_narrow(c):
+    c.box(70, 30, 200, 56, "Planner\nwrites steps", strong=True)
+    c.box(70, 116, 200, 56, "Executor\ndoes one step")
+    c.box(70, 202, 200, 56, "Tests\npass?")
+    c.arrow((170, 86), (170, 116))
+    c.arrow((170, 172), (170, 202))
+    back = ((170, 258), (170, 284), (30, 284), (30, 58), (70, 58))
+    c.arrow(*back, dashed=True)
+    c.text(170, 304, "no: plan again with what was learned", size=12, fill="note")
+    t = Timeline(c, 10)
+    t.glow(70, 30, 200, 56, 0, 5)
+    t.glow(70, 116, 200, 56, 1, 2, 6)
+    t.glow(70, 202, 200, 56, 3, 7)
+    for k in (1, 6):
+        t.flow(k, (170, 86), (170, 116))
+    for k in (3, 7):
+        t.flow(k, (170, 172), (170, 202))
+    t.flow(4, *back)
+    for label, first, last in (("plan 1: 2 steps", 0, 4), ("plan 2: 1 step", 5, 9)):
+        t.show(lambda: c.text(170, 20, label, size=12, fill="accent"), first, last, still=first > 0)
+    for label, first, last in (("fail", 3, 6), ("pass", 7, 9)):
+        t.show(lambda: c.text(284, 235, label, size=13, fill="accent", weight=700, anchor="start"), first, last, still=first == 7)
+    c.text(70, 334, "notes", size=12, fill="note", anchor="start")
+    for i, (label, k) in enumerate((("read the test", 1), ("edit the code", 2), ("fix empty input", 6))):
+        t.show(lambda: chip(c, 70, 344 + i * 34, 200, label, size=12), k)
+    t.finish()
+
+
+def reflect_narrow(c):
+    c.box(70, 30, 200, 60, "Worker\nmakes a fix")
+    c.box(70, 140, 200, 60, "Critic\nsame model", strong=True)
+    c.arrow((120, 90), (120, 140))
+    c.arrow((220, 140), (220, 90), dashed=True)
+    c.text(112, 119, "attempt", size=12, fill="note", anchor="end")
+    c.text(228, 119, "what is wrong", size=12, fill="note", anchor="start")
+    t = Timeline(c, 8)
+    t.glow(70, 30, 200, 60, 0, 3)
+    t.glow(70, 140, 200, 60, 2)
+    for k in (1, 4):
+        t.flow(k, (120, 90), (120, 140))
+    t.flow(2, (220, 140), (220, 90))
+    for label, first, last in (("try 1", 0, 2), ("try 2", 3, 7)):
+        t.show(lambda: c.text(170, 20, label, size=12, fill="accent"), first, last, still=first > 0)
+    for label, first, last in (("tests fail", 1, 3), ("tests pass", 4, 7)):
+        t.show(lambda: c.text(170, 220, label, size=12, fill="accent", weight=700), first, last, still=first == 4)
+    c.text(70, 248, "feedback", size=12, fill="note", anchor="start")
+    t.show(lambda: chip(c, 70, 258, 200, "empty", size=12), 0, 1, still=False)
+    t.show(lambda: chip(c, 70, 258, 200, "fails on an empty list", size=12), 2)
+    t.finish()
+
+
+figure(OUT, "overview.narrow", 340, 894, "Four panels: one-shot, a single model call, then three single-agent patterns. ReAct, plan-and-execute and reflection.", overview_narrow)
+figure(OUT, "react.narrow", 340, 368, "A model picks an action, a tool runs it and returns the result. This repeats until the model answers.", react_narrow)
+figure(OUT, "plan.narrow", 340, 448, "A planner writes steps, an executor does them, and if tests fail the planner plans again.", plan_narrow)
+figure(OUT, "reflect.narrow", 340, 292, "A worker makes a fix, a critic says what is wrong, and the worker tries again.", reflect_narrow)
 
 
 def card(c):

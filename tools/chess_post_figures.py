@@ -99,7 +99,7 @@ def removal():
 
 def by_rating():
     rows = [("Under 1200", 143.1, MUTE), ("1200 to 1599", 158.4, MUTE), ("1600 to 1999", 177.8, MUTE),
-            ("2000 and up", 297.3, ACC)]
+            ("2000 and up", 297.3, "#D9A441")]
     bars("byrating.svg", "Bar chart of the average miss by puzzle rating: 143.1 under 1200, 158.4 from 1200 to 1599, "
          "177.8 from 1600 to 1999 and 297.3 for 2000 and up", rows, 320,
          ["Average miss in rating points, by the puzzle's real rating.", "XGBoost, reliably rated test puzzles."],
