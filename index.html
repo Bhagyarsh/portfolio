@@ -112,22 +112,22 @@
 
     /* light theme: chosen with the button in the header, remembered in the browser */
     :root[data-theme="light"] {
-      --bg:     #FAFAF7;
-      --panel:  #F1F0EB;
-      --line:   #DDDCD5;
-      --text:   #33332F;
-      --strong: #111110;
-      --muted:  #66655F;
+      --bg:     #FFFFFF;
+      --panel:  #F4F4F4;
+      --line:   #E0E0E0;
+      --text:   #2E2E2E;
+      --strong: #000000;
+      --muted:  #5E5E5E;
       --accent: #00795A;
-      --dim:    #A9A8A1;
+      --dim:    #A6A6A6;
       --on-accent: #fff;
     }
 
     /* the terminal follows the theme: a soft see-through panel, lighter than the old near-black box */
     :root { --term-bg: rgba(244, 243, 238, 0.045); --term-bar: rgba(244, 243, 238, 0.035); --term-line: #2E2E2B; --term-err: #E5786D; --term-shadow: none; }
     /* light: like the macOS Terminal, a white window with a grey title bar and a soft shadow */
-    :root[data-theme="light"] { --term-bg: #FFFFFF; --term-bar: #ECECEA; --term-line: #D6D5D0; --term-err: #B3261E; --term-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 36px rgba(0, 0, 0, 0.13); }
-    :root[data-theme="light"] .term { --text: #1A1A19; --strong: #000; --muted: #62615B; }
+    :root[data-theme="light"] { --term-bg: #FFFFFF; --term-bar: #EDEDED; --term-line: #D4D4D4; --term-err: #B3261E; --term-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 36px rgba(0, 0, 0, 0.13); }
+    :root[data-theme="light"] .term { --text: #1A1A1A; --strong: #000; --muted: #5E5E5E; }
     /* one of each themed picture is shown */
     :root[data-theme="light"] .only-dark, :root:not([data-theme="light"]) .only-light { display: none; }
 
@@ -429,6 +429,36 @@
     .term-in:not(:focus-within) .tcur { animation: none; background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
     .tl a { color: inherit; }
 
+    /* the wide column for things with a picture */
+    body.home .section .body { max-width: 840px; }
+    .project { margin-bottom: 56px; }
+    .with-figure { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
+    .with-figure figure img { width: 100%; height: auto; }
+    .with-figure figure .only-dark, .with-figure figure .only-light { display: block; }
+    :root[data-theme="light"] .with-figure .only-dark, :root:not([data-theme="light"]) .with-figure .only-light { display: none; }
+    figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .go a { margin-right: 18px; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+    .series { margin: 4px 0 10px; padding-left: 22px; }
+    .series li { padding: 5px 0; }
+    .series li::marker { color: var(--muted); }
+    .note { color: var(--muted); font-size: 16px; }
+    .mail .addr { font-size: 26px; font-weight: 600; user-select: auto; }
+    @media (max-width: 980px) {
+      .intro > div:first-child > p:not(.lead) { order: 0; }
+    }
+    @media (max-width: 720px) {
+      body.home header .wrap { padding-top: 14px; padding-bottom: 6px; }
+      nav { flex-wrap: nowrap; }
+      .links { gap: 10px 12px; }
+      .links .primary { padding: 8px 14px; }
+      .with-figure, .pair { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      .pair { gap: 0; }
+      .project { margin-bottom: 40px; }
+      .mail .addr { font-size: 20px; }
+      .go a { display: inline-block; padding: 6px 0; }
+    }
+
     @media print {
       :root, :root[data-theme] { --bg: #fff; --panel: #fff; --line: #ccc; --text: #222; --strong: #000; --muted: #555; --accent: #00644A; --dim: #999; }
       body { font-size: 11pt; display: block; min-height: 0; }
@@ -452,7 +482,6 @@
       <a href="#writing">Writing</a>
       <a href="#experience">Experience</a>
       <a href="#services">Freelance</a>
-      <a href="#book">Book<span class="wide-only"> a call</span></a>
       <a href="#contact">Contact</a>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to light theme">Light</button>
     </nav>
@@ -464,16 +493,13 @@
   <div class="wrap intro">
     <div>
       <h1>Bhagyarsh Dhumal</h1>
-      <p class="lead">I'm a senior software developer who takes products from idea to delivery. I work across web and mobile apps, backend, AI and IoT, and I lead teams that build them.</p>
-      <p class="proof">Recently: RAG accuracy up from 78% to 93%, and p99 latency down from 5 minutes to 30 seconds.</p>
+      <p class="lead">I'm a senior software developer who takes products from idea to delivery. Right now I lead a team of engineers building an AI product.</p>
+      <p>I'm open to senior and lead roles, remote or in Mumbai or Pune, and to freelance projects.</p>
       <div class="links">
-        <a class="primary" href="#book">Book a call</a>
-        <a href="#contact">Email</a>
-        <a href="/Bhagyarsh_Dhumal_Resume.pdf" download>Resume (PDF)</a>
+        <a class="primary" href="#contact">Email me</a>
         <a href="https://github.com/bhagyarsh" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://in.linkedin.com/in/bhagyarsh" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
-      <p>Writing software since 2018, leading teams since 2024. Open to senior and lead roles, remote or in Mumbai or Pune, and to freelance projects.</p>
     </div>
 
     <div class="term" id="term">
@@ -493,9 +519,28 @@
       <h2>Projects</h2>
       <div class="body">
 
+        <div class="project with-figure">
+          <div>
+            <h3><a href="/blog/chess-puzzle-difficulty/">Chess puzzle difficulty</a></h3>
+            <p>Lichess only learns how hard a puzzle is after people have tried it. I wanted to know if a model could tell from the position and solution alone.</p>
+            <p>I used the 6.2 million puzzles Lichess gives away and compared gradient-boosted trees, PyTorch models and a graph neural network. My best model is off by 158 rating points on average.</p>
+            <div class="bars" role="img" aria-label="Average rating error: 458 points when guessing the mean, 158 with the best model">
+              <div><span>Guess the mean</span><i></i><span>458</span></div>
+              <div><span>Best model</span><i></i><span>158</span></div>
+            </div>
+            <div class="meta">Python, PyTorch, LightGBM</div>
+            <p class="go"><a href="/blog/chess-puzzle-difficulty/">Read the write-up</a> <a href="https://github.com/Bhagyarsh/chess-puzzle-difficulty" target="_blank" rel="noopener noreferrer">Source code</a></p>
+          </div>
+          <figure>
+            <img class="only-dark" src="/blog/chess-puzzle-difficulty/links.svg" width="340" height="345" alt="A chess position with arrows between pieces: solid red for attacks, dashed green for defences.">
+            <img class="only-light" src="/blog/chess-puzzle-difficulty/links.light.svg" width="340" height="345" alt="A chess position with arrows between pieces: solid red for attacks, dashed green for defences.">
+            <figcaption>How the graph network sees a position. Red arrows are attacks, dashed green arrows are defences.</figcaption>
+          </figure>
+        </div>
+
         <div class="project">
           <h3>TunnelWand <span class="status">in progress</span></h3>
-          <p>Watch the videos and play the music on your computer from your phone, over your local network. There is a Rust media server on the desktop (Tauri, Axum, SQLite), an Android app in Kotlin and Jetpack Compose, and an optional account service in Go. The phone and computer pair with a QR code and connect over HTTPS.</p>
+          <p>Watch the videos and play the music on your computer from your phone, over your local network. I'm writing the media server in Rust and the Android app in Kotlin. They pair with a QR code and connect over HTTPS.</p>
           <div class="flow" role="img" aria-label="The Android phone and the desktop media server are paired with a QR code and connect over HTTPS on your local network">
             <span><b>Phone</b>Android app</span>
             <span class="link">← HTTPS on your network, paired by QR →</span>
@@ -504,26 +549,17 @@
           <div class="meta">Rust, Go, Kotlin, Jetpack Compose, Tauri</div>
         </div>
 
-        <div class="project">
-          <h3><a href="https://github.com/Bhagyarsh/chess-puzzle-difficulty" target="_blank" rel="noopener noreferrer">Chess puzzle difficulty</a></h3>
-          <p>Predicting the rating of Lichess puzzles from the position and solution, across 6.2 million puzzles. I'm comparing gradient-boosted trees, PyTorch models and a graph neural network. On a held-out set the error is down from 458 rating points (guessing the mean) to 158.</p>
-          <div class="bars" role="img" aria-label="Rating error: 458 points when guessing the mean, 158 with the model">
-            <div><span>Guess the mean</span><i></i><span>458</span></div>
-            <div><span>Model</span><i></i><span>158</span></div>
+        <div class="pair">
+          <div class="project">
+            <h3><a href="https://github.com/Bhagyarsh/usim800" target="_blank" rel="noopener noreferrer">usim800</a></h3>
+            <p>A Python driver for SIM800 GSM modems, for sending HTTP requests and SMS from a Raspberry Pi. It's on PyPI and has 48 stars on GitHub.</p>
+            <div class="meta">Python</div>
           </div>
-          <div class="meta">Python, PyTorch, LightGBM · <a href="https://github.com/Bhagyarsh/chess-puzzle-difficulty" target="_blank" rel="noopener noreferrer">source</a> · <a href="/blog/chess-puzzle-difficulty/">write-up</a></div>
-        </div>
-
-        <div class="project">
-          <h3><a href="https://github.com/Bhagyarsh/usim800" target="_blank" rel="noopener noreferrer">usim800</a></h3>
-          <p>A Python driver for SIM800 GSM modems, for sending HTTP requests and SMS from a Raspberry Pi. It's on PyPI and has 48 stars on GitHub.</p>
-          <div class="meta">Python · <a href="https://github.com/Bhagyarsh/usim800" target="_blank" rel="noopener noreferrer">source</a></div>
-        </div>
-
-        <div class="project">
-          <h3><a href="https://github.com/Bhagyarsh/costdent-patient-management" target="_blank" rel="noopener noreferrer">Costdent</a></h3>
-          <p>Management software for a dental clinic. It covers patient records, appointments, treatments, invoices and payments, reminders, staff accounts and patient campaigns.</p>
-          <div class="meta">Go, PostgreSQL, Razorpay, Docker · <a href="https://github.com/Bhagyarsh/costdent-patient-management" target="_blank" rel="noopener noreferrer">source</a></div>
+          <div class="project">
+            <h3><a href="https://github.com/Bhagyarsh/costdent-patient-management" target="_blank" rel="noopener noreferrer">Costdent</a></h3>
+            <p>Management software for a dental clinic: patient records, appointments, invoices, payments and reminders.</p>
+            <div class="meta">Go, PostgreSQL, Razorpay, Docker</div>
+          </div>
         </div>
 
         <p>I've also contributed to djangoproject.com: a merged <a href="https://github.com/django/djangoproject.com/pull/1420" target="_blank" rel="noopener noreferrer">print stylesheet fix</a>, and an <a href="https://github.com/django/djangoproject.com/issues/1435" target="_blank" rel="noopener noreferrer">accessibility fix</a> the maintainers adopted. The rest is on <a href="https://github.com/bhagyarsh" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
@@ -549,46 +585,21 @@
       <div class="body">
 
         <div class="job">
-          <h3>Senior Software Developer <span class="where">· Southern Guild Technologies Pvt.</span></h3>
-          <div class="meta">May 2025 – present · Coimbatore, on-site</div>
-          <p>Smriti is the company's AI analytics platform: users ask questions in plain English and an agent answers from their data.</p>
-          <p class="client">Smriti for Pidilite Industries <span class="status">live</span></p>
+          <h3>Senior Software Developer <span class="where">· Southern Guild Technologies</span></h3>
+          <div class="meta">May 2025 – present</div>
           <ul>
-            <li>Took it live for 1,000+ monthly users and 300+ queries a day across sales, marketing, finance and HR, and trained the client's senior staff on it.</li>
-            <li>Cut p99 latency from 5 minutes to 30 seconds by improving the LangGraph NL-to-SQL agent (schema retrieval, few-shot examples, SQL self-correction) and tuning PostgreSQL.</li>
-            <li>Raised RAG accuracy from 78% to 93% on a golden question set over 20,000+ SharePoint documents, using Temporal ingestion into Pinecone, permission-aware multi-query retrieval and Cohere reranking.</li>
+            <li>Lead and hire for a team of engineers building an AI product that answers questions from company data.</li>
+            <li>Design the services, decide how we test the answers, and see releases through to the people who use them.</li>
           </ul>
-          <details>
-            <summary>Testing, safety and migration</summary>
-            <ul>
-              <li>Built a LangSmith regression suite of 300 business-written questions, now at 95% accuracy, plus SQL validation, read-only views, rate limits and fallbacks.</li>
-              <li>Cut ETL runtime from 4 hours to 30 minutes, and led the migration of about 500 GB of data and services from Azure to GCP.</li>
-            </ul>
-          </details>
-          <p class="client">Smriti multi-tenant SaaS <span class="status">in UAT</span></p>
-          <ul>
-            <li>Lead a team of 10 engineers, three of whom I hired, taking the product from design to UAT.</li>
-            <li>Designed the Go and Python microservices: Claude-generated SQL on StarRocks, Qdrant retrieval, Hatchet jobs through a Postgres outbox, and a Next.js frontend.</li>
-            <li>Designed row-level security derived from each tenant's org hierarchy, with exceptions and audit logs.</li>
-          </ul>
-          <details>
-            <summary>Accounts and billing</summary>
-            <ul>
-              <li>Built multi-tenant IAM on Zitadel (tenant isolation, roles, SSO), a rate limiter and usage billing with credit holds.</li>
-            </ul>
-          </details>
-          <div class="meta">Python, Go, LangGraph, LangSmith, Temporal, PostgreSQL, StarRocks, Qdrant, Kubernetes, GCP</div>
+          <p class="note">I'm happy to talk about how I approach this kind of work.</p>
         </div>
 
         <div class="job">
           <h3>Senior Developer <span class="where">· Koyal Technologies</span></h3>
           <div class="meta">Apr 2024 – May 2025 · remote</div>
-          <p class="client">Client: Valeris (TrialCard pharmaceutical solutions)</p>
           <ul>
-            <li>Tech lead for two Scrum teams in a 30-engineer program, and the client's point of contact. Ran one-on-ones, code reviews and pair programming.</li>
-            <li>Maintained 12+ production applications.</li>
-            <li>Built a shared component library and a generic end-to-end testing library that the teams used across those apps.</li>
-            <li>Created project templates for new apps and set up CI/CD pipelines on Azure.</li>
+            <li>Tech lead for two Scrum teams, and the client's point of contact. Ran one-on-ones, code reviews and pair programming.</li>
+            <li>Built a shared component library and an end-to-end testing library that the teams used across their apps.</li>
           </ul>
           <div class="meta">Go, Vue, Node.js, Django, Azure</div>
         </div>
@@ -597,50 +608,27 @@
           <h3>Full Stack Developer <span class="where">· Koyal Technologies</span></h3>
           <div class="meta">Apr 2022 – Mar 2024 · Mumbai</div>
           <ul>
-            <li>Built a medication copay app for TrialCard that supports multiple pharmaceutical vendors, frontend and backend.</li>
-            <li>Wrote REST APIs and backend services in Go, Node.js and Django, with frontends in Vue.</li>
+            <li>Built web apps for a client in healthcare: REST APIs and services in Go, Node.js and Django, with frontends in Vue.</li>
           </ul>
-          <div class="meta">Go, Vue, Node.js, Django, Azure</div>
         </div>
 
         <div class="job">
           <h3>Full-stack Developer, intern <span class="where">· IIT Bombay</span></h3>
           <div class="meta">Dec 2020 – Jul 2021</div>
-          <p>Worked on Temples of India, an app for finding and exploring temples across the country.</p>
-          <details>
-            <summary>What I built</summary>
           <ul>
-            <li>Built REST APIs with custom SQL and caching, and PostGIS search so users could find temples near them.</li>
-            <li>Contributed to the recommendation engine, and added Google sign-in and push notifications to the Android app.</li>
+            <li>Built APIs and location search for Temples of India, an app for finding temples across the country, and worked on its Android app.</li>
           </ul>
-          </details>
-          <div class="meta">Node.js, Django, PostgreSQL, PostGIS, Android</div>
         </div>
 
         <div class="job">
           <h3>IoT Developer <span class="where">· 7 Greens Solar Systems</span></h3>
           <div class="meta">Aug 2018 – Dec 2019 · Mumbai, freelance</div>
-          <p>Remote monitoring for solar power installations, from the first research through to delivery.</p>
-          <details>
-            <summary>What I built</summary>
           <ul>
-            <li>Built a data logger on Orange Pi that collected readings from the solar systems and sent them back for monitoring.</li>
-            <li>Programmed PIC microcontrollers and designed custom PCBs for the monitoring hardware.</li>
-            <li>Built the Django web app for viewing the data, and Python tools for analysing it.</li>
+            <li>Built remote monitoring for solar installations: the circuit boards, the data logger and the Django web app.</li>
           </ul>
-          </details>
-          <div class="meta">Python, Django, Orange Pi, PIC, PCB design</div>
         </div>
 
-      </div>
-    </div>
-  </section>
-
-  <section id="education" class="section">
-    <div class="wrap">
-      <h2>Education</h2>
-      <div class="body">
-        <p>B.E. in Computer Engineering, K. C. College of Engineering, University of Mumbai, 2020.</p>
+        <p class="note">B.E. in Computer Engineering, K. C. College of Engineering, University of Mumbai, 2020.</p>
       </div>
     </div>
   </section>
@@ -651,15 +639,13 @@
       <div class="body">
         <dl class="rows">
           <dt>AI and ML</dt>
-          <dd><strong>RAG</strong>, <strong>agents</strong>, <strong>NL-to-SQL</strong>, <strong>LLM evaluation</strong>, <strong>LangGraph</strong>, LangChain, LangSmith, Pinecone, Qdrant, Cohere Rerank, Azure AI Foundry, Azure OpenAI, Claude API, PyTorch, GNNs, LightGBM</dd>
-          <dt>Backend</dt>
-          <dd><strong>Python</strong>, <strong>Go</strong>, Rust, FastAPI, Hertz, Django, Node.js, REST, IAM and SSO (Zitadel, OIDC)</dd>
-          <dt>Data</dt>
-          <dd><strong>PostgreSQL</strong>, StarRocks, MongoDB, Redis, Temporal, Hatchet, row-level security</dd>
+          <dd>RAG, agents, plain English to SQL, LLM evaluation, PyTorch, graph networks, LightGBM</dd>
+          <dt>Backend and data</dt>
+          <dd>Python, Go, Rust, FastAPI, Django, Node.js, PostgreSQL, MongoDB, Redis</dd>
           <dt>Infrastructure</dt>
-          <dd><strong>Kubernetes (GKE)</strong>, <strong>Docker</strong>, Traefik, <strong>GCP</strong>, AWS, Azure, GitHub Actions, SigNoz</dd>
+          <dd>Kubernetes, Docker, GCP, AWS, Azure, GitHub Actions</dd>
           <dt>Frontend and mobile</dt>
-          <dd><strong>TypeScript</strong>, Next.js, Vue, <strong>Kotlin</strong>, Jetpack Compose, WebRTC</dd>
+          <dd>TypeScript, Next.js, Vue, Kotlin, Jetpack Compose</dd>
         </dl>
       </div>
     </div>
@@ -672,36 +658,15 @@
         <p>I take on freelance projects alongside my job. This is the kind of work I can help with:</p>
         <dl class="rows wide">
           <dt>AI features</dt>
-          <dd>Search and question answering over your documents, plain-English questions over your database, and agents. I set up evaluation alongside, so you can tell whether the answers are right.</dd>
-          <dt>Workflow automation</dt>
-          <dd>Checking and validating Excel files, pulling data out of invoices and other documents, sorting requests, drafting replies and preparing reports. Failed steps are retried, and a person approves where it matters.</dd>
-          <dt>Lower LLM costs</dt>
-          <dd>I find where the tokens go, then cut the bill with prompt caching, shorter context and smaller models for simple steps, and check that the answers stay as good.</dd>
-          <dt>Web applications</dt>
-          <dd>Vue or Next.js on the front end with a backend to match. Anything from a landing page to a full SaaS product.</dd>
-          <dt>Android</dt>
-          <dd>Native Android apps in Kotlin and Jetpack Compose.</dd>
-          <dt>Backend and infrastructure</dt>
-          <dd>APIs and services in Go, Python, Node.js or Rust. I also set up Docker, Kubernetes, CI/CD and hosting on AWS, GCP or Azure.</dd>
-          <dt>Scaling vibe-coded apps</dt>
-          <dd>You built it quickly with AI tools and now real people use it. I review the code, fix security and data problems, speed up the slow parts, and add tests, deployment and monitoring so it holds up as it grows.</dd>
+          <dd>Search and answers over your documents or database, and agents, with tests that show whether the answers are right.</dd>
+          <dt>Automation</dt>
+          <dd>Checking Excel files, pulling data out of invoices, sorting requests and preparing reports.</dd>
+          <dt>Web and Android apps</dt>
+          <dd>From a landing page to a full product, with the backend and hosting to match.</dd>
+          <dt>Fixing an existing app</dt>
+          <dd>Security and data problems, slow pages, high LLM bills, missing tests. That includes apps built quickly with AI tools.</dd>
         </dl>
-        <p>We start by agreeing what's in scope, what done looks like and when it's due. I then write up the data model and API design for you to look over, and build in small pieces you can try as they land. Tests and the deploy pipeline go in early, and I'm available after launch for fixes and changes.</p>
-        <p>I use AI coding tools where they save time, and I read and test everything before it ships.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="book" class="section">
-    <div class="wrap">
-      <h2>Book a call</h2>
-      <div class="body">
-        <p>Pick a time for a free 30-minute call, whether it's about a role or a project. Times are shown in your own time zone, and you'll get a calendar invite.</p>
-        <p><a class="btn cal-btn" href="https://cal.com/bhagyarsh-dhumal-ymtdv1/30min" target="_blank" rel="noopener noreferrer">Pick a time</a></p>
-        <div class="cal-box">
-        <iframe class="cal" src="https://cal.com/bhagyarsh-dhumal-ymtdv1/30min?embed=true&amp;theme=dark&amp;layout=month_view" title="Book a 30-minute call" loading="lazy"></iframe>
-        </div>
-        <p class="meta cal-note">Can't see the calendar? <a href="https://cal.com/bhagyarsh-dhumal-ymtdv1/30min" target="_blank" rel="noopener noreferrer">Open the booking page</a>, or email me below.</p>
+        <p>We agree what's in scope and when it's due, then I build in small pieces you can try as they land. I'm available after launch for fixes and changes.</p>
       </div>
     </div>
   </section>
@@ -711,14 +676,13 @@
     <div class="wrap">
       <h2>Contact</h2>
       <div class="body">
-        <p>If you're hiring for a senior or lead engineering role, or you have a project in mind, email me at <strong class="addr">bhagyarshdhumal@gmail.com</strong>.</p>
+        <p class="mail"><a class="addr" href="mailto:bhagyarshdhumal@gmail.com?subject=Hello%20Bhagyarsh">bhagyarshdhumal@gmail.com</a></p>
+        <p>Write to me about a senior or lead role, or a project. A few lines is enough to start. I'm in India (UTC+5:30) and work with people anywhere.</p>
         <div class="mail-actions">
-          <a class="btn" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=bhagyarshdhumal@gmail.com&amp;su=Hello%20Bhagyarsh" target="_blank" rel="noopener noreferrer">Write in Gmail</a>
-          <a class="btn" href="mailto:bhagyarshdhumal@gmail.com?subject=Hello%20Bhagyarsh">Open in mail app</a>
           <button class="btn" type="button" id="copy-email" data-email="bhagyarshdhumal@gmail.com">Copy address</button>
+          <a class="btn" id="book" href="https://cal.com/bhagyarsh-dhumal-ymtdv1/30min" target="_blank" rel="noopener noreferrer">Book a free 30-minute call</a>
           <span id="copy-status" class="meta" role="status" aria-live="polite"></span>
         </div>
-        <p>For projects, a few lines about what you need is enough to start. I'm in India (UTC+5:30) and work with clients anywhere.</p>
       </div>
     </div>
   </section>
@@ -774,38 +738,8 @@
         [],
         ['acc', 'web, mobile, backend, AI, RAG, IoT'],
         [],
-        ['dim', "type 'rag' for my RAG work", 'rag'],
-        ['dim', "type 'ask' for a SQL example", 'ask'],
-        ['dim', "type 'help' to see the commands", 'help']
-      ];
-    },
-    rag: function () {
-      return [
-        ['dim', 'answering from documents (RAG)'],
-        [],
-        ['', '1  ingest    with Temporal'],
-        ['', '2  index     in Pinecone'],
-        ['', '3  retrieve  several queries'],
-        ['', '             access-checked'],
-        ['', '4  rerank    with Cohere'],
-        ['', '5  check     golden questions'],
-        [],
-        ['dim', "type 'help' to see the commands", 'help']
-      ];
-    },
-    ask: function () {
-      return [
-        ['dim', 'how a plain-English question gets answered'],
-        [],
-        ['', '1  find the right tables'],
-        ['dim', '   schema retrieval'],
-        ['', '2  show similar examples'],
-        ['dim', '   few-shot'],
-        ['', '3  write the SQL'],
-        ['acc', "   SELECT region, SUM(amount) AS total\n   FROM sales_view\n   WHERE month = 'last month'\n   GROUP BY region\n   ORDER BY total DESC LIMIT 1;"],
-        ['', '4  check it, run read-only, fix errors'],
-        [],
-        ['dim', 'an illustration with made-up tables'],
+        ['dim', "type 'blog' to see my posts", 'blog'],
+        ['dim', "type 'life' for something fun", 'life'],
         ['dim', "type 'help' to see the commands", 'help']
       ];
     },
@@ -845,41 +779,38 @@
     },
     book: function () {
       return [
-        ['', '', null, ['book a call', '#book']],
+        ['', '', null, ['book a call', 'https://cal.com/bhagyarsh-dhumal-ymtdv1/30min']],
         ['dim', "type 'help' to see the commands", 'help']
       ];
     },
     help: function () {
       return [
         ['', 'ship       from idea to delivery', 'ship'],
-        ['', 'rag        answers from documents', 'rag'],
-        ['', 'ask        how a question becomes SQL', 'ask'],
         ['', 'blog       posts I have written', 'blog'],
         ['', 'whoami     who I am', 'whoami'],
         ['', 'skills     languages and tools', 'skills'],
         ['', 'projects   what I am building', 'projects'],
         ['', 'contact    how to reach me', 'contact'],
         ['', 'book       book a call', 'book'],
-        ['', 'resume     download my resume', 'resume'],
         ['', 'life       a game of life, animated', 'life'],
         ['', 'clear      clear the screen', 'clear']
       ];
     },
     skills: function () {
       return [
-        ['', 'ai        RAG, agents, NL-to-SQL, LangGraph, LangSmith'],
+        ['', 'ai        RAG, agents, LLM evaluation, PyTorch'],
         ['', 'backend   Python, Go, Rust, FastAPI, Django, Node.js'],
-        ['', 'data      PostgreSQL, StarRocks, Redis, Temporal'],
+        ['', 'data      PostgreSQL, MongoDB, Redis'],
         ['', 'infra     Kubernetes, Docker, GCP, AWS, Azure'],
         ['', 'frontend  TypeScript, Next.js, Vue, Kotlin, Compose']
       ];
     },
     projects: function () {
       return [
-        ['', 'TunnelWand   (in progress)'],
-        ['dim', '  Rust, Go, Kotlin, Tauri'],
         ['', 'Chess puzzle difficulty'],
         ['dim', '  Python, PyTorch, LightGBM'],
+        ['', 'TunnelWand   (in progress)'],
+        ['dim', '  Rust, Go, Kotlin, Tauri'],
         ['', 'usim800'],
         ['dim', '  Python driver for SIM800 GSM modems'],
         ['', 'Costdent'],
@@ -892,15 +823,6 @@
         ['', 'github    ', null, ['github.com/bhagyarsh', 'https://github.com/bhagyarsh']],
         ['', 'linkedin  ', null, ['in.linkedin.com/in/bhagyarsh', 'https://in.linkedin.com/in/bhagyarsh']]
       ];
-    },
-    resume: function () {
-      var a = document.createElement('a');
-      a.href = '/Bhagyarsh_Dhumal_Resume.pdf';
-      a.download = 'Bhagyarsh_Dhumal_Resume.pdf';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      return [['', 'downloading Bhagyarsh_Dhumal_Resume.pdf']];
     }
   };
 
@@ -1014,7 +936,7 @@
     clearInterval(lifeTimer);
     var key = raw.trim().toLowerCase().replace(/[()]/g, '');
     echo(raw);
-    key = { ls: 'help', '?': 'help', 'cat resume': 'resume', blogs: 'blog', posts: 'blog', writing: 'blog' }[key] || key.split(' ')[0];
+    key = { ls: 'help', '?': 'help', blogs: 'blog', posts: 'blog', writing: 'blog' }[key] || key.split(' ')[0];
     if (key === 'clear') { out.innerHTML = ''; return; }
     if (key === '') return;
     if (Object.prototype.hasOwnProperty.call(COMMANDS, key)) {
@@ -1185,7 +1107,7 @@
     button.textContent = theme === 'light' ? 'Dark' : 'Light';
     button.setAttribute('aria-label', 'Switch to ' + (theme === 'light' ? 'dark' : 'light') + ' theme');
     var colour = document.querySelector('meta[name="theme-color"]');
-    if (colour) colour.content = theme === 'light' ? '#FAFAF7' : '#0E0E0D';
+    if (colour) colour.content = theme === 'light' ? '#FFFFFF' : '#0E0E0D';
     // embedded pages that have their own theme
     var cal = document.querySelector('iframe.cal');
     if (cal && !calUsed && cal.src.indexOf('theme=' + theme) < 0) cal.src = cal.src.replace(/theme=(dark|light)/, 'theme=' + theme);

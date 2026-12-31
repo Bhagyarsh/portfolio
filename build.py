@@ -74,7 +74,7 @@ KATEX_SCRIPT = """<script>
     });
   });
 </script>""".replace("KATEX_URL", KATEX)
-STATIC = ["index.html", "favicon.svg", "Bhagyarsh_Dhumal_Resume.pdf", "og-image.png", "robots.txt", "sitemap.xml", "_headers", "BingSiteAuth.xml"]
+STATIC = ["index.html", "favicon.svg", "og-image.png", "robots.txt", "sitemap.xml", "_headers", "BingSiteAuth.xml"]
 STATIC_DIRS = ["fonts"]
 
 BLOG_CSS = """
@@ -132,7 +132,7 @@ BLOG_CSS = """
        === "Python" blocks in a post become the tabs in that bar (up to 8). Tabs nested inside one
        of them are listed as files in a sidebar. */
     .hl, .post > .tabbed-set { --code: #141413; --chrome: #0B0B0A; position: relative; background: var(--code); border: 1px solid var(--line); border-radius: 8px; margin: 0 0 26px; }
-    :root[data-theme="light"] .hl, :root[data-theme="light"] .post > .tabbed-set { --code: #FFFFFF; --chrome: #F1F0EB; }
+    :root[data-theme="light"] .hl, :root[data-theme="light"] .post > .tabbed-set { --code: #FFFFFF; --chrome: #F4F4F4; }
     .hl { overflow: hidden; }
     .hl .filename, .tabbed-labels { height: 40px; background: var(--chrome); box-shadow: inset 0 -1px var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; }
     .hl .filename { display: flex; align-items: center; padding: 0 72px 0 14px; overflow: hidden; }
@@ -364,6 +364,8 @@ def search_title(post):
 
 def page(parts, title, description, canonical, body, extra_head="", image=None, kind="website", script=""):
     css, header, footer, fonts, theme_head, theme_body = parts
+    if canonical.startswith(SITE + "/blog"):
+        header = header.replace('href="/blog/"', 'href="/blog/" aria-current="true"')
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -687,15 +689,28 @@ def build():
     home = (DIST / "index.html").read_text(encoding="utf-8")
     if "<!-- posts -->" not in home:
         fail("index.html has no <!-- posts --> marker")
-    listing = "\n".join(
-        f"""        <div class="project with-thumb">
+    IN_PROJECTS = {"chess-puzzle-difficulty"}   # already described under Projects, so only the title here
+
+    def home_item(p, title, below):
+        return f"""        <div class="project with-thumb">
           {p['thumb']}
-          <h3><a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a></h3>
-          <p>{html.escape(p['description'])}</p>
-          <div class="meta">{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span></div>
+          <h3>{title}</h3>
+          {"" if p['slug'] in IN_PROJECTS else "<p>" + html.escape(p['description']) + "</p>"}
+          {below}
         </div>"""
-        for p in listed[:3]
-    )
+
+    # a series is one entry with its parts under it, so every post is on the home page
+    items, seen = [], set()
+    for p in listed:
+        link = f"""<a href="/blog/{p['slug']}/">{html.escape(p['title'])}</a>"""
+        name = p.get("series")
+        if not name:
+            items.append(home_item(p, link, f"""<div class="meta">{p['pretty']} · {p['minutes']} min read<span data-readers="{p['slug']}" hidden></span></div>"""))
+        elif name not in seen:
+            seen.add(name)
+            parts = "".join(f"""<li><a href="/blog/{q['slug']}/">{html.escape(q['title'])}</a></li>""" for q in listed if q.get("series") == name)
+            items.append(home_item(p, html.escape(name) + ", a series", f'<ol class="series">{parts}</ol>'))
+    listing = "\n".join(items[:3])
     # and the terminal's `blog` command gets every post
     if "<!-- post-list -->" not in home:
         fail("index.html has no <!-- post-list --> marker")
