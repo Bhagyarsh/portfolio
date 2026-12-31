@@ -1645,6 +1645,111 @@ The script below runs the set and reports these. `solve` is any of the approache
 
 Change one thing at a time, such as the pattern, the model or the prompt, and keep the cases the same. With only a few cases, a difference of one or two passes may be chance. Read some of the failed runs too: the numbers say that something went wrong, and the history says why.
 
+## Tracing: see what happened
+
+A pass rate tells you that runs fail, not why. To find out, record every step as it happens: one line for each model call and each tool call, with an id that ties the run together.
+
+| Record | So you can see |
+|---|---|
+| Run id and step number | Which lines belong together, and in what order |
+| Model, tokens in and out, cached tokens | Where the money goes |
+| Tool name, arguments and the end of the result | What the agent tried, and what came back |
+| Time each call took | What is slow |
+| How the run ended | Solved, out of steps or crashed |
+
+A file of JSON lines is enough to start:
+
+=== "Python"
+
+    === "trace.py"
+        ```python title="trace.py"
+        import json
+        import time
+        import uuid
+        
+        
+        def tracer(path="trace.jsonl"):
+            run = uuid.uuid4().hex[:8]  # ties the lines of one run together
+        
+            def log(event, **data):
+                line = {"run": run, "at": time.time(), "event": event, **data}
+                with open(path, "a", encoding="utf-8") as f:
+                    f.write(json.dumps(line, default=str) + "\n")
+        
+            return log
+        ```
+
+=== "Go"
+
+    === "trace.go"
+        ```go title="trace.go"
+        package agent
+        
+        import (
+        	"crypto/rand"
+        	"io"
+        	"log/slog"
+        )
+        
+        // The standard logger already writes one JSON line per call.
+        // The run id ties the lines of one run together.
+        func Tracer(w io.Writer) *slog.Logger {
+        	run := rand.Text()[:8]
+        	return slog.New(slog.NewJSONHandler(w, nil)).With("run", run)
+        }
+        ```
+
+=== "TypeScript"
+
+    === "trace.ts"
+        ```typescript title="trace.ts"
+        import { randomUUID } from "node:crypto";
+        import { appendFileSync } from "node:fs";
+        
+        export function tracer(path = "trace.jsonl") {
+          const run = randomUUID().slice(0, 8); // ties the lines of one run together
+        
+          return (event: string, data: object = {}) => {
+            const line = { run, at: Date.now() / 1000, event, ...data };
+            appendFileSync(path, JSON.stringify(line) + "\n");
+          };
+        }
+        ```
+
+=== "Rust"
+
+    === "trace.rs"
+        ```rust title="trace.rs"
+        use serde_json::{json, Value};
+        use std::fs::{File, OpenOptions};
+        use std::io::{self, Write};
+        use std::time::{SystemTime, UNIX_EPOCH};
+        
+        pub struct Tracer {
+            run: String, // ties the lines of one run together
+            file: File,
+        }
+        
+        impl Tracer {
+            pub fn new(path: &str, run: &str) -> io::Result<Self> {
+                let file = OpenOptions::new().create(true).append(true).open(path)?;
+                Ok(Tracer { run: run.to_string(), file })
+            }
+        
+            pub fn log(&mut self, event: &str, data: Value) -> io::Result<()> {
+                let at = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+                let line = json!({ "run": self.run, "at": at.as_secs_f64(), "event": event, "data": data });
+                writeln!(self.file, "{line}")
+            }
+        }
+        ```
+
+Call it after each model reply and each tool result. In Python that looks like `log("tool", step=3, name="run_tests", result=result[-500:])`.
+
+- **Read the failed runs.** Look for the same action repeated, a tool error the model ignored, or a result cut off before the useful part.
+- **Treat logs as private data.** Prompts and tool results can hold customer details or secrets. Remove what you don't need, limit who can read them and delete old ones.
+- **Move to a tracing tool when files stop being enough.** [OpenTelemetry](https://opentelemetry.io/) is the common standard, and [Langfuse](https://langfuse.com/) and [LangSmith](https://www.langchain.com/langsmith) show each run as a tree of calls.
+
 ## Which one to pick
 
 These are rules of thumb. I haven't measured them:
