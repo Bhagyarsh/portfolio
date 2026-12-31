@@ -1,6 +1,7 @@
 ---
 title: Multi-agent patterns with code: handoff, orchestrator and more
 date: 2026-12-29
+updated: 2026-12-31
 tags: ai agents, llm, python
 series: Agent architectures
 part: 4
@@ -1684,6 +1685,55 @@ There is no conversation. Agents read a shared set of facts, and each one adds t
 In the AI SDK version each specialist says which facts it needs and which one it writes, instead of having its own check function.
 
 It suits jobs where the order isn't known in advance, and adding a specialist doesn't change the others. The hard part is writing each "can I help?" check. If one is wrong, an agent runs again and again, or never runs.
+
+## Tools: give each agent only what its role needs
+
+The basics are the same as for [one agent](../single-agent-patterns/#tools-what-the-agent-can-do): clear names, typed arguments and useful errors. With several agents, the extra question is who gets which tool.
+
+| Role in this job | Tools it needs |
+|---|---|
+| Worker that investigates | Read files, run tests |
+| Generator | Read and edit files, run tests |
+| Verifier | Read the change, run tests. No editing |
+| Orchestrator or manager | None of the file tools. It only hands out work |
+
+A shorter list means fewer wrong picks, and a verifier that can't edit can't quietly fix what it was meant to judge.
+
+## Safety: one agent can mislead another
+
+Everything in [the single-agent rules](../single-agent-patterns/#safety-limit-what-it-can-touch) still applies to each agent. Sharing work adds new paths for mistakes:
+
+- **Treat another agent's message as data, not an order.** If one agent reads text that carries hidden instructions, its note or result can pass them on.
+- **Check permissions in the tool, not in the prompt.** A handoff note saying "approved" must not unlock anything.
+- **Separate reading from acting.** Let the agent that reads untrusted text have no tools that change things.
+- **Keep one writer.** Two agents editing the same files can undo each other's work.
+
+## When things fail
+
+One agent's failure shouldn't end the whole job, or keep it running forever. Catch tool errors [as a single agent does](../single-agent-patterns/#when-things-fail), then set these:
+
+| Pattern | What goes wrong | Set |
+|---|---|---|
+| Handoff | Passing back and forth | A hop limit |
+| Orchestrator and workers | One worker crashes or hangs | A time limit per worker, and report which part is missing |
+| Generator and verifier | The verifier never approves | A round limit, then hand the last attempt to a person |
+| Group chat | Talk that goes nowhere | A turn limit, and stop when turns add nothing |
+| Blackboard | An agent runs again and again | A limit on runs per agent |
+
+Give the whole job one budget for time and money as well. Limits on each agent add up quickly.
+
+## Tracing: see who did what
+
+Use the [same kind of log](../single-agent-patterns/#tracing-see-what-happened), with a few more fields, so the runs of all agents read as one story:
+
+| Also record | So you can see |
+|---|---|
+| Agent name on every line | Who did it |
+| Which agent started this one | How the work was split |
+| What was passed between them: the note, task or fact | Where information got lost or changed |
+| Tokens and time per agent | Which agent costs the most |
+
+Use one run id for the whole job, and give it to every agent. When a job fails, follow the messages between agents first: a thin or wrong note is easy to miss inside any one agent's log.
 
 ## Is the second agent worth it?
 
