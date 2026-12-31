@@ -167,6 +167,33 @@ figure(OUT, "group", 560, 264, "A manager picks which agent speaks next, and eve
 figure(OUT, "blackboard", 560, 292, "Three specialists each add what they know to a shared blackboard when they are able to.", blackboard)
 
 
+def separate(c):
+    c.box(60, 4, 240, 44, "Web pages, files, logs")
+    c.arrow((180, 48), (180, 76))
+    c.text(192, 66, "may hide instructions", size=12, fill="note", anchor="start")
+    c.box(60, 76, 240, 52, "Reader agent\ncan't change anything")
+    c.arrow((180, 128), (180, 156))
+    c.text(192, 146, "findings, treated as data", size=12, fill="note", anchor="start")
+    c.box(60, 156, 240, 52, "Writer agent\nthe only one that edits", strong=True)
+    c.arrow((180, 208), (180, 236))
+    c.box(60, 236, 240, 44, "Your code checks each edit")
+
+
+def story(c):
+    c.text(2, 16, "one run id for the whole job", size=14, weight=700, anchor="start")
+    c.box(100, 30, 160, 44, "Orchestrator", strong=True)
+    for i, (name, sent) in enumerate((("Worker A", "task"), ("Worker B", "task"), ("Verifier", "change"))):
+        x = 2 + i * 126
+        c.arrow((180, 74), (180, 92), (x + 52, 92), (x + 52, 130))
+        c.text(x + 58, 114, sent, size=12, fill="note", anchor="start")
+        c.box(x, 130, 104, 44, name, strong=True)
+    c.text(180, 200, "log each agent, its parent and what passed between", size=12, fill="note")
+
+
+figure(OUT, "separate", 360, 284, "Untrusted text goes to a reader agent that can't change anything. Its findings are treated as data by a single writer agent, and your code checks each edit.", separate)
+figure(OUT, "story", 360, 210, "An orchestrator starts two workers and a verifier. All share one run id, and the log records each agent, which one started it and what passed between them.", story)
+
+
 def card(c):
     # few, large things: the list thumbnail is only about 210px wide
     c.text(80, 150, "Multi-agent", size=112, weight=700, anchor="start")

@@ -144,6 +144,49 @@ figure(OUT, "plan", 540, 226, "A planner writes steps, an executor does them, an
 figure(OUT, "reflect", 520, 142, "A worker makes a fix, a critic says what is wrong, and the worker tries again.", reflect)
 
 
+def gate(c):
+    c.box(90, 4, 180, 44, "Model asks for\na tool call")
+    c.arrow((180, 48), (180, 72))
+    c.box(90, 72, 180, 44, "Your code checks it", strong=True)
+    rows = (("safe, inside\nthe project", "Run it"), ("can't be\nundone", "Ask a\nperson"), ("outside, or\na test file", "Refuse"))
+    for i, (when, then) in enumerate(rows):
+        x = 2 + i * 122
+        c.arrow((180, 116), (180, 134), (x + 56, 134), (x + 56, 152))
+        c.text(x + 56, 170, when.split("\n")[0], size=12, fill="note")
+        c.text(x + 56, 186, when.split("\n")[1], size=12, fill="note")
+        c.box(x, 198, 112, 48, then)
+
+
+def errors(c):
+    c.box(2, 26, 120, 56, "Model", strong=True)
+    c.box(238, 26, 120, 56, "Tool")
+    c.arrow((122, 42), (238, 42))
+    c.arrow((238, 68), (122, 68), dashed=True)
+    c.text(180, 34, "call", size=12, fill="note")
+    c.text(180, 86, "result, or the error", size=12, fill="note")
+    c.arrow((62, 82), (62, 122))
+    c.text(74, 108, "step, time or money limit", size=12, fill="note", anchor="start")
+    c.box(2, 122, 200, 44, "Stop, and record why")
+
+
+def trace(c):
+    c.text(2, 16, "run 7f3a", size=14, weight=700, anchor="start")
+    rows = (("1", "model", "asks to read a file"), ("1", "tool", "read_file: ok"),
+            ("2", "model", "asks to edit the file"), ("2", "tool", "edit_file: ok"),
+            ("3", "tool", "run_tests: 1 failed"), ("end", "", "out of steps"))
+    for i, (step, who, what) in enumerate(rows):
+        y = 28 + i * 36
+        c.rect(2, y, 356, 30, fill="box", stroke="strong" if who == "" else "rule", radius=4)
+        c.text(14, y + 20, step, size=12, fill="note", anchor="start")
+        c.text(56, y + 20, who, size=12, fill="note", anchor="start")
+        c.text(118, y + 20, what, size=13, anchor="start")
+
+
+figure(OUT, "gate", 360, 250, "The model asks for a tool call and your code checks it. Safe calls inside the project run, actions that can't be undone wait for a person, and anything outside the project or touching tests is refused.", gate)
+figure(OUT, "errors", 360, 170, "The model calls a tool and gets back the result or the error. When the step, time or money limit is reached, stop and record why.", errors)
+figure(OUT, "trace", 360, 244, "An example trace of one run: each model call and tool call is a line with its step number, and the last line says the run ran out of steps.", trace)
+
+
 def card(c):
     # few, large things: the list thumbnail is only about 210px wide
     c.text(80, 150, "Single-agent", size=112, weight=700, anchor="start")

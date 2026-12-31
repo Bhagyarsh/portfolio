@@ -1708,6 +1708,8 @@ Everything in [the single-agent rules](../single-agent-patterns/#safety-limit-wh
 - **Separate reading from acting.** Let the agent that reads untrusted text have no tools that change things.
 - **Keep one writer.** Two agents editing the same files can undo each other's work.
 
+<figure class="fig"><div class="plate"><img src="separate.svg" width="360" height="284" alt="Untrusted text goes to a reader agent that can't change anything. Its findings are treated as data by a single writer agent, and your code checks each edit." loading="lazy"></div><figcaption>The agent that reads strangers' text is not the one that can act.</figcaption></figure>
+
 ## When things fail
 
 One agent's failure shouldn't end the whole job, or keep it running forever. Catch tool errors [as a single agent does](../single-agent-patterns/#when-things-fail), then set these:
@@ -1734,6 +1736,8 @@ Use the [same kind of log](../single-agent-patterns/#tracing-see-what-happened),
 | Tokens and time per agent | Which agent costs the most |
 
 Use one run id for the whole job, and give it to every agent. When a job fails, follow the messages between agents first: a thin or wrong note is easy to miss inside any one agent's log.
+
+<figure class="fig"><div class="plate"><img src="story.svg" width="360" height="210" alt="An orchestrator starts two workers and a verifier. All share one run id, and the log records each agent, which one started it and what passed between them." loading="lazy"></div><figcaption>With one run id, the logs of every agent read as one story.</figcaption></figure>
 
 ## Is the second agent worth it?
 

@@ -1308,6 +1308,8 @@ Assume the model will one day ask for the wrong thing. It may misread the task, 
         }
         ```
 
+<figure class="fig"><div class="plate"><img src="gate.svg" width="360" height="250" alt="The model asks for a tool call and your code checks it. Safe calls inside the project run, actions that can't be undone wait for a person, and anything outside the project or touching tests is refused." loading="lazy"></div><figcaption>The check is code, so the model can't talk its way past it.</figcaption></figure>
+
 ## When things fail
 
 The plain loops above stop at a step limit, but a tool that raises an error or a name the model made up would crash them. Send the problem back as a result, so the model can try something else:
@@ -1406,6 +1408,8 @@ In the ReAct loop, call this instead of calling the tool directly.
 - **Retry model calls that fail for passing reasons**, such as rate limits and server errors, waiting longer each time. Don't blindly retry a tool that changes something, or it may happen twice.
 - **Limit more than steps:** total time and money per task too.
 - **Say how it ended.** "Solved", "ran out of steps" and "crashed" need different fixes, so record which one it was.
+
+<figure class="fig"><div class="plate"><img src="errors.svg" width="360" height="170" alt="The model calls a tool and gets back the result or the error. When the step, time or money limit is reached, stop and record why." loading="lazy"></div><figcaption>An error goes back to the model; a limit ends the run.</figcaption></figure>
 
 ## Keeping the cost down
 
@@ -1749,6 +1753,8 @@ Call it after each model reply and each tool result. In Python that looks like `
 - **Read the failed runs.** Look for the same action repeated, a tool error the model ignored, or a result cut off before the useful part.
 - **Treat logs as private data.** Prompts and tool results can hold customer details or secrets. Remove what you don't need, limit who can read them and delete old ones.
 - **Move to a tracing tool when files stop being enough.** [OpenTelemetry](https://opentelemetry.io/) is the common standard, and [Langfuse](https://langfuse.com/) and [LangSmith](https://www.langchain.com/langsmith) show each run as a tree of calls.
+
+<figure class="fig"><div class="plate"><img src="trace.svg" width="360" height="244" alt="An example trace of one run: each model call and tool call is a line with its step number, and the last line says the run ran out of steps." loading="lazy"></div><figcaption>A made-up run, to show what one line per step looks like.</figcaption></figure>
 
 ## Which one to pick
 
