@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/blog-images/scripts"))
-from figures import figure, share
+from figures import Timeline, figure, share
 
 OUT = ROOT / "posts" / "agent-architectures"
 
@@ -60,6 +60,20 @@ def types(c):
         x = 2 + i * 128
         c.box(x, 292, 100, 40, name, strong=True)
         c.arrow((180, 260), (180, 276), (x + 50, 276), (x + 50, 292))
+    t = Timeline(c, 6)
+    for i in range(3):
+        t.glow(2 + i * 128, 28, 100, 40, i)
+    for k in (0, 2):
+        t.glow(2, 116, 140, 56, k)
+        t.flow(k, (142, 132), (218, 132))
+        t.glow(218, 116, 140, 56, k + 1)
+        t.flow(k + 1, (218, 156), (142, 156))
+    t.glow(110, 220, 140, 40, 0, 1)
+    for i in range(3):
+        x = 2 + i * 128
+        t.flow(2, (180, 260), (180, 276), (x + 50, 276), (x + 50, 292))
+        t.glow(x, 292, 100, 40, 3, 4)
+    t.finish()
 
 
 def tools(c):
@@ -91,6 +105,13 @@ def adapt(c):
     c.arrow((102, 182), (130, 182))
     c.arrow((230, 182), (258, 182))
     c.text(2, 228, "once, before anyone asks", size=12, fill="note", anchor="start")
+    t = Timeline(c, 5)
+    for y in (28, 156):     # both run at once, so the two can be compared
+        for k, x in enumerate((2, 130, 258)):
+            t.glow(x, y, 100, 52, k)
+        t.flow(0, (102, y + 26), (130, y + 26))
+        t.flow(1, (230, y + 26), (258, y + 26))
+    t.finish()
 
 
 figure(OUT, "types", 360, 336, "A workflow is fixed steps in a line. A single agent is one model that calls tools and reads the results, in a loop. In multi-agent, one agent hands work to several others.", types)

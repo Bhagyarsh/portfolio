@@ -155,6 +155,15 @@ def gate(c):
         c.text(x + 56, 170, when.split("\n")[0], size=12, fill="note")
         c.text(x + 56, 186, when.split("\n")[1], size=12, fill="note")
         c.box(x, 198, 112, 48, then)
+    t = Timeline(c, 5)
+    t.glow(90, 4, 180, 44, 0)
+    t.flow(0, (180, 48), (180, 72))
+    t.glow(90, 72, 180, 44, 1)
+    for i in range(3):      # run it, ask a person, refuse: one after another
+        x = 2 + i * 122
+        t.flow(i + 2, (180, 116), (180, 134), (x + 56, 134), (x + 56, 152))
+        t.glow(x, 198, 112, 48, i + 2)
+    t.finish()
 
 
 def errors(c):
@@ -167,6 +176,15 @@ def errors(c):
     c.arrow((62, 82), (62, 122))
     c.text(74, 108, "step, time or money limit", size=12, fill="note", anchor="start")
     c.box(2, 122, 200, 44, "Stop, and record why")
+    t = Timeline(c, 6)
+    for k in (0, 2):        # two trips round the loop, then the limit
+        t.glow(2, 26, 120, 56, k)
+        t.flow(k, (122, 42), (238, 42))
+        t.glow(238, 26, 120, 56, k + 1)
+        t.flow(k + 1, (238, 68), (122, 68))
+    t.flow(4, (62, 82), (62, 122))
+    t.glow(2, 122, 200, 44, 5)
+    t.finish()
 
 
 def trace(c):
@@ -180,6 +198,10 @@ def trace(c):
         c.text(14, y + 20, step, size=12, fill="note", anchor="start")
         c.text(56, y + 20, who, size=12, fill="note", anchor="start")
         c.text(118, y + 20, what, size=13, anchor="start")
+    t = Timeline(c, 7)
+    for i in range(6):      # the lines light up in the order they are written
+        t.glow(2, 28 + i * 36, 356, 30, i)
+    t.finish()
 
 
 figure(OUT, "gate", 360, 250, "The model asks for a tool call and your code checks it. Safe calls inside the project run, actions that can't be undone wait for a person, and anything outside the project or touching tests is refused.", gate)

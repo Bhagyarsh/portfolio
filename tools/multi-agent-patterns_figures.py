@@ -177,6 +177,15 @@ def separate(c):
     c.box(60, 156, 240, 52, "Writer agent\nthe only one that edits", strong=True)
     c.arrow((180, 208), (180, 236))
     c.box(60, 236, 240, 44, "Your code checks each edit")
+    t = Timeline(c, 5)
+    t.glow(60, 4, 240, 44, 0)
+    t.flow(0, (180, 48), (180, 76))
+    t.glow(60, 76, 240, 52, 1)
+    t.flow(1, (180, 128), (180, 156))
+    t.glow(60, 156, 240, 52, 2)
+    t.flow(2, (180, 208), (180, 236))
+    t.glow(60, 236, 240, 44, 3)
+    t.finish()
 
 
 def story(c):
@@ -188,6 +197,13 @@ def story(c):
         c.text(x + 58, 114, sent, size=12, fill="note", anchor="start")
         c.box(x, 130, 104, 44, name, strong=True)
     c.text(180, 200, "log each agent, its parent and what passed between", size=12, fill="note")
+    t = Timeline(c, 4)
+    t.glow(100, 30, 160, 44, 0)
+    for i, step in enumerate((1, 1, 2)):   # the workers run side by side, then the verifier
+        x = 2 + i * 126
+        t.flow(step - 1, (180, 74), (180, 92), (x + 52, 92), (x + 52, 130))
+        t.glow(x, 130, 104, 44, step)
+    t.finish()
 
 
 figure(OUT, "separate", 360, 284, "Untrusted text goes to a reader agent that can't change anything. Its findings are treated as data by a single writer agent, and your code checks each edit.", separate)

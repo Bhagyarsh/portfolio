@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-label="An orchestrator starts two workers and a verifier. All share one run id, and the log records each agent, which one started it and what passed between them."><defs><marker id="head-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8F8E87"/></marker></defs>
+<style>@media (prefers-reduced-motion: no-preference){@keyframes s0-0{0%{opacity:1}25.00%{opacity:0}}.s0-0{animation:s0-0 5.6s step-end infinite}@keyframes s1-1{0%{opacity:0}25.00%{opacity:1}50.00%{opacity:0}}.s1-1{animation:s1-1 5.6s step-end infinite}@keyframes s2-2{0%{opacity:0}50.00%{opacity:1}75.00%{opacity:0}}.s2-2{animation:s2-2 5.6s step-end infinite}@keyframes flow{to{stroke-dashoffset:-24}}.flow{animation:flow .8s linear infinite}}</style>
 <text x="2" y="16" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#1E1E1C" text-anchor="start" font-weight="700">one run id for the whole job</text>
 <rect x="100" y="30" width="160" height="44" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
 <text x="180" y="56.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Orchestrator</text>
@@ -15,4 +16,25 @@
 <rect x="254" y="130" width="104" height="44" rx="6" fill="#CDEBE0" stroke="#008F6B"/>
 <text x="306" y="156.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#1E1E1C" text-anchor="middle" font-weight="400">Verifier</text>
 <text x="180" y="200" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#5F5E58" text-anchor="middle" font-weight="400">log each agent, its parent and what passed between</text>
+<g class="s0-0" opacity="0">
+<rect x="100" y="30" width="160" height="44" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s0-0" opacity="0">
+<polyline class="flow" points="180,74 180,92 54,92 54,130" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s1-1" opacity="0">
+<rect x="2" y="130" width="104" height="44" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s0-0" opacity="0">
+<polyline class="flow" points="180,74 180,92 180,92 180,130" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s1-1" opacity="0">
+<rect x="128" y="130" width="104" height="44" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="180,74 180,92 306,92 306,130" fill="none" stroke="#008F6B" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="254" y="130" width="104" height="44" rx="6" fill="none" stroke="#008F6B" stroke-width="2.6"/>
+</g>
 </svg>

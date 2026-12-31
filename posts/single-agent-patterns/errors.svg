@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170" width="360" height="170" role="img" aria-label="The model calls a tool and gets back the result or the error. When the step, time or money limit is reached, stop and record why."><defs><marker id="head-mute" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A8983"/></marker></defs>
+<style>@media (prefers-reduced-motion: no-preference){@keyframes s0-0{0%{opacity:1}16.67%{opacity:0}}.s0-0{animation:s0-0 8.4s step-end infinite}@keyframes s1-1{0%{opacity:0}16.67%{opacity:1}33.33%{opacity:0}}.s1-1{animation:s1-1 8.4s step-end infinite}@keyframes s2-2{0%{opacity:0}33.33%{opacity:1}50.00%{opacity:0}}.s2-2{animation:s2-2 8.4s step-end infinite}@keyframes s3-3{0%{opacity:0}50.00%{opacity:1}66.67%{opacity:0}}.s3-3{animation:s3-3 8.4s step-end infinite}@keyframes s4-4{0%{opacity:0}66.67%{opacity:1}83.33%{opacity:0}}.s4-4{animation:s4-4 8.4s step-end infinite}@keyframes s5-5{0%{opacity:0}83.33%{opacity:1}}.s5-5{animation:s5-5 8.4s step-end infinite}@keyframes flow{to{stroke-dashoffset:-24}}.flow{animation:flow .8s linear infinite}}</style>
 <rect x="2" y="26" width="120" height="56" rx="6" fill="#0F3D31" stroke="#00C896"/>
 <text x="62" y="58.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#E8E6E1" text-anchor="middle" font-weight="400">Model</text>
 <rect x="238" y="26" width="120" height="56" rx="6" fill="#1F1F1D" stroke="#8A8983"/>
@@ -11,4 +12,34 @@
 <text x="74" y="108" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#9A9993" text-anchor="start" font-weight="400">step, time or money limit</text>
 <rect x="2" y="122" width="200" height="44" rx="6" fill="#1F1F1D" stroke="#8A8983"/>
 <text x="102" y="148.68" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="13" fill="#E8E6E1" text-anchor="middle" font-weight="400">Stop, and record why</text>
+<g class="s0-0" opacity="0">
+<rect x="2" y="26" width="120" height="56" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s0-0" opacity="0">
+<polyline class="flow" points="122,42 238,42" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s1-1" opacity="0">
+<rect x="238" y="26" width="120" height="56" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s1-1" opacity="0">
+<polyline class="flow" points="238,68 122,68" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s2-2" opacity="0">
+<rect x="2" y="26" width="120" height="56" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s2-2" opacity="0">
+<polyline class="flow" points="122,42 238,42" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s3-3" opacity="0">
+<rect x="238" y="26" width="120" height="56" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
+<g class="s3-3" opacity="0">
+<polyline class="flow" points="238,68 122,68" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s4-4" opacity="0">
+<polyline class="flow" points="62,82 62,122" fill="none" stroke="#00C896" stroke-width="2.6" stroke-dasharray="7 5"/>
+</g>
+<g class="s5-5" opacity="0">
+<rect x="2" y="122" width="200" height="44" rx="6" fill="none" stroke="#00C896" stroke-width="2.6"/>
+</g>
 </svg>
