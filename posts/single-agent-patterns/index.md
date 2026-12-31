@@ -1,7 +1,7 @@
 ---
 title: ReAct vs plan-and-execute vs reflection, with code
 date: 2026-12-27
-updated: 2026-12-29
+updated: 2026-12-31
 tags: ai agents, llm, python
 series: Agent architectures
 part: 3
@@ -1179,6 +1179,62 @@ The agent makes an attempt. Then the same model is asked what is wrong with it, 
 In the AI SDK version there is no `critic` function either: the same model is called again with different instructions.
 
 It can rescue a near miss. But a model reviewing its own work may repeat its own blind spot.
+
+## Tools: what the agent can do
+
+A tool is a function the model may ask for. The model never runs anything itself: it returns a name and arguments, and your code decides what to do with them. For this job, three are enough: read a file, edit a file and run the tests.
+
+- **Give each tool a clear name, one sentence on what it does, and typed arguments.** The description is all the model has to choose by. Model providers have a tool-calling feature that takes these and returns the choice in a fixed shape.
+- **Keep the list short.** Every extra tool is more text to send and more ways to pick the wrong one.
+- **Return something the model can act on.** "File not found: src/app.py" helps it recover. A bare "error" doesn't.
+
+The [Model Context Protocol](https://modelcontextprotocol.io/) (MCP) is an open standard for offering tools to many agents from one server. You don't need it when the tools are functions in your own program.
+
+## Safety: limit what it can touch
+
+Assume the model will one day ask for the wrong thing. It may misread the task, or a file or test log may contain text that reads like an instruction, which is called prompt injection. A prompt that says "never do this" is not a lock, so put the limits in code.
+
+- **Keep file tools inside the project.** Check every path before using it.
+- **Run the tests in a sandbox**, such as a container with no network and no secrets. Running tests means running code the model wrote.
+- **Protect the tests.** An agent told to make a test pass may edit the test. Make those files read-only, or reject changes to them.
+- **Ask a person first** for anything you can't undo, such as deleting data, sending mail or deploying.
+
+```python title="safe_path.py"
+from pathlib import Path
+
+
+def safe_path(root, path, writing=False):
+    root = Path(root).resolve()
+    full = (root / path).resolve()  # follows ".." and links before checking
+    if not full.is_relative_to(root):
+        raise ValueError(f"{path} is outside the project")
+    if writing and "tests" in full.relative_to(root).parts:
+        raise ValueError("tests are read-only")
+    return full
+```
+
+## When things fail
+
+The plain loops above stop at a step limit, but a tool that raises an error or a name the model made up would crash them. Send the problem back as a result, so the model can try something else:
+
+```python title="call_tool.py"
+def call_tool(tools, step, limit=4000):
+    name = step.get("tool")
+    if name not in tools:
+        return f"error: no tool called {name!r}. Use one of: {', '.join(tools)}"
+    try:
+        result = str(tools[name](**step.get("args", {})))
+    except Exception as error:
+        result = f"error: {type(error).__name__}: {error}"
+    return result[-limit:]  # test logs put the failure at the end
+```
+
+In the ReAct loop, `result = call_tool(tools, step)` replaces the direct call.
+
+- **Set a time limit on anything that can hang**, such as `subprocess.run(..., timeout=120)` for the tests.
+- **Retry model calls that fail for passing reasons**, such as rate limits and server errors, waiting longer each time. Don't blindly retry a tool that changes something, or it may happen twice.
+- **Limit more than steps:** total time and money per task too.
+- **Say how it ended.** "Solved", "ran out of steps" and "crashed" need different fixes, so record which one it was.
 
 ## Keeping the cost down
 
