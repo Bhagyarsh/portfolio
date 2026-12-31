@@ -35,6 +35,69 @@ def choose(c):
 figure(OUT, "choose", 360, 468, "Four questions in order. If rules or a trained model can do the job, you don't need an LLM. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents.", choose)
 
 
+def types(c):
+    def label(y, name, who):
+        c.text(2, y, name, size=14, weight=700, anchor="start")
+        c.text(358, y, who, size=12, fill="note", anchor="end")
+
+    label(16, "Workflow", "your code decides")
+    for i, step in enumerate(("Step 1", "Step 2", "Step 3")):
+        c.box(2 + i * 128, 28, 100, 40, step)
+    c.arrow((102, 48), (130, 48))
+    c.arrow((230, 48), (258, 48))
+
+    label(104, "Single agent", "the model decides")
+    c.box(2, 116, 140, 56, "Model", strong=True)
+    c.box(218, 116, 140, 56, "Tools")
+    c.arrow((142, 132), (218, 132))
+    c.arrow((218, 156), (142, 156), dashed=True)
+    c.text(180, 125, "act", size=12, fill="note")
+    c.text(180, 172, "result", size=12, fill="note")
+
+    label(208, "Multi-agent", "agents share the work")
+    c.box(110, 220, 140, 40, "Agent", strong=True)
+    for i, name in enumerate(("Agent", "Agent", "Agent")):
+        x = 2 + i * 128
+        c.box(x, 292, 100, 40, name, strong=True)
+        c.arrow((180, 260), (180, 276), (x + 50, 276), (x + 50, 292))
+
+
+def tools(c):
+    rows = (("Rules", "too many exceptions"), ("Classic ML", "signals won't fit in columns"),
+            ("Deep learning", "the job is language"), ("LLM", None))
+    for i, (name, why) in enumerate(rows):
+        y = 4 + i * 82
+        c.box(2, y, 150, 44, name, strong=name == "LLM", size=14)
+        if why:
+            c.arrow((77, y + 44), (77, y + 82))
+            c.text(92, y + 68, why, size=12, fill="note", anchor="start")
+    c.text(170, 31, "cheapest, most predictable", size=12, fill="note", anchor="start")
+    c.text(170, 277, "costliest, can vary", size=12, fill="note", anchor="start")
+
+
+def adapt(c):
+    c.text(2, 16, "RAG: adds what the model knows", size=14, weight=700, anchor="start")
+    c.box(2, 28, 100, 52, "Your\ndocuments")
+    c.box(130, 28, 100, 52, "Search")
+    c.box(258, 28, 100, 52, "Prompt\nto model", strong=True)
+    c.arrow((102, 54), (130, 54))
+    c.arrow((230, 54), (258, 54))
+    c.text(2, 100, "at every question", size=12, fill="note", anchor="start")
+
+    c.text(2, 144, "Fine-tuning: changes how it behaves", size=14, weight=700, anchor="start")
+    c.box(2, 156, 100, 52, "Your\nexamples")
+    c.box(130, 156, 100, 52, "Training")
+    c.box(258, 156, 100, 52, "Changed\nmodel", strong=True)
+    c.arrow((102, 182), (130, 182))
+    c.arrow((230, 182), (258, 182))
+    c.text(2, 228, "once, before anyone asks", size=12, fill="note", anchor="start")
+
+
+figure(OUT, "types", 360, 336, "A workflow is fixed steps in a line. A single agent is one model that calls tools and reads the results, in a loop. In multi-agent, one agent hands work to several others.", types)
+figure(OUT, "tools", 360, 298, "Start with rules. Move to classic ML when there are too many exceptions, to deep learning when the signals won't fit in columns, and to an LLM when the job is language.", tools)
+figure(OUT, "adapt", 360, 236, "RAG searches your documents and puts what it finds in the prompt, at every question. Fine-tuning trains the model on your examples once, before anyone asks.", adapt)
+
+
 def card(c):
     # few, large things: the list thumbnail is only about 210px wide
     c.text(80, 150, "Which agent?", size=112, weight=700, anchor="start")

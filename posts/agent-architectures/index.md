@@ -17,6 +17,8 @@ Most of the choice comes down to one question: **who decides what happens next?*
 | Single agent | The model, one step at a time |
 | Multi-agent | Several agents, which share or pass on the work |
 
+<figure class="fig"><div class="plate"><img src="types.svg" width="360" height="336" alt="A workflow is fixed steps in a line. A single agent is one model that calls tools and reads the results, in a loop. In multi-agent, one agent hands work to several others." loading="lazy"></div><figcaption>The three types side by side.</figcaption></figure>
+
 ## How to choose
 
 <figure class="fig"><div class="plate"><img src="choose.svg" width="360" height="468" alt="Four questions in order. If rules or a trained model can do the job, you don't need an LLM. If one call is enough, use one-shot. If the steps are known, use a workflow. If one agent can do it, use a single agent. Otherwise use several agents." loading="lazy"></div><figcaption>Ask in this order, and stop at the first yes.</figcaption></figure>
@@ -33,6 +35,8 @@ Ask this before picking a pattern. An LLM costs money on every call and can answ
 | Classic ML | You have labelled rows and want a number or a label | Predicting which customers may leave |
 | Deep learning | The input is images, sound or other raw data, and you have many examples | Spotting defects in product photos |
 | LLM | The input is free text that rules can't cover, or you have to write text back | Answering questions from documents |
+
+<figure class="fig"><div class="plate"><img src="tools.svg" width="360" height="298" alt="Start with rules. Move to classic ML when there are too many exceptions, to deep learning when the signals won't fit in columns, and to an LLM when the job is language." loading="lazy"></div><figcaption>Move down only for the reason on the arrow.</figcaption></figure>
 
 On cost, speed and predictability they compare roughly like this:
 
@@ -65,6 +69,8 @@ If you do need an LLM, there are three ways to make it fit your job. Start with 
 | Better prompt | The model knows enough but answers the wrong way | Lowest | A long prompt is paid for on every call |
 | RAG | It lacks facts: your documents, or data that changes | A search index, plus longer prompts | A bad search gives a bad answer |
 | Fine-tuning | It has the facts but won't keep a format, tone or task, even with examples | Training data and training runs | Retraining when the job changes |
+
+<figure class="fig"><div class="plate"><img src="adapt.svg" width="360" height="236" alt="RAG searches your documents and puts what it finds in the prompt, at every question. Fine-tuning trains the model on your examples once, before anyone asks." loading="lazy"></div><figcaption>RAG for what the model should know, fine-tuning for how it should behave.</figcaption></figure>
 
 RAG (retrieval-augmented generation) searches your own material and puts what it finds in the prompt. Fine-tuning trains a model further on your examples. In short: **RAG for what the model should know, fine-tuning for how it should behave.** You can use both.
 
