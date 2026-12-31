@@ -81,6 +81,9 @@ def models():
          "the average down to 158.2 for the final average", rows, 460,
          ["Average miss in rating points on all test puzzles (lower is better).",
           "* also trained on puzzles with unreliable ratings."])
+    bars_narrow("models.narrow.svg", "Average miss in rating points for each model.", rows, 460,
+                ["Average miss in rating points on all test", "puzzles (lower is better).",
+                 "* also trained on puzzles with unreliable ratings."])
 
 
 def removal():
@@ -90,6 +93,8 @@ def removal():
     bars("removal.svg", "Bar chart of how much the average miss rises when groups of features are removed, from 1.0 "
          "for look-ahead to 43.7 for hiding everything after the first move", rows, 46,
          ["Rise in the average miss, in rating points.", "XGBoost, reliably rated test puzzles."], bar_w=300)
+    bars_narrow("removal.narrow.svg", "Rise in the average miss when groups of features are removed.", rows, 46,
+                ["Rise in the average miss, in rating points.", "XGBoost, reliably rated test puzzles."])
 
 
 def by_rating():
@@ -99,6 +104,8 @@ def by_rating():
          "177.8 from 1600 to 1999 and 297.3 for 2000 and up", rows, 320,
          ["Average miss in rating points, by the puzzle's real rating.", "XGBoost, reliably rated test puzzles."],
          label_w=130, bar_w=360)
+    bars_narrow("byrating.narrow.svg", "Average miss by the puzzle's real rating.", rows, 320,
+                ["Average miss in rating points, by the", "puzzle's real rating.", "XGBoost, reliably rated test puzzles."])
 
 
 def error_line():
@@ -174,6 +181,66 @@ def top_features():
         "in the solution 79, kinds of piece the solver moves 42, checks that don't lose material 23, what move 2 wins or loses 23, "
         "ends in checkmate 18, length of the solution 16, checks available at the start 16, other checks available at move 2 16, "
         "best capture that isn't the answer 13.", parts)
+    bars_narrow("features.narrow.svg", "The ten most useful numbers, the top one set to 100.",
+                [(label, round(value / gain[0][2] * 100), ACC if i == 0 else MUTE) for i, (label, _, value) in enumerate(gain)],
+                100, ["How much one tree model (LightGBM) gained", "from each number. The top one is set to 100."])
+
+
+# ---- phone versions (name.narrow.svg): the same numbers, 340 wide, labels above the bars ----
+
+def bars_narrow(name, alt, rows, most, notes, row_h=40):
+    top, bar_w = 6, 282
+    height = top + row_h * len(rows) + 16 + 17 * len(notes)
+    parts = []
+    for i, (label, value, colour) in enumerate(rows):
+        y = top + i * row_h
+        w = max(2, value / most * bar_w)
+        parts.append(text(4, y + 14, label))
+        parts.append(f'<rect x="4" y="{y + 20}" width="{w:.1f}" height="13" fill="{colour}"/>')
+        parts.append(text(round(w + 10, 1), y + 31, f"{value:.1f}" if isinstance(value, float) else value, weight="700"))
+    for k, note in enumerate(notes):
+        parts.append(text(4, top + row_h * len(rows) + 18 + 17 * k, note, size=12, fill=NOTE))
+    svg(name, 340, height, alt, parts)
+
+
+def error_line_narrow():
+    left, right = 16, 324
+
+    def x(rating):
+        return left + (rating - 800) / 1200 * (right - left)
+
+    parts = []
+    for y, half, colour, label in ((30, 458, PALE, "Guessing the average: off by 458"),
+                                   (86, 158, ACC, "The final model: off by 158")):
+        parts.append(text(4, y - 8, label))
+        parts.append(f'<rect x="{x(1377 - half):.1f}" y="{y}" width="{x(1377 + half) - x(1377 - half):.1f}" height="18" fill="{colour}"/>')
+    parts.append(f'<line x1="{left}" y1="142" x2="{right}" y2="142" stroke="{MUTE}"/>')
+    for rating in range(800, 2001, 300):
+        parts.append(f'<line x1="{x(rating):.1f}" y1="142" x2="{x(rating):.1f}" y2="148" stroke="{MUTE}"/>')
+        parts.append(text(round(x(rating), 1), 164, rating, size=12, anchor="middle"))
+    for y1, y2 in ((26, 52), (82, 142)):   # broken around the label it would cross
+        parts.append(f'<line x1="{x(1377):.1f}" y1="{y1}" x2="{x(1377):.1f}" y2="{y2}" stroke="{MUTE}" stroke-dasharray="4 3"/>')
+    parts.append(text(round(x(1377) + 6, 1), 132, "real rating: 1377", size=12, weight="700"))
+    svg("error.narrow.svg", 340, 172, "A puzzle rated 1377, with the average miss drawn around it.", parts)
+
+
+def split_narrow():
+    """The ten groups as rows, so every label has room."""
+    parts = [text(4, 16, "All puzzles, in ten groups.", weight="700"),
+             text(4, 34, "Puzzles from the same game share a group.", size=12, fill=NOTE)]
+
+    def box(x, y, n, colour):
+        parts.append(f'<rect x="{x}" y="{y}" width="42" height="42" fill="{colour}"/>')
+        parts.append(text(x + 21, y + 26, n, size=14, anchor="middle", fill=on(colour), weight="700"))
+
+    for i in range(7):
+        box(4 + i * 47, 48, i, PALE)
+    parts.append(text(4, 110, "Train: up to 4.4 million puzzles", weight="700"))
+    for k, (colour, label) in enumerate(((MUTE, "Tune: pick settings"), (SOFT, "Test: 622,233 puzzles"),
+                                         (ACC, "Kept aside: used once"))):
+        box(4, 124 + k * 50, 7 + k, colour)
+        parts.append(text(58, 150 + k * 50, label, weight="700"))
+    svg("split.narrow.svg", 340, 268, "Groups 0 to 6 are for training, 7 for tuning, 8 for testing and 9 is kept aside.", parts)
 
 
 def share_image():
@@ -264,15 +331,17 @@ def links():
     save(fig, "links")
 
 
-def method():
-    fig, ax = plt.subplots(figsize=(5.6, 4.6))
+def method(name="method", size=(5.6, 4.6), font=10):
+    fig, ax = plt.subplots(figsize=size)
+    if size[0] < 4:   # phone: use the whole width for the boxes
+        fig.subplots_adjust(0, 0, 1, 1)
     ax.set(xlim=(0, 100), ylim=(0, 84))
     ax.axis("off")
 
     def box(x, y, w, h, label, strong=False):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=1.5",
                                     fc=STRONG_BOX if strong else BOX, ec=ACC if strong else MUTE, lw=1))
-        ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=10, linespacing=1.3)
+        ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=font, linespacing=1.3)
 
     def path(points, head=True):
         xs, ys = zip(*points)
@@ -301,12 +370,12 @@ def method():
     path([(62.8, 30), (62.8, 26)], head=False)
     path([(50, 26), (50, 21)])
     path([(50, 13), (50, 7)])
-    save(fig, "method")
+    save(fig, name)
 
 
-def lengths():
+def lengths(name="lengths", size=(6.2, 3.6)):
     hidden, tempting = [1.0, 24.0, 39.7, 41.4], [9.1, 9.6, 7.7, 3.3]
-    fig, ax = plt.subplots(figsize=(6.2, 3.6))
+    fig, ax = plt.subplots(figsize=size)
     for offset, values, colour, label in ((-0.2, hidden, ACC, "Later moves hidden, length kept"),
                                           (0.2, tempting, MUTE, "Tempting wrong moves hidden")):
         drawn = ax.bar([i + offset for i in range(4)], values, 0.38, color=colour, label=label)
@@ -317,13 +386,15 @@ def lengths():
     ax.set_ylim(0, 60)
     ax.legend(frameon=False, loc="upper left")
     ax.spines[["top", "right"]].set_visible(False)
-    save(fig, "lengths")
+    save(fig, name)
 
 
 if __name__ == "__main__":
     for theme in ("dark", "light"):
         use(theme)
         models(), removal(), by_rating(), error_line(), split(), top_features(), example(), links(), method(), lengths()
+        error_line_narrow(), split_narrow()
+        method("method.narrow", (3.55, 4.0), 8.7), lengths("lengths.narrow", (3.6, 3.6))
     for theme in ("dark", "light"):
         use(theme)
         share_image()

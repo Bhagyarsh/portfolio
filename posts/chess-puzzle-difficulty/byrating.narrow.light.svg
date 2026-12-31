@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 233" width="340" height="233" role="img" aria-label="Average miss by the puzzle's real rating.">
+<text x="4" y="20" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Under 1200</text>
+<rect x="4" y="26" width="126.1" height="13" fill="#8F8E87"/>
+<text x="136.1" y="37" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">143.1</text>
+<text x="4" y="60" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">1200 to 1599</text>
+<rect x="4" y="66" width="139.6" height="13" fill="#8F8E87"/>
+<text x="149.6" y="77" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">158.4</text>
+<text x="4" y="100" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">1600 to 1999</text>
+<rect x="4" y="106" width="156.7" height="13" fill="#8F8E87"/>
+<text x="166.7" y="117" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">177.8</text>
+<text x="4" y="140" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">2000 and up</text>
+<rect x="4" y="146" width="262.0" height="13" fill="#008F6B"/>
+<text x="272.0" y="157" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">297.3</text>
+<text x="4" y="184" font-size="12" fill="#5F5E58" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Average miss in rating points, by the</text>
+<text x="4" y="201" font-size="12" fill="#5F5E58" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">puzzle's real rating.</text>
+<text x="4" y="218" font-size="12" fill="#5F5E58" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">XGBoost, reliably rated test puzzles.</text>
+</svg>

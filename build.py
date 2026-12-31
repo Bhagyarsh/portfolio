@@ -217,7 +217,7 @@ BLOG_CSS = """
     #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--accent); z-index: 10; }
     figure.fig a:has(.only-dark), figure.fig a:has(.only-light) { display: contents; }
     /* the link around the image for the other theme is hidden too, so it is not an empty stop for keyboards and screen readers */
-    :root[data-theme="light"] a:not(.thumb):has(> .only-dark), :root:not([data-theme="light"]) a:not(.thumb):has(> .only-light) { display: none; }
+    :root[data-theme="light"] a:not(.thumb):has(.only-dark), :root:not([data-theme="light"]) a:not(.thumb):has(.only-light) { display: none; }
     :root[data-theme="light"] .plate:has(img.keep-dark) { background: #141413; border-color: #262624; }  /* no light version of the image */
     :root[data-theme="light"] .hl .k, :root[data-theme="light"] .hl .kn, :root[data-theme="light"] .hl .ow, :root[data-theme="light"] .hl .kc { color: #00795A; }
     :root[data-theme="light"] .hl .s, :root[data-theme="light"] .hl .s1, :root[data-theme="light"] .hl .s2, :root[data-theme="light"] .hl .sd, :root[data-theme="light"] .hl .sa, :root[data-theme="light"] .hl .si { color: #8A5A00; }
@@ -268,6 +268,13 @@ BLOG_CSS = """
     }
     @media (max-width: 660px) {
       figure.fig:has(img.wide) figcaption::before { content: 'Swipe the chart sideways to see all of it →'; display: block; font-family: var(--mono); font-size: 12px; margin-bottom: 6px; }
+    }
+    @media (max-width: 600px) {
+      figure.fig picture img.wide { width: auto; max-width: 100%; }  /* the phone version fits */
+      figure.fig:has(picture) figcaption::before { content: none !important; }
+      .post table { font-size: 13px; }
+      .post th, .post td { padding-inline: 0 8px; }
+      .post th { white-space: normal; }
     }
     @media print {
       #progress, .toc, .share, #comments, #mentions, .hl .copy { display: none; }
@@ -551,6 +558,19 @@ def themed_images(content, folder):
 
 
 
+def narrow_images(content, folder):
+    """A chart with a .narrow twin (x.narrow.svg, x.narrow.light.svg) shows that one on phones."""
+    def swap(match):
+        tag, name = match.group(0), match.group(1)
+        twin = folder / re.sub(r"(\.light)?\.svg$", r".narrow\1.svg", name)
+        if twin.name == name or not twin.is_file():
+            return tag
+        version = hashlib.sha256(twin.read_bytes()).hexdigest()[:8]
+        return f'<picture><source media="(max-width: 600px)" srcset="{twin.name}?v={version}">{tag}</picture>'
+
+    return re.sub(r'<img\b[^>]*\bsrc="([^"/:?]+\.svg)[^"]*"[^>]*>', swap, content)
+
+
 def add_components():
     """Put each file in components/ at the end of every built page."""
     components = "".join(f.read_text(encoding="utf-8") for f in sorted((ROOT / "components").glob("*.html")))
@@ -635,8 +655,9 @@ def build():
                 # a short hash of the file in its address, so a changed image is never served from a browser's cache
                 version = hashlib.sha256(asset.read_bytes()).hexdigest()[:8]
                 content = content.replace(f'src="{asset.name}"', f'src="{asset.name}?v={version}"')
+        content = narrow_images(content, ROOT / "posts" / post["slug"])
         # a figure opens full size in a new tab
-        content = re.sub(r'(<img\b[^>]*\bsrc="([^"]+)"[^>]*>)', r'<a href="\2" target="_blank" rel="noopener">\1</a>', content)
+        content = re.sub(r'((?:<picture><source[^>]*>)?<img\b[^>]*\bsrc="([^"]+)"[^>]*>(?:</picture>)?)', r'<a href="\2" target="_blank" rel="noopener">\1</a>', content)
 
         url = post["url"]
         image = f"{url}og.png" if (out / "og.png").is_file() else f"{SITE}/og-image.png"

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 296" width="340" height="296" role="img" aria-label="Rise in the average miss when groups of features are removed.">
+<text x="4" y="20" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Look-ahead removed</text>
+<rect x="4" y="26" width="6.1" height="13" fill="#8F8E87"/>
+<text x="16.1" y="37" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">1.0</text>
+<text x="4" y="60" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Tempting wrong moves removed</text>
+<rect x="4" y="66" width="52.1" height="13" fill="#8F8E87"/>
+<text x="62.1" y="77" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">8.5</text>
+<text x="4" y="100" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Later moves removed</text>
+<rect x="4" y="106" width="79.1" height="13" fill="#8F8E87"/>
+<text x="89.1" y="117" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">12.9</text>
+<text x="4" y="140" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Later and tempting moves removed</text>
+<rect x="4" y="146" width="133.6" height="13" fill="#8F8E87"/>
+<text x="143.6" y="157" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">21.8</text>
+<text x="4" y="180" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">After move 1 hidden, length kept</text>
+<rect x="4" y="186" width="166.1" height="13" fill="#4A4944"/>
+<text x="176.1" y="197" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">27.1</text>
+<text x="4" y="220" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">After move 1 hidden</text>
+<rect x="4" y="226" width="267.9" height="13" fill="#008F6B"/>
+<text x="277.9" y="237" font-size="13" fill="#1E1E1C" text-anchor="start" font-weight="700" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">43.7</text>
+<text x="4" y="264" font-size="12" fill="#5F5E58" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">Rise in the average miss, in rating points.</text>
+<text x="4" y="281" font-size="12" fill="#5F5E58" text-anchor="start" font-weight="400" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">XGBoost, reliably rated test puzzles.</text>
+</svg>
