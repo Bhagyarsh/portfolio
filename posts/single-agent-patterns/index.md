@@ -1199,39 +1199,210 @@ Assume the model will one day ask for the wrong thing. It may misread the task, 
 - **Protect the tests.** An agent told to make a test pass may edit the test. Make those files read-only, or reject changes to them.
 - **Ask a person first** for anything you can't undo, such as deleting data, sending mail or deploying.
 
-```python title="safe_path.py"
-from pathlib import Path
+=== "Python"
 
+    === "safe_path.py"
+        ```python title="safe_path.py"
+        from pathlib import Path
+        
+        
+        def safe_path(root, path, writing=False):
+            root = Path(root).resolve()
+            full = (root / path).resolve()  # follows ".." and links before checking
+            if not full.is_relative_to(root):
+                raise ValueError(f"{path} is outside the project")
+            if writing and "tests" in full.relative_to(root).parts:
+                raise ValueError("tests are read-only")
+            return full
+        ```
 
-def safe_path(root, path, writing=False):
-    root = Path(root).resolve()
-    full = (root / path).resolve()  # follows ".." and links before checking
-    if not full.is_relative_to(root):
-        raise ValueError(f"{path} is outside the project")
-    if writing and "tests" in full.relative_to(root).parts:
-        raise ValueError("tests are read-only")
-    return full
-```
+=== "Go"
+
+    === "safe_path.go"
+        ```go title="safe_path.go"
+        package agent
+        
+        import (
+        	"errors"
+        	"os"
+        	"path"
+        	"slices"
+        	"strings"
+        )
+        
+        // os.Root (Go 1.25+) refuses ".." and links that lead outside its folder.
+        // Open it once with os.OpenRoot(project).
+        func ReadFile(root *os.Root, name string) ([]byte, error) {
+        	return root.ReadFile(name)
+        }
+        
+        func WriteFile(root *os.Root, name string, data []byte) error {
+        	if slices.Contains(strings.Split(path.Clean(name), "/"), "tests") {
+        		return errors.New("tests are read-only")
+        	}
+        	return root.WriteFile(name, data, 0o644)
+        }
+        ```
+
+=== "TypeScript"
+
+    === "safe_path.ts"
+        ```typescript title="safe_path.ts"
+        import { lstatSync, realpathSync } from "node:fs";
+        import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+        
+        export function safePath(root: string, path: string, writing = false) {
+          const base = realpathSync(root);
+          let head = resolve(base, path); // applies ".."
+          const tail: string[] = [];
+          // follow links on the part that already exists
+          while (!lstatSync(head, { throwIfNoEntry: false })) {
+            tail.unshift(basename(head));
+            head = dirname(head);
+          }
+          const full = join(realpathSync(head), ...tail);
+          const inside = relative(base, full);
+          if (inside === ".." || inside.startsWith(".." + sep) || isAbsolute(inside)) {
+            throw new Error(`${path} is outside the project`);
+          }
+          if (writing && inside.split(sep).includes("tests")) {
+            throw new Error("tests are read-only");
+          }
+          return full;
+        }
+        ```
+
+=== "Rust"
+
+    === "safe_path.rs"
+        ```rust title="safe_path.rs"
+        use std::path::{Component, Path, PathBuf};
+        
+        pub fn safe_path(root: &Path, path: &str, writing: bool) -> Result<PathBuf, String> {
+            let base = root.canonicalize().map_err(|e| e.to_string())?;
+            let mut wanted = base.clone();
+            for part in Path::new(path).components() {
+                match part {
+                    Component::ParentDir => {
+                        wanted.pop();
+                    }
+                    other => wanted.push(other), // an absolute path replaces the base
+                }
+            }
+            // follow links on the part that already exists
+            let mut head = wanted.clone();
+            while head.symlink_metadata().is_err() && head.pop() {}
+            let rest = wanted.strip_prefix(&head).map_err(|e| e.to_string())?;
+            let mut full = head.canonicalize().map_err(|e| e.to_string())?;
+            if !rest.as_os_str().is_empty() {
+                full.push(rest);
+            }
+        
+            let inside = full
+                .strip_prefix(&base)
+                .map_err(|_| format!("{path} is outside the project"))?;
+            if writing && inside.components().any(|c| c.as_os_str() == "tests") {
+                return Err("tests are read-only".into());
+            }
+            Ok(full)
+        }
+        ```
 
 ## When things fail
 
 The plain loops above stop at a step limit, but a tool that raises an error or a name the model made up would crash them. Send the problem back as a result, so the model can try something else:
 
-```python title="call_tool.py"
-def call_tool(tools, step, limit=4000):
-    name = step.get("tool")
-    if name not in tools:
-        return f"error: no tool called {name!r}. Use one of: {', '.join(tools)}"
-    try:
-        result = str(tools[name](**step.get("args", {})))
-    except Exception as error:
-        result = f"error: {type(error).__name__}: {error}"
-    return result[-limit:]  # test logs put the failure at the end
-```
+=== "Python"
 
-In the ReAct loop, `result = call_tool(tools, step)` replaces the direct call.
+    === "call_tool.py"
+        ```python title="call_tool.py"
+        def call_tool(tools, step, limit=4000):
+            name = step.get("tool")
+            if name not in tools:
+                return f"error: no tool called {name!r}. Use one of: {', '.join(tools)}"
+            try:
+                result = str(tools[name](**step.get("args", {})))
+            except Exception as error:
+                result = f"error: {type(error).__name__}: {error}"
+            return result[-limit:]  # test logs put the failure at the end
+        ```
 
-- **Set a time limit on anything that can hang**, such as `subprocess.run(..., timeout=120)` for the tests.
+=== "Go"
+
+    === "call_tool.go"
+        ```go title="call_tool.go"
+        package agent
+        
+        import (
+        	"fmt"
+        	"maps"
+        	"slices"
+        	"strings"
+        )
+        
+        func CallTool(tools Tools, step Step, limit int) (result string) {
+        	tool, ok := tools[step.Tool]
+        	if !ok {
+        		names := strings.Join(slices.Sorted(maps.Keys(tools)), ", ")
+        		return fmt.Sprintf("error: no tool called %q. Use one of: %s", step.Tool, names)
+        	}
+        	defer func() {
+        		if r := recover(); r != nil {
+        			result = fmt.Sprint("error: ", r)
+        		}
+        	}()
+        	result = tool(step.Args)
+        	if len(result) > limit { // test logs put the failure at the end
+        		result = strings.ToValidUTF8(result[len(result)-limit:], "")
+        	}
+        	return result
+        }
+        ```
+
+=== "TypeScript"
+
+    === "call_tool.ts"
+        ```typescript title="call_tool.ts"
+        import type { Tools } from "./react";
+        
+        export function callTool(tools: Tools, name: string, args: string, limit = 4000) {
+          if (!Object.hasOwn(tools, name)) {
+            const names = Object.keys(tools).join(", ");
+            return `error: no tool called "${name}". Use one of: ${names}`;
+          }
+          let result: string;
+          try {
+            result = tools[name](args);
+          } catch (error) {
+            result = `error: ${error}`;
+          }
+          return result.slice(-limit); // test logs put the failure at the end
+        }
+        ```
+
+=== "Rust"
+
+    === "call_tool.rs"
+        ```rust title="call_tool.rs"
+        use crate::react::Tools;
+        use std::panic::catch_unwind;
+        
+        pub fn call_tool(tools: &Tools, name: &str, args: &str, limit: usize) -> String {
+            let Some(tool) = tools.get(name) else {
+                let names: Vec<_> = tools.keys().copied().collect();
+                return format!("error: no tool called {name:?}. Use one of: {}", names.join(", "));
+            };
+            let result = catch_unwind(|| tool(args))
+                .unwrap_or_else(|_| "error: the tool crashed".to_string());
+            // test logs put the failure at the end
+            let skip = result.chars().count().saturating_sub(limit);
+            result.chars().skip(skip).collect()
+        }
+        ```
+
+In the ReAct loop, call this instead of calling the tool directly.
+
+- **Set a time limit on anything that can hang**, such as a timeout on the command that runs the tests.
 - **Retry model calls that fail for passing reasons**, such as rate limits and server errors, waiting longer each time. Don't blindly retry a tool that changes something, or it may happen twice.
 - **Limit more than steps:** total time and money per task too.
 - **Say how it ended.** "Solved", "ran out of steps" and "crashed" need different fixes, so record which one it was.
