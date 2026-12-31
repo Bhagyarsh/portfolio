@@ -74,7 +74,7 @@ KATEX_SCRIPT = """<script>
     });
   });
 </script>""".replace("KATEX_URL", KATEX)
-STATIC = ["index.html", "favicon.svg", "og-image.png", "robots.txt", "sitemap.xml", "_headers", "BingSiteAuth.xml"]
+STATIC = ["index.html", "favicon.svg", "og-image.png", "robots.txt", "sitemap.xml", "_headers", "_redirects", "BingSiteAuth.xml"]
 STATIC_DIRS = ["fonts"]
 
 BLOG_CSS = """
